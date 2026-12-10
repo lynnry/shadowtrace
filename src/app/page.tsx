@@ -8,6 +8,7 @@ import { ProjectsSection } from "@/components/sections/ProjectsSection";
 import { SkillsSection } from "@/components/sections/SkillsSection";
 import { AchievementsSection } from "@/components/sections/AchievementsSection";
 import { ResumeSection } from "@/components/sections/ResumeSection";
+import { TerminalSection } from "@/components/sections/TerminalSection";
 
 export default function HomePage() {
   return (
@@ -20,6 +21,7 @@ export default function HomePage() {
       <SkillsSection />
       <AchievementsSection />
       <ResumeSection />
+      <TerminalSection />
     </PortfolioShell>
   );
 }
