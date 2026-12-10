@@ -1,0 +1,39 @@
+import type { ReactNode } from "react";
+import { Navbar } from "./Navbar";
+import { Footer } from "./Footer";
+
+interface PortfolioShellProps {
+  children: ReactNode;
+}
+
+export function PortfolioShell({ children }: PortfolioShellProps) {
+  return (
+    <div className="relative min-h-screen flex flex-col bg-[#05070D] text-slate-100">
+      {/* Skip to content link for keyboard users */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-md focus:bg-[#367BF0] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+      >
+        Skip to main content
+      </a>
+
+      {/* Subtle ambient background */}
+      <div
+        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+        aria-hidden="true"
+      >
+        <div className="absolute inset-0 cyber-grid opacity-55" />
+        <div className="absolute -top-48 left-1/2 h-[480px] w-[720px] -translate-x-1/2 rounded-full bg-[#367BF0]/10 blur-[120px]" />
+        <div className="absolute bottom-0 right-0 h-[360px] w-[420px] rounded-full bg-cyan-500/6 blur-[120px]" />
+      </div>
+
+      <Navbar />
+
+      <main id="main-content" className="flex-1">
+        {children}
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
