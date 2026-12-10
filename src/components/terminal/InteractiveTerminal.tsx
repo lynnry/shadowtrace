@@ -6,6 +6,7 @@ import { PROFILE } from "@/data/profile";
 import { EXPERIENCES } from "@/data/experience";
 import { PROJECTS } from "@/data/projects";
 import { SKILL_CATEGORIES } from "@/data/skills";
+import { CONTACT_EMAIL, CONTACT_LINKS } from "@/data/contact";
 
 interface TerminalEntry {
   id: number;
@@ -95,9 +96,14 @@ function executeCommand(raw: string): TerminalEntry["lines"] {
 
     case "contact":
       return [
-        { text: "Contact channels are editable in src/data/contact.ts:", tone: "cyan" },
-        { text: "  → Jump to #contact for GitHub, LinkedIn, and Email copy.", tone: "default" },
-        { text: "  → Replace placeholder links with your verified profiles.", tone: "muted" },
+        {
+          text: `Email    : ${CONTACT_EMAIL.address}${CONTACT_EMAIL.isPlaceholder ? " (placeholder)" : ""}`,
+          tone: "cyan",
+        },
+        ...CONTACT_LINKS.map((link) => ({
+          text: `${link.label.padEnd(9, " ")}: ${link.href ?? link.value}`,
+          tone: "default" as const,
+        })),
       ];
 
     default:
