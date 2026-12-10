@@ -1,26 +1,125 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-primary: #05070d;
+  --bg-secondary: #0a101e;
+  --bg-surface: #0d1526;
+  --bg-surface-elevated: #111d35;
+  --accent-blue: #367bf0;
+  --accent-blue-bright: #60a5fa;
+  --accent-cyan: #22d3ee;
+  --accent-spider: #e11d48;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --border-subtle: rgba(56, 189, 248, 0.14);
+  --border-strong: rgba(54, 123, 240, 0.45);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-primary);
+  --color-secondary: var(--bg-secondary);
+  --color-surface: var(--bg-surface);
+  --color-surface-elevated: var(--bg-surface-elevated);
+  --color-foreground: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-subtle: var(--text-muted);
+  --color-electric: var(--accent-blue);
+  --color-electric-bright: var(--accent-blue-bright);
+  --color-cyan-glow: var(--accent-cyan);
+  --color-spider-red: var(--accent-spider);
+
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+  background-color: var(--bg-primary);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: rgba(54, 123, 240, 0.35);
+  color: #f8fafc;
+}
+
+/* Subtle tactical grid backdrop */
+.cyber-grid {
+  background-image:
+    linear-gradient(to right, rgba(54, 123, 240, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(54, 123, 240, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Subtle glass surface with glowing border */
+.cyber-card {
+  background: linear-gradient(
+    180deg,
+    rgba(13, 21, 38, 0.88) 0%,
+    rgba(10, 16, 30, 0.94) 100%
+  );
+  border: 1px solid var(--border-subtle);
+  box-shadow:
+    0 0 0 1px rgba(5, 7, 13, 0.5) inset,
+    0 12px 32px -12px rgba(2, 6, 23, 0.8);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.cyber-card:hover {
+  border-color: var(--border-strong);
+  box-shadow:
+    0 0 0 1px rgba(54, 123, 240, 0.12) inset,
+    0 0 24px -6px rgba(54, 123, 240, 0.22),
+    0 16px 36px -12px rgba(2, 6, 23, 0.9);
+}
+
+/* Terminal prompt cursor */
+@keyframes terminal-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-terminal-blink {
+  animation: terminal-blink 1.05s step-end infinite;
+}
+
+/* Accessible focus ring */
+:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
