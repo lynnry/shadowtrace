@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800" width="640" height="800" role="img" aria-label="Placeholder developer portrait for Aulia Rahmania Falah">
+  <defs>
+    <linearGradient id="orig-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0A1224"/>
+      <stop offset="55%" stop-color="#070C18"/>
+      <stop offset="100%" stop-color="#05070D"/>
+    </linearGradient>
+    <radialGradient id="orig-halo" cx="50%" cy="36%" r="48%">
+      <stop offset="0%" stop-color="#367BF0" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#22D3EE" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#05070D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="orig-hoodie" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1A2942"/>
+      <stop offset="100%" stop-color="#0D1628"/>
+    </linearGradient>
+    <linearGradient id="orig-face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#283B5B"/>
+      <stop offset="100%" stop-color="#18263F"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Studio backdrop -->
+  <rect width="640" height="800" fill="url(#orig-bg)"/>
+  <rect width="640" height="800" fill="url(#orig-halo)"/>
+
+  <!-- Subtle architectural grid lines -->
+  <g stroke="#367BF0" stroke-opacity="0.09" stroke-width="1">
+    <line x1="160" y1="0" x2="160" y2="800"/>
+    <line x1="320" y1="0" x2="320" y2="800"/>
+    <line x1="480" y1="0" x2="480" y2="800"/>
+    <line x1="0" y1="200" x2="640" y2="200"/>
+    <line x1="0" y1="400" x2="640" y2="400"/>
+    <line x1="0" y1="600" x2="640" y2="600"/>
+  </g>
+
+  <!-- Tactical corner framing marks -->
+  <g stroke="#22D3EE" stroke-opacity="0.45" stroke-width="2" fill="none">
+    <path d="M32 64 V32 H64"/>
+    <path d="M576 32 H608 V64"/>
+    <path d="M32 736 V768 H64"/>
+    <path d="M576 768 H608 V736"/>
+  </g>
+
+  <!-- EXACT MATCHED SILHOUETTE: Shoulders & Developer Hoodie -->
+  <path d="M96 800 C106 628 164 532 252 504 L320 536 L388 504 C476 532 534 628 544 800 Z"
+        fill="url(#orig-hoodie)" stroke="#367BF0" stroke-opacity="0.45" stroke-width="2"/>
+
+  <!-- Hoodie collar & drawstrings -->
+  <path d="M242 512 Q320 584 398 512" fill="none" stroke="#60A5FA" stroke-opacity="0.45" stroke-width="2.5"/>
+  <line x1="286" y1="548" x2="282" y2="646" stroke="#60A5FA" stroke-opacity="0.4" stroke-width="3" stroke-linecap="round"/>
+  <line x1="354" y1="548" x2="358" y2="646" stroke="#60A5FA" stroke-opacity="0.4" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Neck -->
+  <path d="M278 446 H362 V522 Q320 546 278 522 Z" fill="#17243A"/>
+
+  <!-- EXACT MATCHED SILHOUETTE: Head -->
+  <ellipse cx="320" cy="322" rx="112" ry="138" fill="url(#orig-face)" stroke="#60A5FA" stroke-opacity="0.45" stroke-width="2"/>
+
+  <!-- Clean minimal hair/headwear silhouette -->
+  <path d="M206 312 C206 210 256 172 320 172 C384 172 434 210 434 312 C422 252 384 224 320 224 C256 224 218 252 206 312 Z"
+        fill="#0E1729" stroke="#367BF0" stroke-opacity="0.35" stroke-width="1.5"/>
+
+  <!-- Minimal glasses / developer accent -->
+  <g stroke="#22D3EE" stroke-opacity="0.7" stroke-width="2.4" fill="rgba(34,211,238,0.06)">
+    <rect x="242" y="294" width="64" height="36" rx="10"/>
+    <rect x="334" y="294" width="64" height="36" rx="10"/>
+    <line x1="306" y1="312" x2="334" y2="312"/>
+  </g>
+
+  <!-- Subtle Kali terminal badge on chest -->
+  <g transform="translate(274, 622)">
+    <rect width="92" height="30" rx="6" fill="#070C18" stroke="#367BF0" stroke-opacity="0.5"/>
+    <text x="46" y="19" text-anchor="middle" fill="#60A5FA" font-family="monospace" font-size="12">&gt;_ aulia</text>
+  </g>
+
+  <!-- Clear placeholder documentation label -->
+  <g transform="translate(36, 706)">
+    <rect width="268" height="32" rx="6" fill="#05070D" fill-opacity="0.82" stroke="#367BF0" stroke-opacity="0.35"/>
+    <text x="14" y="20" fill="#94A3B8" font-family="monospace" font-size="11">PLACEHOLDER // OWNER PORTRAIT</text>
+  </g>
+</svg>
