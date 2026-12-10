@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" width="800" height="540" role="img" aria-label="Certificate placeholder document preview">
+  <defs>
+    <linearGradient id="cert-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1328"/>
+      <stop offset="100%" stop-color="#05070D"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="540" fill="url(#cert-bg)"/>
+  <rect x="28" y="28" width="744" height="484" rx="14" fill="#0A101E" stroke="#367BF0" stroke-opacity="0.45" stroke-width="2"/>
+  <rect x="44" y="44" width="712" height="452" rx="10" fill="none" stroke="#22D3EE" stroke-opacity="0.18" stroke-dasharray="6 6"/>
+  <text x="400" y="128" text-anchor="middle" fill="#60A5FA" font-family="monospace" font-size="14" letter-spacing="4">CREDENTIAL VAULT // PLACEHOLDER</text>
+  <line x1="220" y1="152" x2="580" y2="152" stroke="#367BF0" stroke-opacity="0.35"/>
+  <text x="400" y="226" text-anchor="middle" fill="#F1F5F9" font-family="sans-serif" font-size="28" font-weight="700">Certificate Preview Slot</text>
+  <text x="400" y="268" text-anchor="middle" fill="#94A3B8" font-family="sans-serif" font-size="16">Aulia Rahmania Falah</text>
+  <text x="400" y="328" text-anchor="middle" fill="#64748B" font-family="monospace" font-size="13">Replace with verified image (.png/.webp) or PDF (.pdf)</text>
+  <text x="400" y="354" text-anchor="middle" fill="#64748B" font-family="monospace" font-size="13">in public/certificates/ and update src/data/achievements.ts</text>
+  <circle cx="400" cy="430" r="24" fill="#0D172B" stroke="#22D3EE" stroke-opacity="0.55" stroke-width="2"/>
+  <path d="M391 430 L398 437 L411 423" fill="none" stroke="#22D3EE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
