@@ -7,6 +7,7 @@ import { ExperienceSection } from "@/components/sections/ExperienceSection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
 import { SkillsSection } from "@/components/sections/SkillsSection";
 import { AchievementsSection } from "@/components/sections/AchievementsSection";
+import { ResumeSection } from "@/components/sections/ResumeSection";
 
 export default function HomePage() {
   return (
@@ -18,6 +19,7 @@ export default function HomePage() {
       <ProjectsSection />
       <SkillsSection />
       <AchievementsSection />
+      <ResumeSection />
     </PortfolioShell>
   );
 }
