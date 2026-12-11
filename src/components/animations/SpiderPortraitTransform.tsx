@@ -161,7 +161,7 @@ export function SpiderPortraitTransform() {
           src={PROFILE.portrait.originalSrc}
           alt={PROFILE.portrait.originalAlt}
           draggable={false}
-          className="absolute inset-0 h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full object-cover object-center"
         />
 
         {/* Top Layer: Spider-Man-Inspired Transformation revealed ONLY inside feathered radial cursor mask */}
@@ -186,7 +186,7 @@ export function SpiderPortraitTransform() {
             src={PROFILE.portrait.transformedSrc}
             alt={PROFILE.portrait.transformedAlt}
             draggable={false}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover object-center"
           />
         </div>
 
