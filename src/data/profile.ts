@@ -52,14 +52,13 @@ export const PROFILE: ProfileInfo = {
       "CV PDF placeholder — replace with your actual PDF at public/documents/Aulia-Rahmania-Falah-CV.pdf and set cv.available = true in src/data/profile.ts.",
   },
   portrait: {
-    isPlaceholder: true,
-    originalSrc: "/images/portrait-original.svg",
-    transformedSrc: "/images/portrait-spiderman.svg",
-    originalAlt:
-      "Placeholder portrait for Aulia Rahmania Falah — replace with owner portrait photo",
+    isPlaceholder: false,
+    originalSrc: "/images/portrait-original.jpg",
+    transformedSrc: "/images/portrait-spiderman.jpg",
+    originalAlt: "Portrait of Aulia Rahmania Falah",
     transformedAlt:
-      "Original Spider-Man-inspired red-and-blue web-slinger transformation placeholder aligned with portrait",
+      "Original Spider-Man-inspired red-and-blue web-slinger transformation artwork aligned with Aulia Rahmania Falah's portrait",
     placeholderNotice:
-      "Placeholder portrait & Spider-Man-inspired artwork active. Supply your photo and matching transformation layer in public/images/ to finalize.",
+      "Portrait and aligned Spider-Man transformation artwork active.",
   },
 };
