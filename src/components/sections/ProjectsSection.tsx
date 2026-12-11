@@ -9,6 +9,7 @@ import type { ProjectItem, ProjectStatus } from "@/types/portfolio";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/animations/Reveal";
 import { cn } from "@/lib/cn";
+import { sanitizeExternalUrl } from "@/lib/security";
 
 const STATUS_STYLES: Record<ProjectStatus, string> = {
   "In Progress": "border-cyan-400/40 bg-cyan-400/12 text-cyan-200",
@@ -103,39 +104,47 @@ export function ProjectsSection() {
                   {/* Actions */}
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-4">
                     <div className="flex items-center gap-2">
-                      {project.repoUrl ? (
-                        <a
-                          href={project.repoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-md border border-sky-400/20 bg-[#0D1526] px-3 py-1.5 font-mono text-xs text-slate-200 hover:border-[#367BF0]/60 hover:text-cyan-300 transition-colors"
-                        >
-                          <GitHubIcon className="h-3.5 w-3.5" />
-                          <span>Code</span>
-                        </a>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-800 bg-[#070C18] px-2.5 py-1.5 font-mono text-[11px] text-slate-500">
-                          <GitHubIcon className="h-3.5 w-3.5" />
-                          <span>Repo TBD</span>
-                        </span>
-                      )}
+                      {(() => {
+                        const safeRepoUrl = sanitizeExternalUrl(project.repoUrl);
+                        const safeDemoUrl = sanitizeExternalUrl(project.demoUrl);
+                        return (
+                          <>
+                            {safeRepoUrl ? (
+                              <a
+                                href={safeRepoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-md border border-sky-400/20 bg-[#0D1526] px-3 py-1.5 font-mono text-xs text-slate-200 hover:border-[#367BF0]/60 hover:text-cyan-300 transition-colors"
+                              >
+                                <GitHubIcon className="h-3.5 w-3.5" />
+                                <span>Code</span>
+                              </a>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-800 bg-[#070C18] px-2.5 py-1.5 font-mono text-[11px] text-slate-500">
+                                <GitHubIcon className="h-3.5 w-3.5" />
+                                <span>Repo TBD</span>
+                              </span>
+                            )}
 
-                      {project.demoUrl ? (
-                        <a
-                          href={project.demoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-md border border-sky-400/20 bg-[#0D1526] px-3 py-1.5 font-mono text-xs text-slate-200 hover:border-cyan-400/60 hover:text-cyan-300 transition-colors"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Demo</span>
-                        </a>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-800 bg-[#070C18] px-2.5 py-1.5 font-mono text-[11px] text-slate-500">
-                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Demo TBD</span>
-                        </span>
-                      )}
+                            {safeDemoUrl ? (
+                              <a
+                                href={safeDemoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-md border border-sky-400/20 bg-[#0D1526] px-3 py-1.5 font-mono text-xs text-slate-200 hover:border-cyan-400/60 hover:text-cyan-300 transition-colors"
+                              >
+                                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Demo</span>
+                              </a>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-800 bg-[#070C18] px-2.5 py-1.5 font-mono text-[11px] text-slate-500">
+                                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Demo TBD</span>
+                              </span>
+                            )}
+                          </>
+                        );
+                      })()}
                     </div>
 
                     <button

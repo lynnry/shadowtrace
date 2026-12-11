@@ -15,6 +15,7 @@ import { ACHIEVEMENTS } from "@/data/achievements";
 import type { AchievementItem } from "@/types/portfolio";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/animations/Reveal";
+import { isSafeLocalAssetPath, sanitizeExternalUrl } from "@/lib/security";
 
 export function AchievementsSection() {
   const [activeCert, setActiveCert] = useState<AchievementItem | null>(null);
@@ -54,7 +55,8 @@ export function AchievementsSection() {
                   aria-label={`View certificate: ${cert.title}`}
                   className="relative aspect-[16/11] w-full overflow-hidden border-b border-sky-400/12 bg-[#070C18] text-left"
                 >
-                  {cert.previewType === "image" ? (
+                  {cert.previewType === "image" &&
+                  isSafeLocalAssetPath(cert.previewSrc) ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={cert.previewSrc}
@@ -110,21 +112,26 @@ export function AchievementsSection() {
                       <span>View Certificate</span>
                     </button>
 
-                    {cert.credentialUrl ? (
-                      <a
-                        href={cert.credentialUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-xs text-slate-300 hover:text-cyan-300 transition-colors"
-                      >
-                        <span>Verify</span>
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                      </a>
-                    ) : (
-                      <span className="font-mono text-[11px] text-slate-500">
-                        Verify link TBD
-                      </span>
-                    )}
+                    {(() => {
+                      const safeCredentialUrl = sanitizeExternalUrl(
+                        cert.credentialUrl
+                      );
+                      return safeCredentialUrl ? (
+                        <a
+                          href={safeCredentialUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-mono text-xs text-slate-300 hover:text-cyan-300 transition-colors"
+                        >
+                          <span>Verify</span>
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <span className="font-mono text-[11px] text-slate-500">
+                          Verify link TBD
+                        </span>
+                      );
+                    })()}
                   </div>
                 </div>
               </article>
@@ -171,19 +178,26 @@ export function AchievementsSection() {
 
               <div className="max-h-[82vh] overflow-y-auto p-6 space-y-5">
                 <div className="overflow-hidden rounded-xl border border-sky-400/15 bg-[#05070D]">
-                  {activeCert.previewType === "pdf" ? (
-                    <iframe
-                      src={activeCert.previewSrc}
-                      title={activeCert.title}
-                      className="h-[460px] w-full"
-                    />
+                  {isSafeLocalAssetPath(activeCert.previewSrc) ? (
+                    activeCert.previewType === "pdf" ? (
+                      <iframe
+                        src={activeCert.previewSrc}
+                        title={activeCert.title}
+                        sandbox="allow-same-origin"
+                        className="h-[460px] w-full"
+                      />
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={activeCert.previewSrc}
+                        alt={activeCert.title}
+                        className="w-full object-contain max-h-[480px]"
+                      />
+                    )
                   ) : (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={activeCert.previewSrc}
-                      alt={activeCert.title}
-                      className="w-full object-contain max-h-[480px]"
-                    />
+                    <div className="flex h-60 items-center justify-center font-mono text-xs text-rose-300">
+                      Invalid or unsafe credential asset path blocked.
+                    </div>
                   )}
                 </div>
 
@@ -202,19 +216,24 @@ export function AchievementsSection() {
                   </p>
                 </div>
 
-                {activeCert.credentialUrl && (
-                  <div className="pt-2">
-                    <a
-                      href={activeCert.credentialUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#367BF0] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] transition-colors"
-                    >
-                      <span>Open Credential Verification</span>
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  </div>
-                )}
+                {(() => {
+                  const safeModalCredentialUrl = sanitizeExternalUrl(
+                    activeCert.credentialUrl
+                  );
+                  return safeModalCredentialUrl ? (
+                    <div className="pt-2">
+                      <a
+                        href={safeModalCredentialUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-lg bg-[#367BF0] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] transition-colors"
+                      >
+                        <span>Open Credential Verification</span>
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    </div>
+                  ) : null;
+                })()}
               </div>
             </motion.div>
           </motion.div>

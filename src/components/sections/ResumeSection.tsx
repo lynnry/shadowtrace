@@ -21,6 +21,7 @@ import { SKILL_CATEGORIES } from "@/data/skills";
 import { ACHIEVEMENTS } from "@/data/achievements";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/animations/Reveal";
+import { isSafeLocalAssetPath } from "@/lib/security";
 
 export function ResumeSection() {
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -75,7 +76,7 @@ export function ResumeSection() {
                   <span>Preview CV</span>
                 </button>
 
-                {PROFILE.cv.available ? (
+                {PROFILE.cv.available && isSafeLocalAssetPath(PROFILE.cv.filePath) ? (
                   <a
                     href={PROFILE.cv.filePath}
                     download
@@ -230,10 +231,11 @@ export function ResumeSection() {
               </div>
 
               <div className="max-h-[82vh] overflow-y-auto p-6">
-                {PROFILE.cv.available ? (
+                {PROFILE.cv.available && isSafeLocalAssetPath(PROFILE.cv.filePath) ? (
                   <iframe
                     src={PROFILE.cv.filePath}
                     title="Curriculum Vitae PDF Preview"
+                    sandbox="allow-same-origin"
                     className="h-[560px] w-full rounded-xl border border-sky-400/15 bg-[#05070D]"
                   />
                 ) : (
