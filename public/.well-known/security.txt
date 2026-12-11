@@ -1,0 +1,6 @@
+# RFC 9116 Security Disclosure Policy for Shadowtrace
+Contact: https://github.com/lynnry/shadowtrace/security/advisories/new
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en, id
+Policy: https://github.com/lynnry/shadowtrace/blob/main/SECURITY.md
+Canonical: https://github.com/lynnry/shadowtrace/blob/main/public/.well-known/security.txt

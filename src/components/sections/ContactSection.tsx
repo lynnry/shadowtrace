@@ -7,6 +7,7 @@ import { GitHubIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/animations/Reveal";
 import { cn } from "@/lib/cn";
+import { sanitizeExternalUrl } from "@/lib/security";
 
 export function ContactSection() {
   const [copied, setCopied] = useState(false);
@@ -107,13 +108,14 @@ export function ContactSection() {
             {/* Platform Links */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {CONTACT_LINKS.map((item) => {
+                const safeHref = sanitizeExternalUrl(item.href);
                 const content = (
                   <>
                     <div className="flex items-center justify-between">
                       <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-sky-400/20 bg-[#0D1526] text-[#60A5FA] group-hover:border-cyan-400/50 group-hover:text-cyan-300 transition-colors">
                         {renderPlatformIcon(item.platform)}
                       </span>
-                      {item.href ? (
+                      {safeHref ? (
                         <ExternalLink
                           className="h-4 w-4 text-slate-500 group-hover:text-cyan-300 transition-colors"
                           aria-hidden="true"
@@ -135,11 +137,11 @@ export function ContactSection() {
                   </>
                 );
 
-                if (item.href) {
+                if (safeHref) {
                   return (
                     <a
                       key={item.id}
-                      href={item.href}
+                      href={safeHref}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="group rounded-xl border border-sky-400/15 bg-[#05070D]/65 p-4 transition-all hover:border-[#367BF0]/50 hover:bg-[#0D1526]/70"

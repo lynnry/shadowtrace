@@ -7,6 +7,7 @@ import { EXPERIENCES } from "@/data/experience";
 import { PROJECTS } from "@/data/projects";
 import { SKILL_CATEGORIES } from "@/data/skills";
 import { CONTACT_EMAIL, CONTACT_LINKS } from "@/data/contact";
+import { sanitizeTerminalInput } from "@/lib/security";
 
 interface TerminalEntry {
   id: number;
@@ -17,6 +18,8 @@ interface TerminalEntry {
   }>;
 }
 
+const MAX_ENTRIES = 60;
+
 const KNOWN_COMMANDS = [
   "help",
   "whoami",
@@ -24,6 +27,7 @@ const KNOWN_COMMANDS = [
   "skills",
   "projects",
   "experience",
+  "security",
   "contact",
   "clear",
 ] as const;
@@ -54,6 +58,7 @@ function executeCommand(raw: string): TerminalEntry["lines"] {
         { text: "  skills       — Categorized technical skills", tone: "default" },
         { text: "  projects     — Current and draft projects", tone: "default" },
         { text: "  experience   — Organizational & engineering roles", tone: "default" },
+        { text: "  security     — Inspect active web security posture", tone: "default" },
         { text: "  contact      — How to reach Aulia Rahmania Falah", tone: "default" },
         { text: "  clear        — Clear terminal output", tone: "default" },
       ];
@@ -93,6 +98,17 @@ function executeCommand(raw: string): TerminalEntry["lines"] {
         text: `• ${exp.position} @ ${exp.organization} (${exp.category})`,
         tone: "default",
       }));
+
+    case "security":
+      return [
+        { text: "Active Web Application Security Controls:", tone: "cyan" },
+        { text: "  [+] CSP             : Strict default-src 'self', frame-ancestors 'none', object-src 'none'", tone: "default" },
+        { text: "  [+] Transport/Frame : HSTS (2y preload), X-Frame-Options: DENY, nosniff", tone: "default" },
+        { text: "  [+] Isolation       : COOP: same-origin, CORP: same-origin, Permissions-Policy locked", tone: "default" },
+        { text: "  [+] Fingerprinting  : X-Powered-By header disabled", tone: "default" },
+        { text: "  [+] Input/URL Guard : HTTPS/mailto allowlist, sandboxed PDF iframes, terminal sanitizer", tone: "default" },
+        { text: "  [+] Privacy & Policy: EXIF-stripped portrait media, RFC 9116 /.well-known/security.txt", tone: "accent" },
+      ];
 
     case "contact":
       return [
@@ -137,21 +153,21 @@ export function InteractiveTerminal() {
   }, [entries]);
 
   const runCommand = (rawCommand: string) => {
-    const trimmed = rawCommand.trim();
-    if (!trimmed) return;
+    const clean = sanitizeTerminalInput(rawCommand);
+    if (!clean) return;
 
-    setHistory((prev) => [trimmed, ...prev.slice(0, 29)]);
+    setHistory((prev) => [clean, ...prev.slice(0, 29)]);
     setHistoryIndex(-1);
 
-    if (trimmed.toLowerCase() === "clear") {
+    if (clean.toLowerCase() === "clear") {
       setEntries([WELCOME_ENTRY]);
       setInput("");
       return;
     }
 
-    const lines = executeCommand(trimmed);
+    const lines = executeCommand(clean);
     const id = nextIdRef.current++;
-    setEntries((prev) => [...prev, { id, command: trimmed, lines }]);
+    setEntries((prev) => [...prev.slice(-(MAX_ENTRIES - 1)), { id, command: clean, lines }]);
     setInput("");
   };
 
@@ -298,7 +314,8 @@ export function InteractiveTerminal() {
                 onKeyDown={handleKeyDown}
                 autoComplete="off"
                 spellCheck={false}
-                placeholder="Type a command (e.g., whoami, skills, help)..."
+                maxLength={120}
+                placeholder="Type a command (e.g., whoami, skills, security, help)..."
                 aria-label="Interactive portfolio terminal command input"
                 className="w-full bg-transparent text-slate-100 placeholder:text-slate-600 focus:outline-none"
               />
