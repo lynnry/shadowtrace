@@ -1,8 +1,6 @@
 const ALLOWED_EXTERNAL_PROTOCOLS = new Set(["https:", "mailto:"]);
 
-// eslint-disable-next-line no-control-regex
 const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F]/g;
-// eslint-disable-next-line no-control-regex
 const ANSI_ESCAPE_RE = /\u001B\[[0-9;]*[A-Za-z]/g;
 
 /**
