@@ -1,46 +1,127 @@
-# Shadowtrace — Aulia Rahmania Falah Portfolio
+<div align="center">
 
-A Kali Linux-inspired, cybersecurity-themed personal developer portfolio for **Aulia Rahmania Falah** (Informatics Engineering, Institut Teknologi Sumatera / ITERA).
+# Shadowtrace
 
-## Tech Stack
+**Aulia Rahmania Falah — Cybersecurity-Inspired Developer Portfolio**
 
-- **Next.js** (App Router, TypeScript)
-- **Tailwind CSS v4**
-- **Motion for React** (`motion`)
-- **GSAP** (Lightning intro timeline)
-- **Lucide React**
+*Informatics Engineering Student at Institut Teknologi Sumatera (ITERA) · Frontend Developer · Cybersecurity Enthusiast*
 
-## Key Features
+[![Next.js](https://img.shields.io/badge/Next.js-16_App_Router-000000?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Motion + GSAP](https://img.shields.io/badge/Motion_%2B_GSAP-Animated_UI-367BF0?style=flat-square)](#core-features)
+[![Security Hardened](https://img.shields.io/badge/Security-CSP_%2B_HSTS_%2B_RFC9116-22D3EE?style=flat-square)](./SECURITY.md)
 
-- **Cinematic Lightning Introduction**: Once-per-session terminal boot sequence and electric blue/white GSAP lightning reveal with Skip control and `prefers-reduced-motion` support.
-- **Signature Spider-Man Cursor Transformation**: Dual-layer aligned portrait with `requestAnimationFrame`-smoothed feathered CSS radial masking (zero pointermove React re-renders), touch-drag support, and accessible `Peek Lens` toggle.
-- **About (`$ whoami`)**: Academic profile, technology philosophy, and Kali-prompt terminal identity card.
-- **Experience Timeline**: Filterable, expandable timeline backed by `src/data/experience.ts`.
-- **Projects Showcase**: Project cards with detail inspection modal backed by `src/data/projects.ts`.
-- **Technical Skills**: Categorized skills with honest qualitative labels (`Comfortable`, `Familiar`, `Learning`) in `src/data/skills.ts`.
-- **Achievements & Certificate Vault**: Digital credential archive supporting image and PDF previews in `src/data/achievements.ts`.
-- **Resume / CV Section**: Synchronized structured CV preview modal and PDF download slot.
-- **Interactive Terminal**: Client-side simulated Kali shell (`whoami`, `help`, `about`, `skills`, `projects`, `experience`, `contact`, `clear`) with history and Tab autocomplete.
-- **Minimal Contact Section**: Copy-email button and editable platform links in `src/data/contact.ts`.
+</div>
 
-## Replacing Placeholder Assets & Draft Data
+---
 
-1. **Portrait & Spider-Man Transformation Layer**: See `public/images/README.md` and update `PROFILE.portrait` in `src/data/profile.ts`.
-2. **CV / Resume PDF**: Place `Aulia-Rahmania-Falah-CV.pdf` in `public/documents/` and set `PROFILE.cv.available = true` in `src/data/profile.ts`.
-3. **Certificates**: Add image/PDF certificates to `public/certificates/` and update `src/data/achievements.ts`.
-4. **Experience, Projects, Skills & Contact**: Edit the centralized TypeScript files under `src/data/`.
+## Overview & Design Philosophy
 
-## Development & Production
+**Shadowtrace** is a production-ready personal portfolio engineered to unite modern frontend craft with Kali Linux and cybersecurity culture. Rather than relying on excessive neon or generic template layouts, the interface uses disciplined contrast (`#05070D` near-black canvas, deep navy surfaces, Kali electric blue `#367BF0`, cyan `#22D3EE`, and intentional Spider-Man crimson accents), monospace telemetry, and GPU-friendly motion with full `prefers-reduced-motion` support.
 
-```bash
-npm install
-npm run dev      # Start local dev server
-npm run lint     # Run ESLint
-npx tsc --noEmit # TypeScript check
-npm run build    # Production build
-npm run start    # Run production server
+> *"Building digital experiences, exploring technology, and learning how to make the digital world more secure."*
+
+---
+
+## Core Features
+
+| Module | Implementation Highlights |
+| :--- | :--- |
+| **Lightning Introduction** | Once-per-session GSAP terminal boot sequence & forked electric-blue/white SVG lightning reveal with a Skip control and `prefers-reduced-motion` bypass. |
+| **Spider-Man Cursor Transformation** | Pixel-aligned `800×1000` portrait pair using `requestAnimationFrame`-interpolated feathered CSS radial masking (zero `pointermove` React re-renders), touch-drag support, and an accessible `Peek Lens` toggle. |
+| **About (`$ whoami`)** | Academic overview (ITERA Informatics Engineering), core interests, technology philosophy, and a Kali-prompt terminal identity card. |
+| **Experience Timeline** | Category-filterable (`Frontend`, `Cybersecurity`, `Leadership`, `Organization`), expandable timeline driven by structured TypeScript data. |
+| **Project Showcase** | Interactive project cards (including *VibesExplain*, *PocketLedger*, and modular draft slots) with an inspection modal and verified-only repository/demo links. |
+| **Qualitative Skills Matrix** | Categorized technical stack (*Programming*, *Frontend*, *Cybersecurity*, *Tools & Databases*) labeled honestly as `Comfortable`, `Familiar`, or `Learning`. |
+| **Credential Vault** | Digital archive supporting both image and sandboxed PDF certificate previews with optional verification links. |
+| **Resume / CV Module** | Synchronized structured CV summary modal and guarded PDF download integration. |
+| **Interactive Kali Shell** | Client-side simulated `zsh` terminal supporting `whoami`, `help`, `about`, `skills`, `projects`, `experience`, `security`, `contact`, and `clear` with command history (`↑`/`↓`) and `Tab` autocomplete. |
+| **Minimal Contact Hub** | One-click email copy interaction and centralized external platform slots. |
+
+---
+
+## Security Posture
+
+Security is treated as a first-class engineering requirement across HTTP transport headers, client input handling, and media hygiene. See [`SECURITY.md`](./SECURITY.md) and [`public/.well-known/security.txt`](./public/.well-known/security.txt) for full disclosure details.
+
+| Layer | Control |
+| :--- | :--- |
+| **Content Security Policy** | Strict `default-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, and `upgrade-insecure-requests` (production) in `next.config.ts`. |
+| **Transport & Framing** | `Strict-Transport-Security` (`max-age=63072000; includeSubDomains; preload`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`. |
+| **Browser Isolation** | `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `X-DNS-Prefetch-Control: off`, and restrictive `Permissions-Policy`. |
+| **Fingerprinting Defense** | `poweredByHeader: false` removes the `X-Powered-By` response header. |
+| **URL & Path Validation** | `sanitizeExternalUrl` permits strictly `https:` / `mailto:` protocols; `isSafeLocalAssetPath` blocks path traversal (`..`), backslashes, and protocol-relative URLs. |
+| **Iframe Sandboxing** | Embedded PDF certificate and CV previews apply `sandbox="allow-same-origin"`. |
+| **Terminal Hardening** | `sanitizeTerminalInput` strips ANSI escape sequences and ASCII control characters, caps input at 120 chars, and bounds output history to 60 entries. |
+| **Media Privacy** | Portrait JPEG assets in `public/images/` are re-encoded with EXIF/camera/location metadata stripped. |
+| **Vulnerability Disclosure** | Standards-compliant RFC 9116 manifest served at `/.well-known/security.txt`. |
+
+---
+
+## Architecture & Project Structure
+
+```text
+shadowtrace/
+├── public/
+│   ├── .well-known/security.txt   # RFC 9116 vulnerability disclosure manifest
+│   ├── certificates/              # Verified certificate images & PDFs
+│   ├── documents/                 # Owner CV PDF directory
+│   └── images/                    # EXIF-stripped portrait pair & project previews
+├── src/
+│   ├── app/                       # App Router entry, metadata, icon, robots, 404 & loading
+│   ├── components/
+│   │   ├── animations/            # LightningIntro, AmbientParticles, Reveal, SpiderPortraitTransform
+│   │   ├── layout/                # PortfolioShell, Navbar, Footer, KaliLogo
+│   │   ├── sections/              # Hero, About, Experience, Projects, Skills, Achievements, Resume, Terminal, Contact
+│   │   ├── terminal/              # InteractiveTerminal (simulated Kali shell)
+│   │   └── ui/                    # SectionHeading, BrandIcons
+│   ├── data/                      # Centralized portfolio content (profile, experience, projects, skills, achievements, contact)
+│   ├── hooks/                     # useReducedMotion
+│   ├── lib/                       # cn utility & security sanitization helpers
+│   └── types/                     # Shared TypeScript interfaces
+├── next.config.ts                 # Security headers, CSP & Turbopack configuration
+└── SECURITY.md                    # Responsible disclosure & security architecture
 ```
 
-## Deployment (Vercel)
+---
 
-Connect this GitHub repository to Vercel with the default Next.js preset (`npm run build`). No environment variables or backend database are required.
+## Content Customization Guide
+
+All portfolio content is cleanly separated from UI components so updates require editing only typed data files or dropping assets into `public/`:
+
+| What to Update | Location | Notes |
+| :--- | :--- | :--- |
+| **Owner Profile & Portrait** | `src/data/profile.ts`, `public/images/` | Portrait assets live at `portrait-original.jpg` & `portrait-spiderman.jpg` (`800×1000`). |
+| **CV / Resume PDF** | `public/documents/`, `src/data/profile.ts` | Add `Aulia-Rahmania-Falah-CV.pdf` and set `PROFILE.cv.available = true`. |
+| **Experience Timeline** | `src/data/experience.ts` | Replace draft dates, responsibilities, and skills. |
+| **Projects Showcase** | `src/data/projects.ts` | Add verified `repoUrl`, `demoUrl` (`https://`), and screenshots. |
+| **Technical Skills** | `src/data/skills.ts` | Adjust categories and `Comfortable` / `Familiar` / `Learning` labels. |
+| **Certificates & Awards** | `src/data/achievements.ts`, `public/certificates/` | Supports both image and sandboxed PDF previews. |
+| **Contact Channels** | `src/data/contact.ts` | Update public email, GitHub, LinkedIn, and cybersecurity profile URLs. |
+
+---
+
+## Development Workflow & Quality Gates
+
+This repository follows a structured **feature-branch workflow** (`feat/*`, `security/*`, `docs/*`) with incremental commits and `--no-ff` merges into `main`:
+
+```bash
+# Install dependencies
+npm install
+
+# Run local development server
+npm run dev
+
+# Verification checks before every commit
+npm run lint         # ESLint (zero errors & warnings)
+npx tsc --noEmit     # Strict TypeScript type-checking
+npm run build        # Next.js production build & static prerendering
+npm run start        # Serve production build locally
+```
+
+---
+
+## Deployment
+
+Designed for zero-configuration deployment on **Vercel** using the default Next.js preset (`npm run build`). No backend server, database, or secret environment variables are required.
