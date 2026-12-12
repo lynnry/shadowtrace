@@ -29,7 +29,7 @@
 | Module | Implementation Highlights |
 | :--- | :--- |
 | **Lightning Introduction** | Once-per-session GSAP terminal boot sequence & forked electric-blue/white SVG lightning reveal with a Skip control and `prefers-reduced-motion` bypass. |
-| **Spider-Man Cursor Transformation** | Pixel-aligned `800×1000` portrait pair using `requestAnimationFrame`-interpolated feathered CSS radial masking (zero `pointermove` React re-renders), touch-drag support, and an accessible `Peek Lens` toggle. |
+| **Spider-Man Cursor Transformation** | Pixel-aligned `800×1000` portrait pair with a detective magnifying glass cursor lens, direct-composited `requestAnimationFrame` radial masking (zero `pointermove` React re-renders), touch-drag support, and an accessible `Peek Magnifier` toggle. |
 | **About (`$ whoami`)** | Academic overview (ITERA Informatics Engineering), core interests, technology philosophy, and a Kali-prompt terminal identity card. |
 | **Experience Timeline** | Category-filterable (`Frontend`, `Cybersecurity`, `Leadership`, `Organization`), expandable timeline driven by structured TypeScript data. |
 | **Project Showcase** | Interactive project cards (including *VibesExplain*, *PocketLedger*, and modular draft slots) with an inspection modal and verified-only repository/demo links. |
