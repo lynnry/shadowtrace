@@ -9,13 +9,14 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/animations/Reveal";
 import { cn } from "@/lib/cn";
 
-const CATEGORIES = [
+const AVAILABLE_CATEGORIES = Array.from(
+  new Set(EXPERIENCES.map((item) => item.category))
+);
+
+const CATEGORIES: ReadonlyArray<"All" | ExperienceItem["category"]> = [
   "All",
-  "Frontend",
-  "Cybersecurity",
-  "Leadership",
-  "Organization",
-] as const;
+  ...AVAILABLE_CATEGORIES,
+];
 
 type CategoryFilter = (typeof CATEGORIES)[number];
 

@@ -39,7 +39,7 @@ export const ACHIEVEMENTS: AchievementItem[] = [
     date: "Date TBD",
     category: "Organization",
     description:
-      "Placeholder entry for committee, leadership, or organizational certificates (e.g., PPLK ITERA, Informatics Goes To Festival, LDOP Rising Star, or RAVEN).",
+      "Placeholder entry for committee, leadership, or organizational certificates (e.g., PPLK ITERA, Informatics Goes To Festival, or RAVEN).",
     previewType: "image",
     previewSrc: "/certificates/certificate-placeholder.svg",
     credentialUrl: null,
