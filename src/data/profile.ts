@@ -57,7 +57,7 @@ export const PROFILE: ProfileInfo = {
     transformedSrc: "/images/portrait-spiderman.jpg",
     originalAlt: "Portrait of Aulia Rahmania Falah",
     transformedAlt:
-      "Original Spider-Man-inspired red-and-blue web-slinger transformation artwork aligned with Aulia Rahmania Falah's portrait",
+      "Classic OG red-and-blue masked Spider-Man suit transformation artwork (hairless cowl, no harness) aligned 1:1 with Aulia Rahmania Falah's pose",
     placeholderNotice:
       "Portrait and aligned Spider-Man transformation artwork active.",
   },
