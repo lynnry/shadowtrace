@@ -52,21 +52,6 @@ export const EXPERIENCES: ExperienceItem[] = [
     isDraft: true,
   },
   {
-    id: "ldop-project-manager",
-    position: "Project Manager",
-    organization: "LDOP Rising Star",
-    date: "Date TBD (Editable Draft)",
-    category: "Leadership",
-    description:
-      "Draft entry — add a concise summary of managing planning and execution for LDOP Rising Star.",
-    responsibilities: [
-      "Placeholder: add verified project management responsibilities here.",
-    ],
-    skills: ["Project Management", "Coordination", "Communication"],
-    certificateNote: "Optional certificate or event photo slot",
-    isDraft: true,
-  },
-  {
     id: "first-meet-if25-secretary",
     position: "Secretary",
     organization: "First Meet Informatika Angkatan 25",
