@@ -9,10 +9,6 @@ export function Footer() {
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="space-y-2">
             <KaliLogo />
-            <p className="text-xs text-slate-400 max-w-md">
-              {PROFILE.education.program} — {PROFILE.education.institution}.
-              Built with Next.js, TypeScript, Tailwind CSS, Motion, and GSAP.
-            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-400">
