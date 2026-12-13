@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
+import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 
 interface PortfolioShellProps {
   children: ReactNode;
@@ -27,6 +28,7 @@ export function PortfolioShell({ children }: PortfolioShellProps) {
         <div className="absolute bottom-0 right-0 h-[360px] w-[420px] rounded-full bg-cyan-500/6 blur-[120px]" />
       </div>
 
+      <ScrollProgressBar />
       <Navbar />
 
       <main id="main-content" className="flex-1">
