@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
+import { BackToTopButton } from "@/components/ui/BackToTopButton";
 
 interface PortfolioShellProps {
   children: ReactNode;
@@ -36,6 +37,7 @@ export function PortfolioShell({ children }: PortfolioShellProps) {
       </main>
 
       <Footer />
+      <BackToTopButton />
     </div>
   );
 }
