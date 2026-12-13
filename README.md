@@ -28,15 +28,17 @@
 
 | Module | Implementation Highlights |
 | :--- | :--- |
-| **Lightning Introduction** | Once-per-session GSAP terminal boot sequence & forked electric-blue/white SVG lightning reveal with a Skip control and `prefers-reduced-motion` bypass. |
+| **Lightning Introduction** | Once-per-session GSAP terminal boot sequence & forked electric-blue/white SVG lightning reveal with a Skip control, on-demand `replay` support, and `prefers-reduced-motion` bypass. |
 | **Spider-Man Cursor Transformation** | Pixel-aligned `800×1000` portrait pair with a detective magnifying glass cursor lens, direct-composited `requestAnimationFrame` radial masking (zero `pointermove` React re-renders), touch-drag support, and an accessible `Peek Magnifier` toggle. |
+| **Command Palette (`Ctrl+K` / `⌘+K`)** | Keyboard-first search modal for instant section navigation, intro replay, and validated external profile links. |
 | **About (`$ whoami`)** | Academic overview (ITERA Informatics Engineering), core interests, technology philosophy, and a Kali-prompt terminal identity card. |
-| **Experience Timeline** | Category-filterable (`Frontend`, `Cybersecurity`, `Leadership`, `Organization`), expandable timeline driven by structured TypeScript data. |
+| **Experience Timeline** | Category-filterable, expandable timeline driven by structured TypeScript data. |
 | **Project Showcase** | Interactive project cards (including *VibesExplain*, *PocketLedger*, and modular draft slots) with an inspection modal and verified-only repository/demo links. |
 | **Qualitative Skills Matrix** | Categorized technical stack (*Programming*, *Frontend*, *Cybersecurity*, *Tools & Databases*) labeled honestly as `Comfortable`, `Familiar`, or `Learning`. |
 | **Credential Vault** | Digital archive supporting both image and sandboxed PDF certificate previews with optional verification links. |
 | **Resume / CV Module** | Synchronized structured CV summary modal and guarded PDF download integration. |
-| **Interactive Kali Shell** | Client-side simulated `zsh` terminal supporting `whoami`, `help`, `about`, `skills`, `projects`, `experience`, `security`, `contact`, and `clear` with command history (`↑`/`↓`) and `Tab` autocomplete. |
+| **Interactive Kali Shell & Crypto Lab** | Simulated `zsh` terminal (`whoami`, `neofetch`, `help`, `about`, `skills`, `projects`, `experience`, `security`, `sha256`, `base64`, `replay`, `contact`, `clear`) paired with a 100% client-side Web Crypto Lab (SHA-256 hasher, Base64/URL codec, passphrase entropy estimator). |
+| **Telemetry, SEO & Easter Egg** | GPU-accelerated scroll progress bar, floating back-to-top button, Schema.org `Person` JSON-LD structured data, and a Konami-code Spider-Sense toast. |
 | **Minimal Contact Hub** | One-click email copy interaction and centralized external platform slots. |
 
 ---
@@ -71,13 +73,13 @@ shadowtrace/
 ├── src/
 │   ├── app/                       # App Router entry, metadata, icon, robots, 404 & loading
 │   ├── components/
-│   │   ├── animations/            # LightningIntro, AmbientParticles, Reveal, SpiderPortraitTransform
+│   │   ├── animations/            # LightningIntro, AmbientParticles, Reveal, SpiderPortraitTransform, SpiderSenseToast
 │   │   ├── layout/                # PortfolioShell, Navbar, Footer, KaliLogo
 │   │   ├── sections/              # Hero, About, Experience, Projects, Skills, Achievements, Resume, Terminal, Contact
-│   │   ├── terminal/              # InteractiveTerminal (simulated Kali shell)
-│   │   └── ui/                    # SectionHeading, BrandIcons
+│   │   ├── terminal/              # InteractiveTerminal, CyberToolkit, TerminalWorkspace
+│   │   └── ui/                    # SectionHeading, BrandIcons, CommandPalette, ScrollProgressBar, BackToTopButton
 │   ├── data/                      # Centralized portfolio content (profile, experience, projects, skills, achievements, contact)
-│   ├── hooks/                     # useReducedMotion
+│   ├── hooks/                     # useReducedMotion, useKonamiCode
 │   ├── lib/                       # cn utility & security sanitization helpers
 │   └── types/                     # Shared TypeScript interfaces
 ├── next.config.ts                 # Security headers, CSP & Turbopack configuration

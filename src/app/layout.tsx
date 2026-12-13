@@ -5,6 +5,9 @@ import {
   Space_Grotesk,
 } from "next/font/google";
 import "./globals.css";
+import { PROFILE } from "@/data/profile";
+import { CONTACT_LINKS } from "@/data/contact";
+import { sanitizeExternalUrl } from "@/lib/security";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta",
@@ -68,12 +71,35 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const verifiedSameAs = CONTACT_LINKS.map((link) =>
+    sanitizeExternalUrl(link.href)
+  ).filter((href): href is string => Boolean(href));
+
+  const personJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: PROFILE.name,
+    description: PROFILE.subtitle,
+    affiliation: {
+      "@type": "CollegeOrUniversity",
+      name: PROFILE.education.institution,
+    },
+    knowsAbout: PROFILE.interests,
+    ...(verifiedSameAs.length > 0 ? { sameAs: verifiedSameAs } : {}),
+  };
+
   return (
     <html
       lang="en"
       className={`${plusJakartaSans.variable} ${spaceGrotesk.variable} ${jetBrainsMono.variable} dark h-full antialiased`}
     >
       <body className="min-h-full bg-[#05070D] text-slate-100 flex flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
         {children}
       </body>
     </html>
