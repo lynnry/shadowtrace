@@ -39,6 +39,13 @@ export function LightningIntro() {
   }, [reducedMotion]);
 
   useEffect(() => {
+    if (reducedMotion) return;
+    const onReplay = () => setVisible(true);
+    window.addEventListener("shadowtrace:replay-intro", onReplay);
+    return () => window.removeEventListener("shadowtrace:replay-intro", onReplay);
+  }, [reducedMotion]);
+
+  useEffect(() => {
     if (!visible || reducedMotion) return;
 
     const overlay = overlayRef.current;
@@ -51,6 +58,8 @@ export function LightningIntro() {
     if (!overlay || !flash || !boltGroup || !mainBolt || !branchBolt || !linesContainer) {
       return;
     }
+
+    gsap.set(overlay, { opacity: 1 });
 
     const mainLength = mainBolt.getTotalLength();
     const branchLength = branchBolt.getTotalLength();

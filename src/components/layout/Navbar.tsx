@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Menu, X, Terminal } from "lucide-react";
+import { Menu, X, Terminal, Command } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { NAV_ITEMS } from "@/data/profile";
 import { cn } from "@/lib/cn";
@@ -119,6 +119,15 @@ export function Navbar() {
         </ul>
 
         <div className="hidden lg:flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("shadowtrace:open-palette"))}
+            aria-label="Open command palette (Ctrl+K)"
+            className="inline-flex items-center gap-1.5 rounded-md border border-sky-400/20 bg-[#0D1526]/80 px-2.5 py-1.5 font-mono text-xs text-slate-300 transition-colors hover:border-[#367BF0]/60 hover:bg-[#111D35] hover:text-cyan-300"
+          >
+            <Command className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
+            <span>Ctrl K</span>
+          </button>
           <a
             href="#terminal"
             className="inline-flex items-center gap-1.5 rounded-md border border-sky-400/20 bg-[#0D1526]/80 px-3 py-1.5 font-mono text-xs text-cyan-300 transition-colors hover:border-[#367BF0]/60 hover:bg-[#111D35]"
@@ -178,6 +187,20 @@ export function Navbar() {
                   </a>
                 );
               })}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  window.dispatchEvent(new CustomEvent("shadowtrace:open-palette"));
+                }}
+                className="mt-2 flex w-full items-center justify-between rounded-lg border border-sky-400/20 bg-[#0D1526]/80 px-3.5 py-2.5 font-mono text-xs text-slate-200"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Command className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
+                  Command Palette
+                </span>
+                <span className="text-slate-500">Ctrl K</span>
+              </button>
               <a
                 href="#terminal"
                 onClick={() => handleNavClick("terminal")}

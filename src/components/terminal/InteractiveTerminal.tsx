@@ -23,11 +23,13 @@ const MAX_ENTRIES = 60;
 const KNOWN_COMMANDS = [
   "help",
   "whoami",
+  "neofetch",
   "about",
   "skills",
   "projects",
   "experience",
   "security",
+  "replay",
   "contact",
   "clear",
 ] as const;
@@ -36,31 +38,105 @@ const WELCOME_ENTRY: TerminalEntry = {
   id: 0,
   lines: [
     {
-      text: "Shadowtrace Interactive Shell v1.0 (simulated client-side terminal)",
+      text: "Shadowtrace Interactive Shell v1.1 (simulated client-side terminal)",
       tone: "cyan",
     },
     {
-      text: "Type 'help' to inspect available commands, or click a shortcut below.",
+      text: "Type 'help' for commands (also supports 'sha256 <text>' and 'base64 <text>').",
       tone: "muted",
     },
   ],
 };
 
-function executeCommand(raw: string): TerminalEntry["lines"] {
-  const cmd = raw.trim().toLowerCase();
+function encodeBase64(value: string): string {
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+  for (const b of bytes) {
+    binary += String.fromCharCode(b);
+  }
+  return btoa(binary);
+}
+
+async function computeSha256Hex(value: string): Promise<string | null> {
+  if (typeof window === "undefined" || !window.crypto?.subtle) {
+    return null;
+  }
+  const buf = await window.crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(value)
+  );
+  return Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function executeCommand(raw: string): Promise<TerminalEntry["lines"]> {
+  const trimmed = raw.trim();
+  const [head, ...rest] = trimmed.split(" ");
+  const cmd = (head ?? "").toLowerCase();
+  const arg = rest.join(" ").trim();
+
+  if (cmd === "sha256") {
+    if (!arg) {
+      return [{ text: "usage: sha256 <text>", tone: "muted" }];
+    }
+    const hex = await computeSha256Hex(arg);
+    if (!hex) {
+      return [
+        { text: "Web Crypto API requires HTTPS or localhost.", tone: "error" },
+      ];
+    }
+    return [
+      { text: `SHA-256("${arg}"):`, tone: "cyan" },
+      { text: `  ${hex}`, tone: "default" },
+    ];
+  }
+
+  if (cmd === "base64") {
+    if (!arg) {
+      return [{ text: "usage: base64 <text>", tone: "muted" }];
+    }
+    return [
+      { text: `Base64("${arg}"):`, tone: "cyan" },
+      { text: `  ${encodeBase64(arg)}`, tone: "default" },
+    ];
+  }
 
   switch (cmd) {
     case "help":
       return [
         { text: "Available commands:", tone: "cyan" },
-        { text: "  whoami       — Display owner identity card", tone: "default" },
-        { text: "  about        — Education, interests, and philosophy", tone: "default" },
-        { text: "  skills       — Categorized technical skills", tone: "default" },
-        { text: "  projects     — Current and draft projects", tone: "default" },
-        { text: "  experience   — Organizational & engineering roles", tone: "default" },
-        { text: "  security     — Inspect active web security posture", tone: "default" },
-        { text: "  contact      — How to reach Aulia Rahmania Falah", tone: "default" },
-        { text: "  clear        — Clear terminal output", tone: "default" },
+        { text: "  whoami         — Display owner identity card", tone: "default" },
+        { text: "  neofetch       — Kali-inspired portfolio system summary", tone: "default" },
+        { text: "  about          — Education, interests, and philosophy", tone: "default" },
+        { text: "  skills         — Categorized technical skills", tone: "default" },
+        { text: "  projects       — Current and draft projects", tone: "default" },
+        { text: "  experience     — Organizational & engineering roles", tone: "default" },
+        { text: "  security       — Inspect active web security posture", tone: "default" },
+        { text: "  sha256 <text>  — Compute SHA-256 hash via Web Crypto", tone: "default" },
+        { text: "  base64 <text>  — Encode UTF-8 string to Base64", tone: "default" },
+        { text: "  replay         — Replay the GSAP lightning intro", tone: "default" },
+        { text: "  contact        — How to reach Aulia Rahmania Falah", tone: "default" },
+        { text: "  clear          — Clear terminal output", tone: "default" },
+      ];
+
+    case "neofetch":
+      return [
+        { text: "   /\\     aulia@kali", tone: "cyan" },
+        { text: "  /  \\    ----------", tone: "cyan" },
+        { text: " / <> \\   OS       : Shadowtrace Web (Kali-inspired)", tone: "accent" },
+        { text: "/______\\  Host     : Next.js 16 + TypeScript + Tailwind v4", tone: "default" },
+        { text: "          User     : Aulia Rahmania Falah", tone: "default" },
+        { text: "          Campus   : ITERA — Informatics Engineering", tone: "default" },
+        { text: "          Security : Strict CSP + HSTS + RFC 9116", tone: "default" },
+      ];
+
+    case "replay":
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("shadowtrace:replay-intro"));
+      }
+      return [
+        { text: "Triggering lightning intro sequence...", tone: "cyan" },
       ];
 
     case "whoami":
@@ -152,7 +228,7 @@ export function InteractiveTerminal() {
     }
   }, [entries]);
 
-  const runCommand = (rawCommand: string) => {
+  const runCommand = async (rawCommand: string) => {
     const clean = sanitizeTerminalInput(rawCommand);
     if (!clean) return;
 
@@ -165,10 +241,10 @@ export function InteractiveTerminal() {
       return;
     }
 
-    const lines = executeCommand(clean);
+    setInput("");
+    const lines = await executeCommand(clean);
     const id = nextIdRef.current++;
     setEntries((prev) => [...prev.slice(-(MAX_ENTRIES - 1)), { id, command: clean, lines }]);
-    setInput("");
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
