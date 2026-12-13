@@ -4,6 +4,7 @@ import { Footer } from "./Footer";
 import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 import { BackToTopButton } from "@/components/ui/BackToTopButton";
 import { CommandPalette } from "@/components/ui/CommandPalette";
+import { SpiderSenseToast } from "@/components/animations/SpiderSenseToast";
 
 interface PortfolioShellProps {
   children: ReactNode;
@@ -40,6 +41,7 @@ export function PortfolioShell({ children }: PortfolioShellProps) {
       <Footer />
       <BackToTopButton />
       <CommandPalette />
+      <SpiderSenseToast />
     </div>
   );
 }
