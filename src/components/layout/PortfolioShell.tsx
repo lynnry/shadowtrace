@@ -3,6 +3,7 @@ import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 import { BackToTopButton } from "@/components/ui/BackToTopButton";
+import { CommandPalette } from "@/components/ui/CommandPalette";
 
 interface PortfolioShellProps {
   children: ReactNode;
@@ -38,6 +39,7 @@ export function PortfolioShell({ children }: PortfolioShellProps) {
 
       <Footer />
       <BackToTopButton />
+      <CommandPalette />
     </div>
   );
 }
