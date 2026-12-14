@@ -126,6 +126,16 @@ export function CommandPalette() {
           window.dispatchEvent(new CustomEvent("shadowtrace:replay-intro"));
         },
       },
+      {
+        id: "act-shortcuts",
+        group: "Actions" as const,
+        label: "Keyboard Shortcuts",
+        hint: "Press ?",
+        icon: "terminal" as const,
+        run: () => {
+          window.dispatchEvent(new CustomEvent("shadowtrace:open-shortcuts"));
+        },
+      },
       ...externalActions,
     ];
 

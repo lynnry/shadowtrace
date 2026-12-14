@@ -5,6 +5,7 @@ import { Check, Copy, ExternalLink, Globe, Mail } from "lucide-react";
 import { CONTACT_EMAIL, CONTACT_LINKS } from "@/data/contact";
 import { GitHubIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { Reveal } from "@/components/animations/Reveal";
 import { cn } from "@/lib/cn";
 import { sanitizeExternalUrl } from "@/lib/security";
@@ -37,7 +38,7 @@ export function ContactSection() {
     <section
       id="contact"
       aria-label="Contact"
-      className="relative py-24 sm:py-28"
+      className="section-divider relative py-24 sm:py-28"
     >
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <Reveal>
@@ -51,7 +52,8 @@ export function ContactSection() {
         </Reveal>
 
         <Reveal delay={0.06}>
-          <div className="cyber-card rounded-2xl p-6 sm:p-8 space-y-6">
+          <SpotlightCard className="p-6 sm:p-8">
+            <div className="space-y-6">
             {/* Primary Email Copy Card */}
             <div className="flex flex-col gap-4 rounded-xl border border-[#367BF0]/30 bg-[#05070D]/80 p-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3.5 min-w-0">
@@ -167,7 +169,8 @@ export function ContactSection() {
               Update your public email, GitHub, LinkedIn, and platform URLs in{" "}
               <span className="text-slate-300">src/data/contact.ts</span>.
             </p>
-          </div>
+            </div>
+          </SpotlightCard>
         </Reveal>
       </div>
     </section>
