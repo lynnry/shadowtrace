@@ -1,6 +1,7 @@
 import { BookOpen, Code2, GraduationCap, Shield } from "lucide-react";
 import { PROFILE } from "@/data/profile";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { Reveal } from "@/components/animations/Reveal";
 
 const INTEREST_ICONS = [Shield, Code2, BookOpen];
@@ -25,7 +26,8 @@ export function AboutSection() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
           {/* Left: Biography, Education, Interests & Philosophy */}
           <Reveal className="lg:col-span-7 space-y-6" delay={0.05}>
-            <div className="cyber-card rounded-2xl p-6 sm:p-8 space-y-5">
+            <SpotlightCard className="p-6 sm:p-8">
+              <div className="space-y-5">
               <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-cyan-300">
                 <span className="inline-flex items-center gap-1.5 rounded-md border border-[#367BF0]/30 bg-[#367BF0]/10 px-2.5 py-1">
                   <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
@@ -68,22 +70,23 @@ export function AboutSection() {
                   })}
                 </div>
               </div>
-            </div>
+              </div>
+            </SpotlightCard>
 
             {/* Personal Technology Philosophy */}
-            <div className="cyber-card rounded-2xl p-6 border-l-2 border-l-cyan-400/70">
+            <SpotlightCard accent="cyan" className="p-6 border-l-2 border-l-cyan-400/70">
               <p className="font-mono text-xs uppercase tracking-[0.18em] text-cyan-300 mb-2">
                 Technology Philosophy
               </p>
               <blockquote className="text-sm sm:text-base text-slate-300 leading-relaxed italic">
                 &ldquo;{PROFILE.philosophy}&rdquo;
               </blockquote>
-            </div>
+            </SpotlightCard>
           </Reveal>
 
           {/* Right: Terminal Identity Card */}
           <Reveal className="lg:col-span-5" delay={0.12}>
-            <div className="cyber-card overflow-hidden rounded-2xl">
+            <SpotlightCard accent="blue">
               {/* Terminal Window Bar */}
               <div className="flex items-center justify-between border-b border-sky-400/15 bg-[#070C18] px-4 py-3">
                 <div className="flex items-center gap-2" aria-hidden="true">
@@ -129,7 +132,7 @@ export function AboutSection() {
                   <span className="inline-block h-4 w-2 bg-cyan-400/90 animate-terminal-blink" />
                 </div>
               </div>
-            </div>
+            </SpotlightCard>
           </Reveal>
         </div>
       </div>
