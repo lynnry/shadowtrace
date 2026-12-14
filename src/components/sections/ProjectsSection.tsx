@@ -38,6 +38,7 @@ export function ProjectsSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
+            index="03"
             command="ls -la ~/projects"
             title="Projects"
             subtitle="Selected works and active builds in frontend development, AI-assisted learning, and cybersecurity. Draft slots are clearly marked and editable in src/data/projects.ts."

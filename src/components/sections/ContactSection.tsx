@@ -42,6 +42,7 @@ export function ContactSection() {
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
+            index="08"
             command="ping aulia --connect"
             title="Get In Touch"
             subtitle="Open to discussions around frontend engineering, cybersecurity learning, student collaborations, and internship opportunities."
