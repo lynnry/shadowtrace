@@ -38,6 +38,7 @@ export function AchievementsSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
+            index="05"
             command="vault --list certificates"
             title="Achievements &amp; Certificates"
             subtitle="Digital credential archive supporting image and PDF document previews. Placeholder entries are clearly marked until verified certificates are uploaded."

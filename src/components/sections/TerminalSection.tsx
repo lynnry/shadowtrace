@@ -12,6 +12,7 @@ export function TerminalSection() {
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
+            index="07"
             command="./interactive-shell"
             title="Interactive Terminal &amp; Security Lab"
             subtitle="Explore this portfolio through a simulated Kali-inspired prompt, or switch to the client-side Web Crypto lab for SHA-256 hashing, encoding, and entropy checks."

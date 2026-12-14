@@ -47,6 +47,7 @@ export function ExperienceSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
+            index="02"
             command="history --roles"
             title="Experience"
             subtitle="Organizational, frontend engineering, project management, and cybersecurity community roles. All entries are centralized in src/data/experience.ts for easy updates."

@@ -28,6 +28,7 @@ export function SkillsSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
+            index="04"
             command="cat ~/skills.json"
             title="Technical Skills"
             subtitle="An honest, editable snapshot of technologies I work with and actively study—using qualitative readiness labels rather than arbitrary percentages."

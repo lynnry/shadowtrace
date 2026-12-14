@@ -44,6 +44,7 @@ export function ResumeSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
+            index="06"
             command="cv --summary"
             title="Resume / CV"
             subtitle="Structured overview of education, experience, projects, technical skills, and credentials—synchronized directly from the portfolio data modules."

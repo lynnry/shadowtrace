@@ -15,6 +15,7 @@ export function AboutSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
+            index="01"
             command="whoami"
             title="About Me"
             subtitle="Background, academic focus, and the principles guiding my work in frontend engineering and cybersecurity."
