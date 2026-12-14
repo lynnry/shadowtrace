@@ -2,18 +2,18 @@
 
 :root {
   --bg-primary: #05070d;
-  --bg-secondary: #0a101e;
-  --bg-surface: #0d1526;
-  --bg-surface-elevated: #111d35;
+  --bg-secondary: #080d18;
+  --bg-surface: #0b1221;
+  --bg-surface-elevated: #101a2f;
   --accent-blue: #367bf0;
   --accent-blue-bright: #60a5fa;
   --accent-cyan: #22d3ee;
   --accent-spider: #e11d48;
-  --text-primary: #f1f5f9;
+  --text-primary: #f4f7fb;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
-  --border-subtle: rgba(56, 189, 248, 0.14);
-  --border-strong: rgba(54, 123, 240, 0.45);
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(54, 123, 240, 0.48);
 }
 
 @theme inline {
@@ -54,37 +54,48 @@ body {
   color: #f8fafc;
 }
 
-/* Subtle tactical grid backdrop */
+/* Precision architectural grid backdrop */
 .cyber-grid {
   background-image:
-    linear-gradient(to right, rgba(54, 123, 240, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(54, 123, 240, 0.06) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
 }
 
-/* Subtle glass surface with glowing border */
+/* Subtle tactile film-grain overlay (anti-flat dark UI) */
+.cyber-noise {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Architectural hairline surface with crisp elevation */
 .cyber-card {
   background: linear-gradient(
     180deg,
-    rgba(13, 21, 38, 0.88) 0%,
-    rgba(10, 16, 30, 0.94) 100%
+    rgba(11, 18, 33, 0.92) 0%,
+    rgba(7, 12, 22, 0.96) 100%
   );
   border: 1px solid var(--border-subtle);
   box-shadow:
-    0 0 0 1px rgba(5, 7, 13, 0.5) inset,
-    0 12px 32px -12px rgba(2, 6, 23, 0.8);
+    0 1px 0 0 rgba(255, 255, 255, 0.04) inset,
+    0 14px 36px -16px rgba(2, 6, 23, 0.9);
   transition:
-    border-color 0.25s ease,
-    box-shadow 0.25s ease,
-    transform 0.25s ease;
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.22s ease;
 }
 
 .cyber-card:hover {
   border-color: var(--border-strong);
   box-shadow:
-    0 0 0 1px rgba(54, 123, 240, 0.12) inset,
-    0 0 24px -6px rgba(54, 123, 240, 0.22),
-    0 16px 36px -12px rgba(2, 6, 23, 0.9);
+    0 1px 0 0 rgba(56, 189, 248, 0.14) inset,
+    0 0 0 1px rgba(54, 123, 240, 0.12),
+    0 18px 40px -16px rgba(2, 6, 23, 0.95);
+}
+
+/* Subtle horizontal section rule */
+.section-divider {
+  border-top: 1px solid rgba(148, 163, 184, 0.09);
 }
 
 /* Terminal prompt cursor */

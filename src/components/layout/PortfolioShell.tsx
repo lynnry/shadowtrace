@@ -21,14 +21,14 @@ export function PortfolioShell({ children }: PortfolioShellProps) {
         Skip to main content
       </a>
 
-      {/* Subtle ambient background */}
+      {/* Subtle architectural backdrop: hairline grid + film grain + restrained zenith light */}
       <div
         className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
         aria-hidden="true"
       >
-        <div className="absolute inset-0 cyber-grid opacity-55" />
-        <div className="absolute -top-48 left-1/2 h-[480px] w-[720px] -translate-x-1/2 rounded-full bg-[#367BF0]/10 blur-[120px]" />
-        <div className="absolute bottom-0 right-0 h-[360px] w-[420px] rounded-full bg-cyan-500/6 blur-[120px]" />
+        <div className="absolute inset-0 cyber-grid opacity-70" />
+        <div className="absolute inset-0 cyber-noise opacity-[0.035] mix-blend-overlay" />
+        <div className="absolute -top-64 left-1/2 h-[420px] w-[780px] -translate-x-1/2 rounded-full bg-[#367BF0]/8 blur-[130px]" />
       </div>
 
       <ScrollProgressBar />
