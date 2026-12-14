@@ -7,9 +7,19 @@ import { AnimatePresence, motion } from "motion/react";
 import { PROJECTS } from "@/data/projects";
 import type { ProjectItem, ProjectStatus } from "@/types/portfolio";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { Reveal } from "@/components/animations/Reveal";
 import { cn } from "@/lib/cn";
 import { sanitizeExternalUrl } from "@/lib/security";
+
+const PROJECT_CATEGORIES = Array.from(
+  new Set(PROJECTS.map((item) => item.category))
+);
+
+const FILTER_TABS: ReadonlyArray<"All" | ProjectItem["category"]> = [
+  "All",
+  ...PROJECT_CATEGORIES,
+];
 
 const STATUS_STYLES: Record<ProjectStatus, string> = {
   "In Progress": "border-cyan-400/40 bg-cyan-400/12 text-cyan-200",
@@ -19,6 +29,14 @@ const STATUS_STYLES: Record<ProjectStatus, string> = {
 
 export function ProjectsSection() {
   const [selected, setSelected] = useState<ProjectItem | null>(null);
+  const [activeCategory, setActiveCategory] = useState<
+    "All" | ProjectItem["category"]
+  >("All");
+
+  const visibleProjects =
+    activeCategory === "All"
+      ? PROJECTS
+      : PROJECTS.filter((p) => p.category === activeCategory);
 
   useEffect(() => {
     if (!selected) return;
@@ -33,7 +51,7 @@ export function ProjectsSection() {
     <section
       id="projects"
       aria-label="Project Showcase"
-      className="relative py-24 sm:py-28"
+      className="section-divider relative py-24 sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
@@ -45,10 +63,48 @@ export function ProjectsSection() {
           />
         </Reveal>
 
+        {/* Category Filter Tabs */}
+        <Reveal
+          delay={0.04}
+          className="mb-8 flex flex-wrap items-center gap-2 font-mono text-xs"
+        >
+          {FILTER_TABS.map((category) => {
+            const active = activeCategory === category;
+            const count =
+              category === "All"
+                ? PROJECTS.length
+                : PROJECTS.filter((p) => p.category === category).length;
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => setActiveCategory(category)}
+                aria-pressed={active}
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 transition-all",
+                  active
+                    ? "border-[#367BF0]/70 bg-[#367BF0]/18 text-cyan-200"
+                    : "border-slate-800 bg-[#080D18]/90 text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                )}
+              >
+                <span>{category}</span>
+                <span className="rounded bg-[#05070D]/80 px-1.5 py-0.5 text-[10px] text-slate-400">
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </Reveal>
+
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {PROJECTS.map((project, idx) => (
+          {visibleProjects.map((project, idx) => (
             <Reveal key={project.id} delay={idx * 0.05}>
-              <article className="cyber-card group flex h-full flex-col overflow-hidden rounded-2xl">
+              <SpotlightCard
+                as="article"
+                accent={project.category === "Cybersecurity" ? "cyan" : "blue"}
+                className="group h-full"
+              >
+                <div className="flex h-full flex-col">
                 {/* Preview Image */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-sky-400/12 bg-[#070C18]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -158,7 +214,8 @@ export function ProjectsSection() {
                     </button>
                   </div>
                 </div>
-              </article>
+                </div>
+              </SpotlightCard>
             </Reveal>
           ))}
         </div>
