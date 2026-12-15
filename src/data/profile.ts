@@ -32,11 +32,11 @@ export const PROFILE: ProfileInfo = {
     "Software Engineering",
   ],
   biography: [
-    "I am an Informatics Engineering student at Institut Teknologi Sumatera (ITERA) with a strong curiosity for how modern software is designed, engineered, and secured.",
-    "On the frontend, I focus on crafting clean, responsive, and thoughtful interfaces. Alongside web engineering, I actively explore Linux environments, networking fundamentals, and ethical hacking concepts to understand security from the ground up.",
+    "Informatics Engineering student at Institut Teknologi Sumatera (ITERA), focused on how modern software is engineered and secured.",
+    "I build clean, responsive frontend interfaces while exploring Linux environments, networking fundamentals, and ethical hacking.",
   ],
   philosophy:
-    "Good software is both usable and resilient. I believe learning by building—while constantly questioning how systems behave under the hood—is the best way to grow as an engineer.",
+    "Good software is both usable and resilient—best learned by building and questioning how systems behave under the hood.",
   terminalCard: [
     { label: "Name", value: "Aulia Rahmania Falah" },
     { label: "Role", value: "Informatics Engineering Student" },
