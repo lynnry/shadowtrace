@@ -20,14 +20,14 @@ export function SectionHeading({
   return (
     <div
       className={cn(
-        "mb-12",
-        align === "center" && "text-center mx-auto max-w-2xl",
+        "mb-8 sm:mb-10",
+        align === "center" && "text-center mx-auto max-w-xl",
         className
       )}
     >
       <div
         className={cn(
-          "flex items-center gap-3 font-mono text-[11px] tracking-[0.16em] uppercase text-slate-400 mb-4",
+          "flex items-center gap-2.5 font-mono text-[11px] tracking-[0.14em] uppercase text-slate-500 mb-3",
           align === "center" && "justify-center"
         )}
       >
@@ -35,11 +35,11 @@ export function SectionHeading({
           <>
             <span className="text-[#367BF0] font-semibold">{index}</span>
             <span className="text-slate-700" aria-hidden="true">
-              {"//"}
+              /
             </span>
           </>
         )}
-        <span className="inline-flex items-center gap-1.5 rounded border border-slate-700/70 bg-[#080D18] px-2.5 py-0.5 text-cyan-300 normal-case tracking-normal">
+        <span className="inline-flex items-center gap-1 text-slate-400 normal-case tracking-normal">
           <span className="text-[#367BF0]" aria-hidden="true">
             $
           </span>
@@ -47,18 +47,18 @@ export function SectionHeading({
         </span>
         {align === "left" && (
           <span
-            className="hidden sm:block h-px flex-1 bg-gradient-to-r from-slate-800 via-slate-800/40 to-transparent"
+            className="hidden sm:block h-px flex-1 bg-slate-800/70"
             aria-hidden="true"
           />
         )}
       </div>
 
-      <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-slate-50">
+      <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-slate-50">
         {title}
       </h2>
 
       {subtitle && (
-        <p className="mt-3 text-[15px] text-slate-400 leading-relaxed max-w-2xl">
+        <p className="mt-2 text-sm text-slate-400 leading-relaxed max-w-xl">
           {subtitle}
         </p>
       )}
