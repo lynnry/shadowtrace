@@ -34,6 +34,14 @@ const KNOWN_COMMANDS = [
   "clear",
 ] as const;
 
+const QUICK_COMMANDS = [
+  "whoami",
+  "projects",
+  "skills",
+  "security",
+  "clear",
+] as const;
+
 const WELCOME_ENTRY: TerminalEntry = {
   id: 0,
   lines: [
@@ -298,28 +306,20 @@ export function InteractiveTerminal() {
       onClick={() => inputRef.current?.focus()}
       className="cyber-card overflow-hidden rounded-2xl cursor-text"
     >
-      {/* Window Header */}
-      <div className="flex items-center justify-between border-b border-sky-400/15 bg-[#070C18] px-4 py-3">
-        <div className="flex items-center gap-2" aria-hidden="true">
-          <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
-        </div>
-        <div className="inline-flex items-center gap-2 font-mono text-xs text-slate-400">
+      {/* Clean Kali Window Header (no macOS traffic lights) */}
+      <div className="flex items-center justify-between border-b border-slate-800/80 bg-[#070C18] px-4 py-2.5">
+        <div className="inline-flex items-center gap-2 font-mono text-xs text-slate-300">
           <TerminalIcon className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
-          <span>{PROFILE.handle}:~/portfolio — zsh</span>
+          <span>{PROFILE.handle}:~/portfolio</span>
         </div>
-        <span className="font-mono text-[10px] text-slate-500 hidden sm:inline">
-          simulated
+        <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+          zsh · local
         </span>
       </div>
 
-      {/* Quick Command Chips */}
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-800/80 bg-[#05070D]/80 px-4 py-2.5">
-        <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500 mr-1">
-          Quick run:
-        </span>
-        {KNOWN_COMMANDS.map((cmd) => (
+      {/* Essential Quick Commands */}
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-800/70 bg-[#05070D]/80 px-4 py-2">
+        {QUICK_COMMANDS.map((cmd) => (
           <button
             key={cmd}
             type="button"
@@ -327,11 +327,14 @@ export function InteractiveTerminal() {
               e.stopPropagation();
               runCommand(cmd);
             }}
-            className="rounded border border-sky-400/20 bg-[#0D1526] px-2 py-0.5 font-mono text-[11px] text-cyan-300 hover:border-[#367BF0]/60 hover:bg-[#111D35] transition-colors"
+            className="rounded border border-slate-800 bg-[#080D18] px-2 py-0.5 font-mono text-[11px] text-slate-300 hover:border-[#367BF0]/60 hover:text-cyan-300 transition-colors"
           >
             {cmd}
           </button>
         ))}
+        <span className="ml-auto hidden sm:inline font-mono text-[10px] text-slate-600">
+          type &apos;help&apos; for all commands
+        </span>
       </div>
 
       {/* Terminal Output */}
