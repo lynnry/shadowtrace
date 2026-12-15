@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { motion } from "motion/react";
-import { ArrowDownRight, Command, Download } from "lucide-react";
+import { ArrowDownRight, Download } from "lucide-react";
 import { PROFILE } from "@/data/profile";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { AmbientParticles } from "@/components/animations/AmbientParticles";
@@ -26,67 +26,60 @@ export function HeroSection({ portraitSlot }: HeroSectionProps) {
     <section
       id="home"
       aria-label="Introduction"
-      className="relative isolate flex min-h-screen items-center overflow-hidden pt-24 pb-16 sm:pt-28 sm:pb-24"
+      className="relative isolate flex min-h-[calc(100vh-2rem)] items-center overflow-hidden pt-24 pb-12 sm:pt-28 sm:pb-16"
     >
       {/* Subtle drifting telemetry motes */}
       <AmbientParticles />
 
-      {/* Architectural hairline frame accent on desktop */}
+      {/* Architectural hairline divider */}
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-slate-800/80 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-slate-800/70"
         aria-hidden="true"
       />
 
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
         {/* Left: Editorial Identity, CTAs & Telemetry Strip */}
         <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-7 space-y-6"
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:col-span-7 space-y-5"
         >
-          {/* Minimal status eyebrow */}
-          <div className="inline-flex items-center gap-2.5 rounded-md border border-slate-800 bg-[#080D18]/90 px-3 py-1.5 font-mono text-[11px] text-slate-300">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-400" />
-            </span>
+          {/* Minimal monospace prompt line (no pulsing pill badge) */}
+          <p className="font-mono text-xs text-slate-400">
+            <span className="text-[#367BF0]">$</span>{" "}
             <CipherText
               text={`${PROFILE.handle}:~/portfolio`}
               className="text-cyan-300"
             />
-            <span className="text-slate-700" aria-hidden="true">
-              |
-            </span>
-            <span className="text-slate-400">00 // INIT</span>
-          </div>
+          </p>
 
-          {/* Crisp Editorial Headline (solid high-contrast type, no rainbow gradient slop) */}
-          <div className="space-y-2">
-            <p className="font-mono text-xs uppercase tracking-[0.22em] text-slate-400">
+          {/* Crisp Editorial Headline */}
+          <div className="space-y-1.5">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-500">
               Hi, I&apos;m
             </p>
-            <h1 className="font-display text-4xl font-bold tracking-[-0.03em] text-slate-50 sm:text-5xl lg:text-[3.5rem] leading-[1.04]">
+            <h1 className="font-display text-4xl font-bold tracking-[-0.03em] text-slate-50 sm:text-5xl lg:text-[3.4rem] leading-[1.05]">
               {PROFILE.name}
               <span className="text-[#367BF0]">.</span>
             </h1>
           </div>
 
           {/* Subtitle */}
-          <p className="border-l-2 border-[#367BF0] pl-4 font-mono text-xs sm:text-sm text-cyan-200/90 leading-relaxed">
+          <p className="border-l-2 border-[#367BF0] pl-3.5 font-mono text-xs sm:text-[13px] text-slate-300 leading-relaxed">
             {PROFILE.subtitle}
           </p>
 
           {/* Supporting description */}
-          <p className="max-w-xl text-base sm:text-[17px] text-slate-400 leading-relaxed">
+          <p className="max-w-lg text-[15px] sm:text-base text-slate-400 leading-relaxed">
             {PROFILE.tagline}
           </p>
 
           {/* Primary & Secondary Actions */}
-          <div className="flex flex-wrap items-center gap-3.5 pt-1">
+          <div className="flex flex-wrap items-center gap-3 pt-1">
             <a
               href="#projects"
-              className="group inline-flex items-center gap-2 rounded-lg bg-[#367BF0] px-5 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#2563EB] active:translate-y-px"
+              className="group inline-flex items-center gap-2 rounded-lg bg-[#367BF0] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#2563EB]"
             >
               <span>Explore My Work</span>
               <ArrowDownRight
@@ -99,7 +92,7 @@ export function HeroSection({ portraitSlot }: HeroSectionProps) {
               <a
                 href={PROFILE.cv.filePath}
                 download
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-[#0B1221] px-5 py-3 text-sm font-semibold text-slate-100 transition-colors hover:border-cyan-400/60 hover:text-cyan-200"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-[#080D18] px-5 py-2.5 text-sm font-semibold text-slate-100 transition-colors hover:border-cyan-400/60 hover:text-cyan-200"
               >
                 <Download className="h-4 w-4 text-cyan-300" aria-hidden="true" />
                 <span>Download CV</span>
@@ -107,33 +100,19 @@ export function HeroSection({ portraitSlot }: HeroSectionProps) {
             ) : (
               <a
                 href="#resume"
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-[#0B1221] px-5 py-3 text-sm font-semibold text-slate-100 transition-colors hover:border-cyan-400/60 hover:text-cyan-200"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-[#080D18] px-5 py-2.5 text-sm font-semibold text-slate-100 transition-colors hover:border-cyan-400/60 hover:text-cyan-200"
               >
                 <Download className="h-4 w-4 text-cyan-300" aria-hidden="true" />
                 <span>Download CV</span>
               </a>
             )}
-
-            <button
-              type="button"
-              onClick={() =>
-                window.dispatchEvent(new CustomEvent("shadowtrace:open-palette"))
-              }
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#080D18]/80 px-3.5 py-3 font-mono text-xs text-slate-400 transition-colors hover:border-slate-700 hover:text-cyan-300"
-            >
-              <Command className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
-              <span>Ctrl K</span>
-            </button>
           </div>
 
-          {/* Swiss-Cyber Telemetry Spec Bar */}
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-slate-800/90 bg-slate-800/80 sm:grid-cols-4 mt-4">
+          {/* Minimalist Hairline Spec Row */}
+          <dl className="grid grid-cols-2 gap-y-3 gap-x-6 border-t border-slate-800/80 pt-5 sm:grid-cols-4">
             {TELEMETRY_SPECS.map((spec) => (
-              <div
-                key={spec.key}
-                className="bg-[#080D18]/95 px-3.5 py-2.5 space-y-0.5"
-              >
-                <dt className="font-mono text-[9px] uppercase tracking-[0.18em] text-slate-500">
+              <div key={spec.key} className="space-y-0.5">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">
                   {spec.key}
                 </dt>
                 <dd className="font-mono text-xs text-slate-200 truncate">
