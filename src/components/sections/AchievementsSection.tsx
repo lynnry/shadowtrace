@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from "react";
 import {
-  Award,
-  Calendar,
   ExternalLink,
   Eye,
   FileText,
@@ -14,6 +12,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ACHIEVEMENTS } from "@/data/achievements";
 import type { AchievementItem } from "@/types/portfolio";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { Reveal } from "@/components/animations/Reveal";
 import { isSafeLocalAssetPath, sanitizeExternalUrl } from "@/lib/security";
 
@@ -32,110 +31,95 @@ export function AchievementsSection() {
   return (
     <section
       id="achievements"
-      aria-label="Achievements and Certificate Vault"
-      className="relative py-24 sm:py-28"
+      aria-label="Achievements and Certificates"
+      className="section-divider relative py-16 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
             index="05"
-            command="vault --list certificates"
+            command="vault --list"
             title="Achievements &amp; Certificates"
-            subtitle="Digital credential archive supporting image and PDF document previews. Placeholder entries are clearly marked until verified certificates are uploaded."
           />
         </Reveal>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {ACHIEVEMENTS.map((cert, idx) => (
-            <Reveal key={cert.id} delay={idx * 0.05}>
-              <article className="cyber-card group flex h-full flex-col overflow-hidden rounded-2xl">
-                {/* Thumbnail Preview */}
-                <button
-                  type="button"
-                  onClick={() => setActiveCert(cert)}
-                  aria-label={`View certificate: ${cert.title}`}
-                  className="relative aspect-[16/11] w-full overflow-hidden border-b border-sky-400/12 bg-[#070C18] text-left"
-                >
-                  {cert.previewType === "image" &&
-                  isSafeLocalAssetPath(cert.previewSrc) ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={cert.previewSrc}
-                      alt={`Preview of ${cert.title}`}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#070C18] text-slate-400">
-                      <FileText className="h-10 w-10 text-[#367BF0]" aria-hidden="true" />
-                      <span className="font-mono text-xs">PDF Certificate</span>
-                    </div>
-                  )}
-
-                  <div className="absolute top-3 left-3 flex items-center gap-2">
-                    <span className="rounded-md border border-[#367BF0]/35 bg-[#05070D]/85 px-2 py-0.5 font-mono text-[10px] text-cyan-300 backdrop-blur-md">
-                      {cert.category}
-                    </span>
-                    {cert.isPlaceholder && (
-                      <span className="rounded-md border border-amber-400/30 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] text-amber-200 backdrop-blur-md">
-                        Placeholder
-                      </span>
+            <Reveal key={cert.id} delay={idx * 0.04}>
+              <SpotlightCard as="article" className="group h-full">
+                <div className="flex h-full flex-col">
+                  {/* Thumbnail Preview */}
+                  <button
+                    type="button"
+                    onClick={() => setActiveCert(cert)}
+                    aria-label={`View certificate: ${cert.title}`}
+                    className="relative aspect-[16/10] w-full overflow-hidden border-b border-slate-800/80 bg-[#070C18] text-left"
+                  >
+                    {cert.previewType === "image" &&
+                    isSafeLocalAssetPath(cert.previewSrc) ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={cert.previewSrc}
+                        alt={`Preview of ${cert.title}`}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#070C18] text-slate-400">
+                        <FileText className="h-8 w-8 text-[#367BF0]" aria-hidden="true" />
+                        <span className="font-mono text-xs">PDF</span>
+                      </div>
                     )}
-                  </div>
-                </button>
 
-                {/* Metadata */}
-                <div className="flex flex-1 flex-col p-5">
-                  <div className="flex items-center gap-2 font-mono text-[11px] text-slate-400">
-                    <Calendar className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
-                    <span>{cert.date}</span>
-                  </div>
+                    <span className="absolute top-2.5 left-2.5 rounded border border-slate-700/80 bg-[#05070D]/85 px-2 py-0.5 font-mono text-[10px] text-slate-200 backdrop-blur-md">
+                      {cert.isPlaceholder ? `${cert.category} · Slot` : cert.category}
+                    </span>
+                  </button>
 
-                  <h3 className="mt-2 font-display text-lg font-semibold text-slate-50 leading-snug">
-                    {cert.title}
-                  </h3>
-                  <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-cyan-300/90">
-                    <Award className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{cert.issuer}</span>
-                  </p>
+                  {/* Metadata */}
+                  <div className="flex flex-1 flex-col p-5">
+                    <p className="font-mono text-[11px] text-slate-500">
+                      {cert.issuer} · {cert.date}
+                    </p>
 
-                  <p className="mt-3 text-sm text-slate-400 leading-relaxed flex-1">
-                    {cert.description}
-                  </p>
+                    <h3 className="mt-1.5 font-display text-base font-semibold text-slate-50 leading-snug">
+                      {cert.title}
+                    </h3>
 
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-4">
-                    <button
-                      type="button"
-                      onClick={() => setActiveCert(cert)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#367BF0]/40 bg-[#367BF0]/12 px-3 py-1.5 font-mono text-xs text-cyan-200 hover:border-cyan-400/60 hover:bg-[#367BF0]/22 transition-colors"
-                    >
-                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>View Certificate</span>
-                    </button>
+                    <p className="mt-2 text-sm text-slate-400 leading-relaxed flex-1 line-clamp-2">
+                      {cert.description}
+                    </p>
 
-                    {(() => {
-                      const safeCredentialUrl = sanitizeExternalUrl(
-                        cert.credentialUrl
-                      );
-                      return safeCredentialUrl ? (
-                        <a
-                          href={safeCredentialUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-mono text-xs text-slate-300 hover:text-cyan-300 transition-colors"
-                        >
-                          <span>Verify</span>
-                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                        </a>
-                      ) : (
-                        <span className="font-mono text-[11px] text-slate-500">
-                          Verify link TBD
-                        </span>
-                      );
-                    })()}
+                    <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-800/80 pt-3.5">
+                      <button
+                        type="button"
+                        onClick={() => setActiveCert(cert)}
+                        className="inline-flex items-center gap-1.5 font-mono text-xs text-cyan-300 hover:text-cyan-200 transition-colors"
+                      >
+                        <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>View</span>
+                      </button>
+
+                      {(() => {
+                        const safeCredentialUrl = sanitizeExternalUrl(
+                          cert.credentialUrl
+                        );
+                        return safeCredentialUrl ? (
+                          <a
+                            href={safeCredentialUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-mono text-xs text-slate-300 hover:text-cyan-300 transition-colors"
+                          >
+                            <span>Verify</span>
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
+                        ) : null;
+                      })()}
+                    </div>
                   </div>
                 </div>
-              </article>
+              </SpotlightCard>
             </Reveal>
           ))}
         </div>

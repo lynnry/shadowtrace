@@ -16,10 +16,10 @@ const CATEGORY_ICONS: Record<string, typeof Code2> = {
   tools: Wrench,
 };
 
-const LEVEL_STYLES: Record<SkillLevel, string> = {
-  Comfortable: "border-[#367BF0]/45 bg-[#367BF0]/14 text-sky-200",
-  Familiar: "border-cyan-400/35 bg-cyan-400/10 text-cyan-200",
-  Learning: "border-slate-700/80 bg-slate-800/70 text-slate-300",
+const LEVEL_TEXT_STYLES: Record<SkillLevel, string> = {
+  Comfortable: "text-[#60A5FA]",
+  Familiar: "text-cyan-300",
+  Learning: "text-slate-400",
 };
 
 const LEVEL_PIPS: Record<SkillLevel, number> = {
@@ -53,23 +53,22 @@ export function SkillsSection() {
   return (
     <section
       id="skills"
-      aria-label="Technical Skills"
-      className="section-divider relative py-24 sm:py-28"
+      aria-label="Skills"
+      className="section-divider relative py-16 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
             index="04"
             command="cat ~/skills.json"
-            title="Technical Skills"
-            subtitle="An honest, editable snapshot of technologies I work with and actively study—filterable by qualitative readiness rather than arbitrary percentages."
+            title="Skills"
           />
         </Reveal>
 
         {/* Interactive Readiness Filter Bar */}
         <Reveal
           delay={0.04}
-          className="mb-8 flex flex-wrap items-center gap-2 font-mono text-xs"
+          className="mb-6 flex flex-wrap items-center gap-1.5 font-mono text-xs"
         >
           {FILTERS.map((level) => {
             const active = activeLevel === level;
@@ -80,14 +79,14 @@ export function SkillsSection() {
                 onClick={() => setActiveLevel(level)}
                 aria-pressed={active}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 transition-all",
+                  "inline-flex items-center gap-1.5 rounded-md border px-3 py-1 transition-colors",
                   active
-                    ? "border-[#367BF0]/70 bg-[#367BF0]/18 text-cyan-200"
-                    : "border-slate-800 bg-[#080D18]/90 text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                    ? "border-[#367BF0]/70 bg-[#367BF0]/15 text-slate-50"
+                    : "border-slate-800 bg-[#080D18] text-slate-400 hover:border-slate-700 hover:text-slate-200"
                 )}
               >
                 <span>{level}</span>
-                <span className="rounded bg-[#05070D]/80 px-1.5 py-0.5 text-[10px] text-slate-400">
+                <span className="text-[10px] text-slate-500">
                   {counts[level]}
                 </span>
               </button>
@@ -95,7 +94,7 @@ export function SkillsSection() {
           })}
         </Reveal>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {SKILL_CATEGORIES.map((category, idx) => {
             const Icon = CATEGORY_ICONS[category.id] ?? Code2;
             const visibleSkills =
@@ -106,39 +105,36 @@ export function SkillsSection() {
             if (visibleSkills.length === 0) return null;
 
             return (
-              <Reveal key={category.id} delay={idx * 0.05}>
+              <Reveal key={category.id} delay={idx * 0.04}>
                 <SpotlightCard
                   accent={category.id === "cybersecurity" ? "cyan" : "blue"}
-                  className="h-full p-6"
+                  className="h-full p-5"
                 >
                   <div className="flex h-full flex-col">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="font-mono text-[11px] text-cyan-300/85">
-                          $ {category.command}
-                        </p>
-                        <h3 className="mt-1 font-display text-xl font-semibold text-slate-50">
+                    <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-slate-800/80">
+                      <div className="flex items-center gap-2.5">
+                        <Icon
+                          className="h-4 w-4 text-[#367BF0]"
+                          aria-hidden="true"
+                        />
+                        <h3 className="font-display text-base font-semibold text-slate-50">
                           {category.title}
                         </h3>
                       </div>
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#367BF0]/30 bg-[#367BF0]/10 text-[#60A5FA]">
-                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      <span className="font-mono text-[11px] text-slate-500">
+                        {visibleSkills.length}
                       </span>
                     </div>
 
-                    <p className="mt-2.5 text-sm text-slate-400 leading-relaxed">
-                      {category.description}
-                    </p>
-
-                    <ul className="mt-5 space-y-2 border-t border-slate-800/80 pt-5">
+                    <ul className="divide-y divide-slate-800/60 pt-1">
                       {visibleSkills.map((skill) => {
                         const pips = LEVEL_PIPS[skill.level];
                         return (
                           <li
                             key={skill.name}
-                            className="flex items-center justify-between gap-3 rounded-lg border border-slate-800/80 bg-[#05070D]/70 px-3.5 py-2.5 transition-colors hover:border-[#367BF0]/40"
+                            className="flex items-center justify-between gap-3 py-2.5"
                           >
-                            <span className="text-sm font-medium text-slate-200">
+                            <span className="text-sm text-slate-200">
                               {skill.name}
                             </span>
                             <div className="flex items-center gap-2.5 shrink-0">
@@ -164,8 +160,8 @@ export function SkillsSection() {
                               </span>
                               <span
                                 className={cn(
-                                  "rounded border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider",
-                                  LEVEL_STYLES[skill.level]
+                                  "w-20 text-right font-mono text-[11px]",
+                                  LEVEL_TEXT_STYLES[skill.level]
                                 )}
                               >
                                 {skill.level}
