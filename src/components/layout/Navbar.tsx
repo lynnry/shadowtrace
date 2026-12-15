@@ -64,9 +64,9 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        "fixed top-0 inset-x-0 z-50 transition-all duration-300",
+        "fixed top-0 inset-x-0 z-50 transition-colors duration-200",
         scrolled
-          ? "bg-[#05070D]/82 backdrop-blur-md border-b border-sky-400/15 shadow-[0_8px_30px_-12px_rgba(2,6,23,0.9)]"
+          ? "bg-[#05070D]/90 backdrop-blur-md border-b border-slate-800/80"
           : "bg-transparent border-b border-transparent"
       )}
     >
@@ -93,10 +93,10 @@ export function Navbar() {
                   href={`#${item.id}`}
                   onClick={() => handleNavClick(item.id)}
                   className={cn(
-                    "relative px-3 py-2 text-sm font-medium transition-colors rounded-md",
+                    "relative px-3 py-2 text-[13px] font-medium transition-colors",
                     isActive
-                      ? "text-cyan-300"
-                      : "text-slate-300 hover:text-slate-50"
+                      ? "text-slate-50"
+                      : "text-slate-400 hover:text-slate-100"
                   )}
                 >
                   {isActive && (
@@ -104,10 +104,10 @@ export function Navbar() {
                       layoutId="nav-active-pill"
                       transition={{
                         type: "spring",
-                        stiffness: 380,
-                        damping: 32,
+                        stiffness: 420,
+                        damping: 34,
                       }}
-                      className="absolute inset-0 rounded-md border border-[#367BF0]/35 bg-[#367BF0]/12"
+                      className="absolute inset-x-3 -bottom-px h-[2px] bg-[#367BF0]"
                       aria-hidden="true"
                     />
                   )}
