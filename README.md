@@ -31,13 +31,13 @@
 | **Lightning Introduction** | Once-per-session GSAP terminal boot sequence & forked electric-blue/white SVG lightning reveal with a Skip control, on-demand `replay` support, and `prefers-reduced-motion` bypass. |
 | **Spider-Man Cursor Transformation** | Pixel-aligned `800×1000` portrait pair with a detective magnifying glass cursor lens, direct-composited `requestAnimationFrame` radial masking (zero `pointermove` React re-renders), touch-drag support, and an accessible `Peek Magnifier` toggle. |
 | **Command Palette (`Ctrl+K`) & Shortcuts (`?`)** | Keyboard-first search modal for instant section navigation, intro replay, validated external profile links, and a `?` keybindings cheat-sheet modal. |
-| **Architectural UI System** | Hairline 64px grid + subtle film grain, pointer-tracking `SpotlightCard` surfaces with precision corner reticles, `CipherText` hex decode micro-interactions, numbered section coordinates (`01 //`–`08 //`), and a desktop `SectionRail` index. |
-| **About (`$ whoami`)** | Academic overview (ITERA Informatics Engineering), core interests, technology philosophy, and a Kali-prompt terminal identity card. |
-| **Experience Timeline** | Category-filterable, expandable timeline driven by structured TypeScript data. |
-| **Project Showcase** | Category-filterable interactive project cards (*VibesExplain*, *PocketLedger*, and modular draft slots) with an inspection modal and verified-only repository/demo links. |
-| **Qualitative Skills Matrix** | Readiness-filterable technical stack (*Programming*, *Frontend*, *Cybersecurity*, *Tools & Databases*) with 3-pip tactile readiness indicators (`Comfortable`, `Familiar`, `Learning`). |
-| **Credential Vault** | Digital archive supporting both image and sandboxed PDF certificate previews with optional verification links. |
-| **Resume / CV Module** | Synchronized structured CV summary modal and guarded PDF download integration. |
+| **Architectural UI System** | Hairline 64px grid + subtle film grain (no ambient blur blobs or macOS chrome), pointer-tracking `SpotlightCard` surfaces with corner reticles, `CipherText` hex decode, numbered section indices (`01 /`–`08 /`), and a desktop `SectionRail`. |
+| **About (`$ whoami`)** | Unified editorial bio (ITERA Informatics Engineering), core focus tags, technology philosophy, and a clean monochrome Kali terminal identity card. |
+| **Experience Ledger** | Category-filterable, expandable hairline-ruled ledger driven by structured TypeScript data. |
+| **Project Showcase** | Category-filterable `SpotlightCard` grid (*VibesExplain*, *PocketLedger*, and modular slots) with an inspection modal and verified-only repository/demo links. |
+| **Qualitative Skills Matrix** | Readiness-filterable, hairline-divided 2×2 stack matrix (*Programming*, *Frontend*, *Cybersecurity*, *Tools & Databases*) with 3-pip indicators (`Comfortable`, `Familiar`, `Learning`). |
+| **Credential Vault** | Digital archive supporting image and sandboxed PDF certificate previews with optional verification links. |
+| **Resume / CV Strip** | Compact single-strip CV bar with modal structured preview and guarded PDF download. |
 | **Interactive Kali Shell & Crypto Lab** | Simulated `zsh` terminal (`whoami`, `neofetch`, `help`, `about`, `skills`, `projects`, `experience`, `security`, `sha256`, `base64`, `replay`, `contact`, `clear`) paired with a 100% client-side Web Crypto Lab (SHA-256 hasher, Base64/URL codec, passphrase entropy estimator). |
 | **Telemetry, Dynamic OG & Easter Egg** | GPU-accelerated scroll progress bar, floating back-to-top button, dynamic `1200×630` OpenGraph social card (`next/og`), Schema.org `Person` JSON-LD structured data, and a Konami-code Spider-Sense toast. |
 | **Minimal Contact Hub** | One-click email copy interaction and centralized external platform slots. |
