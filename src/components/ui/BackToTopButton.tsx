@@ -36,10 +36,10 @@ export function BackToTopButton() {
           exit={reducedMotion ? undefined : { opacity: 0, y: 12, scale: 0.92 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
           aria-label="Scroll back to top"
-          className="fixed right-5 bottom-5 z-40 inline-flex items-center gap-1.5 rounded-xl border border-[#367BF0]/35 bg-[#0A101E]/90 px-3.5 py-2.5 font-mono text-xs text-cyan-300 shadow-[0_10px_30px_-8px_rgba(2,6,23,0.9)] backdrop-blur-md transition-colors hover:border-cyan-400/70 hover:bg-[#111D35] hover:text-cyan-200"
+          className="fixed right-5 bottom-5 z-40 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#080C16]/95 px-3.5 py-2 font-mono text-[11px] text-slate-300 backdrop-blur-md transition-colors hover:border-[#367BF0]/60 hover:text-slate-50"
         >
           <ArrowUp className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
-          <span>top</span>
+          <span>Top</span>
         </motion.button>
       )}
     </AnimatePresence>
