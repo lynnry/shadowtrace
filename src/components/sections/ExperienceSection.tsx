@@ -35,7 +35,7 @@ export function ExperienceSection() {
     <section
       id="experience"
       aria-label="Experience"
-      className="section-divider relative py-16 sm:py-20"
+      className="section-divider relative py-20 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
@@ -47,7 +47,7 @@ export function ExperienceSection() {
         </Reveal>
 
         {/* Minimalist Category Filter */}
-        <Reveal delay={0.04} className="mb-6 flex flex-wrap gap-1.5">
+        <Reveal delay={0.04} className="mb-8 flex flex-wrap gap-1.5">
           {CATEGORIES.map((category) => {
             const active = filter === category;
             return (
@@ -59,8 +59,8 @@ export function ExperienceSection() {
                 className={cn(
                   "rounded-md border px-3 py-1 font-mono text-xs transition-colors",
                   active
-                    ? "border-[#367BF0]/70 bg-[#367BF0]/15 text-slate-50"
-                    : "border-slate-800 bg-[#080D18] text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                    ? "border-white/20 bg-white/[0.06] text-slate-50"
+                    : "border-transparent bg-transparent text-slate-500 hover:text-slate-200"
                 )}
               >
                 {category}
@@ -69,9 +69,9 @@ export function ExperienceSection() {
           })}
         </Reveal>
 
-        {/* Scannable Hairline Ledger */}
+        {/* Open Architectural Ledger */}
         <Reveal delay={0.06}>
-          <div className="divide-y divide-slate-800/80 overflow-hidden rounded-xl border border-slate-800/90 bg-[#080D18]/90">
+          <div className="border-y border-white/[0.08] divide-y divide-white/[0.06]">
             {filtered.map((item) => {
               const isOpen = expandedId === item.id;
               return (
@@ -84,10 +84,10 @@ export function ExperienceSection() {
                       )
                     }
                     aria-expanded={isOpen}
-                    className="flex w-full flex-col gap-2 px-5 py-4 text-left transition-colors hover:bg-[#0B1221]/80 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+                    className="group flex w-full flex-col gap-2 py-5 text-left transition-colors hover:bg-white/[0.015] sm:flex-row sm:items-center sm:justify-between sm:px-2"
                   >
                     <div className="min-w-0">
-                      <h3 className="font-display text-base sm:text-lg font-semibold text-slate-100">
+                      <h3 className="font-display text-base sm:text-lg font-medium text-slate-100 group-hover:text-white transition-colors">
                         {item.position}
                       </h3>
                       <p className="text-sm text-slate-400">
@@ -95,8 +95,8 @@ export function ExperienceSection() {
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between gap-4 sm:justify-end shrink-0">
-                      <span className="font-mono text-[11px] text-cyan-300/80">
+                    <div className="flex items-center justify-between gap-5 sm:justify-end shrink-0">
+                      <span className="font-mono text-[11px] text-slate-400">
                         {item.category}
                       </span>
                       <span className="font-mono text-xs text-slate-500">
@@ -105,7 +105,7 @@ export function ExperienceSection() {
                       <ChevronDown
                         className={cn(
                           "h-4 w-4 text-slate-500 transition-transform duration-200",
-                          isOpen && "rotate-180 text-cyan-300"
+                          isOpen && "rotate-180 text-[#367BF0]"
                         )}
                         aria-hidden="true"
                       />
@@ -121,14 +121,14 @@ export function ExperienceSection() {
                         transition={{ duration: 0.2, ease: "easeOut" }}
                         className="overflow-hidden"
                       >
-                        <div className="border-t border-slate-800/60 bg-[#05070D]/55 px-5 py-4 sm:px-6 space-y-3.5">
-                          <p className="text-sm text-slate-300 leading-relaxed">
+                        <div className="border-t border-white/[0.05] bg-[#080C16]/70 px-4 py-5 sm:px-6 space-y-4">
+                          <p className="text-sm text-slate-300 leading-relaxed max-w-3xl">
                             {item.description}
                           </p>
 
-                          <ul className="space-y-1 text-sm text-slate-400">
+                          <ul className="space-y-1.5 text-sm text-slate-400">
                             {item.responsibilities.map((resp, i) => (
-                              <li key={i} className="flex items-start gap-2">
+                              <li key={i} className="flex items-start gap-2.5">
                                 <span
                                   className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#367BF0]"
                                   aria-hidden="true"
@@ -142,7 +142,7 @@ export function ExperienceSection() {
                             {item.skills.map((skill) => (
                               <span
                                 key={skill}
-                                className="rounded border border-slate-800 bg-[#080D18] px-2 py-0.5 font-mono text-[11px] text-slate-300"
+                                className="rounded border border-white/[0.08] bg-[#05070D] px-2 py-0.5 font-mono text-[11px] text-slate-400"
                               >
                                 {skill}
                               </span>
