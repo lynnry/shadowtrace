@@ -59,21 +59,21 @@ export function SectionRail() {
           >
             <span
               className={cn(
-                "rounded border px-1.5 py-0.5 transition-all duration-200",
+                "transition-opacity duration-200",
                 active
-                  ? "border-[#367BF0]/50 bg-[#0A101E]/95 text-cyan-300 opacity-100"
-                  : "border-transparent bg-transparent text-slate-500 opacity-0 group-hover:opacity-100 group-hover:text-slate-300"
+                  ? "text-slate-200 opacity-100"
+                  : "text-slate-500 opacity-0 group-hover:opacity-100 group-hover:text-slate-300"
               )}
             >
-              {sec.code} · {sec.label}
+              {sec.code} {sec.label}
             </span>
             <span
               aria-hidden="true"
               className={cn(
                 "block h-px transition-all duration-200",
                 active
-                  ? "w-6 bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]"
-                  : "w-3 bg-slate-700 group-hover:w-5 group-hover:bg-[#367BF0]"
+                  ? "w-5 bg-[#367BF0]"
+                  : "w-2.5 bg-white/15 group-hover:w-4 group-hover:bg-white/40"
               )}
             />
           </a>

@@ -66,7 +66,7 @@ export function Navbar() {
       className={cn(
         "fixed top-0 inset-x-0 z-50 transition-colors duration-200",
         scrolled
-          ? "bg-[#05070D]/90 backdrop-blur-md border-b border-slate-800/80"
+          ? "bg-[#05070D]/88 backdrop-blur-md border-b border-white/[0.07]"
           : "bg-transparent border-b border-transparent"
       )}
     >
@@ -123,17 +123,17 @@ export function Navbar() {
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent("shadowtrace:open-palette"))}
             aria-label="Open command palette (Ctrl+K)"
-            className="inline-flex items-center gap-1.5 rounded-md border border-sky-400/20 bg-[#0D1526]/80 px-2.5 py-1.5 font-mono text-xs text-slate-300 transition-colors hover:border-[#367BF0]/60 hover:bg-[#111D35] hover:text-cyan-300"
+            className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1.5 font-mono text-[11px] text-slate-400 transition-colors hover:border-white/25 hover:text-slate-100"
           >
-            <Command className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
-            <span>Ctrl K</span>
+            <Command className="h-3 w-3 text-slate-500" aria-hidden="true" />
+            <span>⌘K</span>
           </button>
           <a
             href="#terminal"
-            className="inline-flex items-center gap-1.5 rounded-md border border-sky-400/20 bg-[#0D1526]/80 px-3 py-1.5 font-mono text-xs text-cyan-300 transition-colors hover:border-[#367BF0]/60 hover:bg-[#111D35]"
+            className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1.5 font-mono text-[11px] text-slate-300 transition-colors hover:border-[#367BF0]/60 hover:text-white"
           >
-            <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>shell</span>
+            <Terminal className="h-3 w-3 text-[#367BF0]" aria-hidden="true" />
+            <span>Shell</span>
           </a>
         </div>
 

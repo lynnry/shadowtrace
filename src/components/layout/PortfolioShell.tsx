@@ -28,8 +28,8 @@ export function PortfolioShell({ children }: PortfolioShellProps) {
         className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
         aria-hidden="true"
       >
-        <div className="absolute inset-0 cyber-grid opacity-55" />
-        <div className="absolute inset-0 cyber-noise opacity-[0.03] mix-blend-overlay" />
+        <div className="absolute inset-0 cyber-grid opacity-45" />
+        <div className="absolute inset-0 cyber-noise opacity-[0.025] mix-blend-overlay" />
       </div>
 
       <ScrollProgressBar />
