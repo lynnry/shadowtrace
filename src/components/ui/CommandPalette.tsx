@@ -208,10 +208,10 @@ export function CommandPalette() {
             exit={{ opacity: 0, scale: 0.96, y: -10 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl overflow-hidden rounded-2xl border border-[#367BF0]/40 bg-[#0A101E] shadow-[0_24px_60px_-15px_rgba(2,6,23,0.95)]"
+            className="w-full max-w-xl overflow-hidden rounded-xl border border-white/12 bg-[#080C16] shadow-2xl"
           >
             {/* Search Input Header */}
-            <div className="flex items-center gap-3 border-b border-sky-400/15 bg-[#070C18] px-4 py-3.5">
+            <div className="flex items-center gap-3 border-b border-white/[0.08] bg-[#05070D] px-4 py-3.5">
               <Search className="h-4 w-4 shrink-0 text-[#367BF0]" aria-hidden="true" />
               <input
                 ref={inputRef}
@@ -224,20 +224,20 @@ export function CommandPalette() {
                 onKeyDown={handleInputKeyDown}
                 placeholder={`Search sections or commands (${PROFILE.handle})...`}
                 aria-label="Filter command palette actions"
-                className="w-full bg-transparent font-mono text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none"
+                className="w-full bg-transparent font-mono text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none"
               />
               <button
                 type="button"
                 onClick={closePalette}
                 aria-label="Close command palette"
-                className="rounded-md p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition-colors"
+                className="rounded-md p-1 text-slate-400 hover:bg-white/[0.06] hover:text-slate-100 transition-colors"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
             {/* Results */}
-            <div className="max-h-80 overflow-y-auto p-2 space-y-1">
+            <div className="max-h-80 overflow-y-auto p-2 space-y-0.5">
               {filtered.length === 0 ? (
                 <p className="py-8 text-center font-mono text-xs text-slate-500">
                   No matching commands for &ldquo;{query}&rdquo;
@@ -252,10 +252,10 @@ export function CommandPalette() {
                       onMouseEnter={() => setActiveIndex(idx)}
                       onClick={() => executeItem(item)}
                       className={cn(
-                        "flex w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left transition-colors",
+                        "flex w-full items-center justify-between gap-3 rounded-lg px-3.5 py-2.5 text-left transition-colors",
                         selected
-                          ? "border border-[#367BF0]/45 bg-[#367BF0]/14 text-slate-50"
-                          : "border border-transparent text-slate-300 hover:bg-[#0D1526]"
+                          ? "border border-white/15 bg-white/[0.06] text-slate-50"
+                          : "border border-transparent text-slate-400 hover:bg-white/[0.03] hover:text-slate-200"
                       )}
                     >
                       <span className="flex items-center gap-3 min-w-0">
@@ -264,7 +264,7 @@ export function CommandPalette() {
                           {item.label}
                         </span>
                       </span>
-                      <span className="shrink-0 font-mono text-[11px] text-slate-400">
+                      <span className="shrink-0 font-mono text-[11px] text-slate-500">
                         {item.hint}
                       </span>
                     </button>
@@ -274,7 +274,7 @@ export function CommandPalette() {
             </div>
 
             {/* Footer Hints */}
-            <div className="flex items-center justify-between border-t border-slate-800/80 bg-[#070C18] px-4 py-2 font-mono text-[10px] text-slate-500">
+            <div className="flex items-center justify-between border-t border-white/[0.07] bg-[#05070D] px-4 py-2 font-mono text-[10px] text-slate-500">
               <span className="inline-flex items-center gap-1.5">
                 <Command className="h-3 w-3 text-[#367BF0]" aria-hidden="true" />
                 <span>↑↓ navigate ·</span>
