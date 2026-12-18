@@ -304,10 +304,10 @@ export function InteractiveTerminal() {
   return (
     <div
       onClick={() => inputRef.current?.focus()}
-      className="cyber-card overflow-hidden rounded-2xl cursor-text"
+      className="cyber-card overflow-hidden rounded-xl cursor-text"
     >
-      {/* Clean Kali Window Header (no macOS traffic lights) */}
-      <div className="flex items-center justify-between border-b border-slate-800/80 bg-[#070C18] px-4 py-2.5">
+      {/* Clean Kali Window Header */}
+      <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#080C16] px-4 py-2.5">
         <div className="inline-flex items-center gap-2 font-mono text-xs text-slate-300">
           <TerminalIcon className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
           <span>{PROFILE.handle}:~/portfolio</span>
@@ -318,7 +318,7 @@ export function InteractiveTerminal() {
       </div>
 
       {/* Essential Quick Commands */}
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-800/70 bg-[#05070D]/80 px-4 py-2">
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-white/[0.06] bg-[#05070D] px-4 py-2">
         {QUICK_COMMANDS.map((cmd) => (
           <button
             key={cmd}
@@ -327,7 +327,7 @@ export function InteractiveTerminal() {
               e.stopPropagation();
               runCommand(cmd);
             }}
-            className="rounded border border-slate-800 bg-[#080D18] px-2 py-0.5 font-mono text-[11px] text-slate-300 hover:border-[#367BF0]/60 hover:text-cyan-300 transition-colors"
+            className="rounded border border-white/[0.08] bg-[#080C16] px-2 py-0.5 font-mono text-[11px] text-slate-300 hover:border-[#367BF0]/60 hover:text-white transition-colors"
           >
             {cmd}
           </button>
@@ -341,7 +341,7 @@ export function InteractiveTerminal() {
       <div
         ref={outputRef}
         aria-live="polite"
-        className="h-80 overflow-y-auto bg-[#05070D]/90 p-5 font-mono text-xs sm:text-sm space-y-4"
+        className="h-80 overflow-y-auto bg-[#05070D] p-5 font-mono text-xs sm:text-sm space-y-4"
       >
         {entries.map((entry) => (
           <div key={entry.id} className="space-y-1.5">

@@ -177,23 +177,23 @@ export function CyberToolkit() {
   };
 
   return (
-    <div className="cyber-card overflow-hidden rounded-2xl">
+    <div className="cyber-card overflow-hidden rounded-xl">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sky-400/15 bg-[#070C18] px-4 py-3">
-        <div className="inline-flex items-center gap-2 font-mono text-xs text-cyan-300">
-          <ShieldCheck className="h-4 w-4 text-[#367BF0]" aria-hidden="true" />
-          <span>crypto-utils // 100% client-side Web Crypto Lab</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] bg-[#080C16] px-4 py-2.5">
+        <div className="inline-flex items-center gap-2 font-mono text-xs text-slate-300">
+          <ShieldCheck className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
+          <span>crypto-utils</span>
         </div>
-        <span className="rounded border border-emerald-400/25 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-200">
-          zero network calls
+        <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+          local web crypto
         </span>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 p-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 p-5 lg:grid-cols-2">
         {/* Tool 1: SHA-256 Hasher */}
-        <div className="rounded-xl border border-sky-400/15 bg-[#05070D]/75 p-4 space-y-3">
+        <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-cyan-300">
+            <h3 className="inline-flex items-center gap-2 font-mono text-xs font-medium text-slate-200">
               <Lock className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
               <span>SHA-256 Digest</span>
             </h3>
@@ -201,7 +201,7 @@ export function CyberToolkit() {
               type="button"
               onClick={copyDigest}
               disabled={!hashDigest}
-              className="inline-flex items-center gap-1 rounded border border-sky-400/20 bg-[#0D1526] px-2 py-1 font-mono text-[10px] text-slate-200 hover:border-cyan-400/50 disabled:opacity-40 transition-colors"
+              className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#080C16] px-2 py-1 font-mono text-[10px] text-slate-300 hover:border-white/25 hover:text-white disabled:opacity-40 transition-colors"
             >
               {copiedHash ? (
                 <>
@@ -225,15 +225,15 @@ export function CyberToolkit() {
               onChange={(e) => setHashInput(e.target.value)}
               maxLength={256}
               placeholder="Enter plaintext to hash..."
-              className="w-full rounded-lg border border-slate-800 bg-[#0A101E] px-3 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#367BF0] focus:outline-none"
+              className="w-full rounded-md border border-white/10 bg-[#080C16] px-3 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#367BF0] focus:outline-none"
             />
           </label>
 
-          <div className="rounded-lg border border-slate-800/90 bg-[#070C18] p-2.5 font-mono text-[11px] break-all min-h-[48px]">
+          <div className="rounded-md border border-white/[0.06] bg-[#080C16] p-2.5 font-mono text-[11px] break-all min-h-[48px]">
             {hashError ? (
               <span className="text-rose-300">{hashError}</span>
             ) : hashDigest ? (
-              <span className="text-cyan-200">{hashDigest}</span>
+              <span className="text-slate-200">{hashDigest}</span>
             ) : (
               <span className="text-slate-600">Digest output will appear here...</span>
             )}
@@ -241,9 +241,9 @@ export function CyberToolkit() {
         </div>
 
         {/* Tool 2: Base64 / URL Codec */}
-        <div className="rounded-xl border border-sky-400/15 bg-[#05070D]/75 p-4 space-y-3">
+        <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-mono text-xs font-semibold text-cyan-300">
+            <h3 className="font-mono text-xs font-medium text-slate-200">
               Encoding Codec
             </h3>
             <div className="flex items-center gap-1 font-mono text-[10px]">
@@ -255,8 +255,8 @@ export function CyberToolkit() {
                   className={cn(
                     "rounded border px-2 py-0.5 uppercase transition-colors",
                     codecMode === mode
-                      ? "border-[#367BF0]/60 bg-[#367BF0]/20 text-cyan-200"
-                      : "border-slate-800 bg-[#0A101E] text-slate-400"
+                      ? "border-white/25 bg-white/[0.07] text-slate-50"
+                      : "border-white/[0.06] bg-transparent text-slate-500 hover:text-slate-300"
                   )}
                 >
                   {mode}
@@ -270,8 +270,8 @@ export function CyberToolkit() {
                   className={cn(
                     "rounded border px-2 py-0.5 capitalize transition-colors",
                     codecDirection === dir
-                      ? "border-cyan-400/55 bg-cyan-400/15 text-cyan-200"
-                      : "border-slate-800 bg-[#0A101E] text-slate-400"
+                      ? "border-[#367BF0]/60 bg-[#367BF0]/15 text-slate-50"
+                      : "border-white/[0.06] bg-transparent text-slate-500 hover:text-slate-300"
                   )}
                 >
                   {dir}
@@ -288,11 +288,11 @@ export function CyberToolkit() {
               onChange={(e) => setCodecInput(e.target.value)}
               maxLength={256}
               placeholder="Enter text or encoded string..."
-              className="w-full rounded-lg border border-slate-800 bg-[#0A101E] px-3 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#367BF0] focus:outline-none"
+              className="w-full rounded-md border border-white/10 bg-[#080C16] px-3 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#367BF0] focus:outline-none"
             />
           </label>
 
-          <div className="rounded-lg border border-slate-800/90 bg-[#070C18] p-2.5 font-mono text-[11px] break-all min-h-[48px]">
+          <div className="rounded-md border border-white/[0.06] bg-[#080C16] p-2.5 font-mono text-[11px] break-all min-h-[48px]">
             {codecResult.error ? (
               <span className="text-rose-300">{codecResult.error}</span>
             ) : codecResult.output ? (
@@ -304,14 +304,14 @@ export function CyberToolkit() {
         </div>
 
         {/* Tool 3: Password Entropy Estimator */}
-        <div className="rounded-xl border border-sky-400/15 bg-[#05070D]/75 p-4 space-y-3 lg:col-span-2">
+        <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-cyan-300">
+            <h3 className="inline-flex items-center gap-2 font-mono text-xs font-medium text-slate-200">
               <KeyRound className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
               <span>Password Entropy Estimator</span>
             </h3>
             <span className="font-mono text-[10px] text-slate-500">
-              100% local — never stored or sent over network
+              Evaluated locally in browser
             </span>
           </div>
 
@@ -325,13 +325,13 @@ export function CyberToolkit() {
                 autoComplete="off"
                 placeholder="Type a sample passphrase to inspect charset entropy..."
                 aria-label="Sample passphrase for local entropy check"
-                className="w-full rounded-lg border border-slate-800 bg-[#0A101E] py-2 pr-10 pl-3 font-mono text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#367BF0] focus:outline-none"
+                className="w-full rounded-md border border-white/10 bg-[#080C16] py-2 pr-10 pl-3 font-mono text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#367BF0] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => setShowPw((prev) => !prev)}
                 aria-label={showPw ? "Hide sample passphrase" : "Show sample passphrase"}
-                className="absolute inset-y-0 right-2 flex items-center text-slate-400 hover:text-cyan-300"
+                className="absolute inset-y-0 right-2 flex items-center text-slate-400 hover:text-slate-100"
               >
                 {showPw ? (
                   <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
@@ -345,11 +345,11 @@ export function CyberToolkit() {
               <span className="text-slate-400">
                 ~{entropy.bits} bits
               </span>
-              <span className="text-slate-600">|</span>
+              <span className="text-slate-700">|</span>
               <span className="text-slate-400">pool {entropy.poolSize}</span>
               <span
                 className={cn(
-                  "rounded-md border px-2.5 py-1 text-[10px] uppercase tracking-wider",
+                  "rounded border px-2 py-0.5 text-[10px] uppercase tracking-wider",
                   entropy.tierClass
                 )}
               >

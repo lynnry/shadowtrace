@@ -12,11 +12,11 @@ export function TerminalWorkspace() {
   const [tab, setTab] = useState<WorkspaceTab>("shell");
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div
         role="tablist"
         aria-label="Terminal and Security Lab views"
-        className="inline-flex rounded-xl border border-sky-400/20 bg-[#0A101E]/85 p-1 font-mono text-xs"
+        className="flex items-center gap-6 border-b border-white/[0.08] font-mono text-xs"
       >
         <button
           type="button"
@@ -24,14 +24,14 @@ export function TerminalWorkspace() {
           aria-selected={tab === "shell"}
           onClick={() => setTab("shell")}
           className={cn(
-            "inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 transition-colors",
+            "relative -mb-px inline-flex items-center gap-2 border-b-2 pb-3 transition-colors",
             tab === "shell"
-              ? "bg-[#367BF0]/20 text-cyan-200 border border-[#367BF0]/45"
-              : "text-slate-400 hover:text-slate-200 border border-transparent"
+              ? "border-[#367BF0] text-slate-50"
+              : "border-transparent text-slate-500 hover:text-slate-200"
           )}
         >
           <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Interactive Shell (zsh)</span>
+          <span>Interactive Shell</span>
         </button>
 
         <button
@@ -40,14 +40,14 @@ export function TerminalWorkspace() {
           aria-selected={tab === "lab"}
           onClick={() => setTab("lab")}
           className={cn(
-            "inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 transition-colors",
+            "relative -mb-px inline-flex items-center gap-2 border-b-2 pb-3 transition-colors",
             tab === "lab"
-              ? "bg-[#367BF0]/20 text-cyan-200 border border-[#367BF0]/45"
-              : "text-slate-400 hover:text-slate-200 border border-transparent"
+              ? "border-[#367BF0] text-slate-50"
+              : "border-transparent text-slate-500 hover:text-slate-200"
           )}
         >
           <Shield className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Security Lab (crypto-utils)</span>
+          <span>Security Lab</span>
         </button>
       </div>
 
