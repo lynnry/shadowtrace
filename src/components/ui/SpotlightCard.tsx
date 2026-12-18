@@ -14,9 +14,9 @@ interface SpotlightCardProps {
 }
 
 const ACCENT_RGBA = {
-  blue: "rgba(54, 123, 240, 0.14)",
-  cyan: "rgba(34, 211, 238, 0.13)",
-  crimson: "rgba(225, 29, 72, 0.13)",
+  blue: "rgba(148, 163, 184, 0.06)",
+  cyan: "rgba(56, 189, 248, 0.06)",
+  crimson: "rgba(225, 29, 72, 0.06)",
 } as const;
 
 export function SpotlightCard({
@@ -24,7 +24,7 @@ export function SpotlightCard({
   className,
   as = "div",
   accent = "blue",
-  showReticles = true,
+  showReticles = false,
 }: SpotlightCardProps) {
   const reducedMotion = useReducedMotion();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -39,7 +39,7 @@ export function SpotlightCard({
     const rect = card.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    spot.style.background = `radial-gradient(280px circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, ${ACCENT_RGBA[accent]}, transparent 75%)`;
+    spot.style.background = `radial-gradient(240px circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, ${ACCENT_RGBA[accent]}, transparent 70%)`;
     spot.style.opacity = "1";
   };
 
@@ -62,7 +62,7 @@ export function SpotlightCard({
         className
       )}
     >
-      {/* Pointer-tracking surface illumination */}
+      {/* Ultra-subtle pointer-tracking surface sheen */}
       <div
         ref={spotRef}
         aria-hidden="true"
@@ -70,16 +70,16 @@ export function SpotlightCard({
         className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-300"
       />
 
-      {/* Precision L-shaped corner reticles */}
+      {/* Optional corner reticles (disabled by default for minimalist restraint) */}
       {showReticles && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 opacity-40 transition-opacity duration-300 group-hover/spot:opacity-100"
+          className="pointer-events-none absolute inset-0 z-10 opacity-30 transition-opacity duration-300 group-hover/spot:opacity-70"
         >
-          <span className="absolute top-0 left-0 h-2.5 w-2.5 border-t border-l border-cyan-400/70" />
-          <span className="absolute top-0 right-0 h-2.5 w-2.5 border-t border-r border-cyan-400/70" />
-          <span className="absolute bottom-0 left-0 h-2.5 w-2.5 border-b border-l border-cyan-400/70" />
-          <span className="absolute bottom-0 right-0 h-2.5 w-2.5 border-b border-r border-cyan-400/70" />
+          <span className="absolute top-0 left-0 h-2 w-2 border-t border-l border-white/25" />
+          <span className="absolute top-0 right-0 h-2 w-2 border-t border-r border-white/25" />
+          <span className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-white/25" />
+          <span className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-white/25" />
         </div>
       )}
 
