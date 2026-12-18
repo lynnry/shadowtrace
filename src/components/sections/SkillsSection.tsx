@@ -54,7 +54,7 @@ export function SkillsSection() {
     <section
       id="skills"
       aria-label="Skills"
-      className="section-divider relative py-16 sm:py-20"
+      className="section-divider relative py-20 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
@@ -68,7 +68,7 @@ export function SkillsSection() {
         {/* Interactive Readiness Filter Bar */}
         <Reveal
           delay={0.04}
-          className="mb-6 flex flex-wrap items-center gap-1.5 font-mono text-xs"
+          className="mb-8 flex flex-wrap items-center gap-1.5 font-mono text-xs"
         >
           {FILTERS.map((level) => {
             const active = activeLevel === level;
@@ -81,12 +81,12 @@ export function SkillsSection() {
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-md border px-3 py-1 transition-colors",
                   active
-                    ? "border-[#367BF0]/70 bg-[#367BF0]/15 text-slate-50"
-                    : "border-slate-800 bg-[#080D18] text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                    ? "border-white/20 bg-white/[0.06] text-slate-50"
+                    : "border-transparent bg-transparent text-slate-500 hover:text-slate-200"
                 )}
               >
                 <span>{level}</span>
-                <span className="text-[10px] text-slate-500">
+                <span className="text-[10px] text-slate-600">
                   {counts[level]}
                 </span>
               </button>
@@ -94,7 +94,7 @@ export function SkillsSection() {
           })}
         </Reveal>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {SKILL_CATEGORIES.map((category, idx) => {
             const Icon = CATEGORY_ICONS[category.id] ?? Code2;
             const visibleSkills =
@@ -108,16 +108,16 @@ export function SkillsSection() {
               <Reveal key={category.id} delay={idx * 0.04}>
                 <SpotlightCard
                   accent={category.id === "cybersecurity" ? "cyan" : "blue"}
-                  className="h-full p-5"
+                  className="h-full p-6"
                 >
                   <div className="flex h-full flex-col">
-                    <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-slate-800/80">
+                    <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/[0.07]">
                       <div className="flex items-center gap-2.5">
                         <Icon
                           className="h-4 w-4 text-[#367BF0]"
                           aria-hidden="true"
                         />
-                        <h3 className="font-display text-base font-semibold text-slate-50">
+                        <h3 className="font-display text-base font-medium text-slate-50">
                           {category.title}
                         </h3>
                       </div>
@@ -126,34 +126,39 @@ export function SkillsSection() {
                       </span>
                     </div>
 
-                    <ul className="divide-y divide-slate-800/60 pt-1">
+                    <ul className="divide-y divide-white/[0.05] pt-1">
                       {visibleSkills.map((skill) => {
                         const pips = LEVEL_PIPS[skill.level];
                         return (
                           <li
                             key={skill.name}
-                            className="flex items-center justify-between gap-3 py-2.5"
+                            className="flex items-center justify-between gap-3 py-3"
                           >
                             <span className="text-sm text-slate-200">
                               {skill.name}
                             </span>
-                            <div className="flex items-center gap-2.5 shrink-0">
+                            <div className="flex items-center gap-3 shrink-0">
                               <span
-                                className="inline-flex items-center gap-1"
+                                className="inline-flex items-end gap-[3px]"
                                 aria-hidden="true"
                               >
                                 {[1, 2, 3].map((pip) => (
                                   <span
                                     key={pip}
                                     className={cn(
-                                      "h-1.5 w-1.5 rounded-full",
+                                      "w-[2px] rounded-full",
+                                      pip === 1
+                                        ? "h-1.5"
+                                        : pip === 2
+                                          ? "h-2"
+                                          : "h-2.5",
                                       pip <= pips
                                         ? pips === 3
                                           ? "bg-[#367BF0]"
                                           : pips === 2
                                             ? "bg-cyan-400"
                                             : "bg-slate-400"
-                                        : "bg-slate-800"
+                                        : "bg-white/10"
                                     )}
                                   />
                                 ))}

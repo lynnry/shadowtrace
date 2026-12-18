@@ -32,7 +32,7 @@ export function AchievementsSection() {
     <section
       id="achievements"
       aria-label="Achievements and Certificates"
-      className="section-divider relative py-16 sm:py-20"
+      className="section-divider relative py-20 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
@@ -43,17 +43,17 @@ export function AchievementsSection() {
           />
         </Reveal>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {ACHIEVEMENTS.map((cert, idx) => (
             <Reveal key={cert.id} delay={idx * 0.04}>
               <SpotlightCard as="article" className="group h-full">
                 <div className="flex h-full flex-col">
-                  {/* Thumbnail Preview */}
+                  {/* Unobstructed Thumbnail Preview */}
                   <button
                     type="button"
                     onClick={() => setActiveCert(cert)}
                     aria-label={`View certificate: ${cert.title}`}
-                    className="relative aspect-[16/10] w-full overflow-hidden border-b border-slate-800/80 bg-[#070C18] text-left"
+                    className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/[0.07] bg-[#05070D] text-left"
                   >
                     {cert.previewType === "image" &&
                     isSafeLocalAssetPath(cert.previewSrc) ? (
@@ -62,39 +62,38 @@ export function AchievementsSection() {
                         src={cert.previewSrc}
                         alt={`Preview of ${cert.title}`}
                         loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                       />
                     ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#070C18] text-slate-400">
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#05070D] text-slate-400">
                         <FileText className="h-8 w-8 text-[#367BF0]" aria-hidden="true" />
                         <span className="font-mono text-xs">PDF</span>
                       </div>
                     )}
-
-                    <span className="absolute top-2.5 left-2.5 rounded border border-slate-700/80 bg-[#05070D]/85 px-2 py-0.5 font-mono text-[10px] text-slate-200 backdrop-blur-md">
-                      {cert.isPlaceholder ? `${cert.category} · Slot` : cert.category}
-                    </span>
                   </button>
 
                   {/* Metadata */}
                   <div className="flex flex-1 flex-col p-5">
                     <p className="font-mono text-[11px] text-slate-500">
-                      {cert.issuer} · {cert.date}
+                      {cert.category} · {cert.date}
                     </p>
 
-                    <h3 className="mt-1.5 font-display text-base font-semibold text-slate-50 leading-snug">
+                    <h3 className="mt-1.5 font-display text-base font-medium text-slate-50 leading-snug">
                       {cert.title}
                     </h3>
+                    <p className="mt-1 text-xs text-slate-400">
+                      {cert.issuer}
+                    </p>
 
-                    <p className="mt-2 text-sm text-slate-400 leading-relaxed flex-1 line-clamp-2">
+                    <p className="mt-2.5 text-sm text-slate-400 leading-relaxed flex-1 line-clamp-2">
                       {cert.description}
                     </p>
 
-                    <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-800/80 pt-3.5">
+                    <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/[0.07] pt-3.5">
                       <button
                         type="button"
                         onClick={() => setActiveCert(cert)}
-                        className="inline-flex items-center gap-1.5 font-mono text-xs text-cyan-300 hover:text-cyan-200 transition-colors"
+                        className="inline-flex items-center gap-1.5 font-mono text-xs text-slate-200 hover:text-[#60A5FA] transition-colors"
                       >
                         <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>View</span>
@@ -109,7 +108,7 @@ export function AchievementsSection() {
                             href={safeCredentialUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-mono text-xs text-slate-300 hover:text-cyan-300 transition-colors"
+                            className="inline-flex items-center gap-1 font-mono text-xs text-slate-300 hover:text-white transition-colors"
                           >
                             <span>Verify</span>
                             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -144,25 +143,25 @@ export function AchievementsSection() {
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-3xl overflow-hidden rounded-2xl border border-[#367BF0]/35 bg-[#0A101E] shadow-2xl"
+              className="w-full max-w-3xl overflow-hidden rounded-xl border border-white/12 bg-[#080C16] shadow-2xl"
             >
-              <div className="flex items-center justify-between border-b border-sky-400/15 bg-[#070C18] px-6 py-4">
-                <div className="flex items-center gap-2 font-mono text-xs text-cyan-300">
+              <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#05070D] px-6 py-3.5">
+                <div className="flex items-center gap-2 font-mono text-xs text-slate-300">
                   <ShieldCheck className="h-4 w-4 text-[#367BF0]" aria-hidden="true" />
-                  <span>vault://credential/{activeCert.id}</span>
+                  <span>vault://{activeCert.id}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveCert(null)}
                   aria-label="Close certificate viewer"
-                  className="rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition-colors"
+                  className="rounded-md p-1.5 text-slate-400 hover:bg-white/[0.06] hover:text-slate-100 transition-colors"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
               <div className="max-h-[82vh] overflow-y-auto p-6 space-y-5">
-                <div className="overflow-hidden rounded-xl border border-sky-400/15 bg-[#05070D]">
+                <div className="overflow-hidden rounded-lg border border-white/[0.08] bg-[#05070D]">
                   {isSafeLocalAssetPath(activeCert.previewSrc) ? (
                     activeCert.previewType === "pdf" ? (
                       <iframe
