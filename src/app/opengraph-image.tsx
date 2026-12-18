@@ -20,11 +20,9 @@ export default function OpenGraphImage() {
           justifyContent: "space-between",
           padding: "64px 72px",
           backgroundColor: "#05070D",
-          backgroundImage:
-            "radial-gradient(circle at 82% 24%, rgba(54, 123, 240, 0.22), transparent 46%), radial-gradient(circle at 18% 82%, rgba(34, 211, 238, 0.12), transparent 44%)",
           color: "#F4F7FB",
           fontFamily: "sans-serif",
-          border: "1px solid rgba(54, 123, 240, 0.28)",
+          borderTop: "3px solid #367BF0",
         }}
       >
         {/* Top bar */}
@@ -39,24 +37,21 @@ export default function OpenGraphImage() {
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "12px",
-              padding: "10px 18px",
-              borderRadius: "8px",
-              border: "1px solid rgba(54, 123, 240, 0.4)",
-              backgroundColor: "#080D18",
+              gap: "10px",
               fontSize: 20,
-              color: "#22D3EE",
+              color: "#94A3B8",
               fontFamily: "monospace",
             }}
           >
+            <span style={{ color: "#367BF0" }}>$</span>
             <span>aulia@kali:~/shadowtrace</span>
           </div>
           <div
             style={{
               display: "flex",
-              fontSize: 18,
-              color: "#94A3B8",
-              letterSpacing: "0.18em",
+              fontSize: 16,
+              color: "#64748B",
+              letterSpacing: "0.2em",
               fontFamily: "monospace",
             }}
           >
@@ -69,10 +64,10 @@ export default function OpenGraphImage() {
           <div
             style={{
               display: "flex",
-              fontSize: 72,
-              fontWeight: 700,
-              letterSpacing: "-0.03em",
-              lineHeight: 1.05,
+              fontSize: 76,
+              fontWeight: 600,
+              letterSpacing: "-0.035em",
+              lineHeight: 1.04,
               color: "#F8FAFC",
             }}
           >
@@ -82,8 +77,8 @@ export default function OpenGraphImage() {
           <div
             style={{
               display: "flex",
-              fontSize: 26,
-              color: "#BAE6FD",
+              fontSize: 24,
+              color: "#94A3B8",
               fontFamily: "monospace",
             }}
           >
@@ -97,15 +92,15 @@ export default function OpenGraphImage() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            borderTop: "1px solid rgba(148, 163, 184, 0.2)",
+            borderTop: "1px solid rgba(255, 255, 255, 0.1)",
             paddingTop: "24px",
-            fontSize: 18,
-            color: "#94A3B8",
+            fontSize: 17,
+            color: "#64748B",
             fontFamily: "monospace",
           }}
         >
-          <span>$ whoami :: Building securely &amp; exploring Kali Linux</span>
-          <span style={{ color: "#60A5FA" }}>CSP + HSTS + RFC 9116</span>
+          <span>$ whoami :: Building clean, resilient software</span>
+          <span style={{ color: "#367BF0" }}>CSP · HSTS · RFC 9116</span>
         </div>
       </div>
     ),

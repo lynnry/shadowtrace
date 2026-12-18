@@ -29,13 +29,13 @@
 | Module | Implementation Highlights |
 | :--- | :--- |
 | **Lightning Introduction** | Once-per-session GSAP terminal boot sequence & forked electric-blue/white SVG lightning reveal with a Skip control, on-demand `replay` support, and `prefers-reduced-motion` bypass. |
-| **Spider-Man Cursor Transformation** | Pixel-aligned `800×1000` portrait pair with a detective magnifying glass cursor lens, direct-composited `requestAnimationFrame` radial masking (zero `pointermove` React re-renders), touch-drag support, and an accessible `Peek Magnifier` toggle. |
-| **Command Palette (`Ctrl+K`) & Shortcuts (`?`)** | Keyboard-first search modal for instant section navigation, intro replay, validated external profile links, and a `?` keybindings cheat-sheet modal. |
-| **Architectural UI System** | Hairline 64px grid + subtle film grain (no ambient blur blobs or macOS chrome), pointer-tracking `SpotlightCard` surfaces with corner reticles, `CipherText` hex decode, numbered section indices (`01 /`–`08 /`), and a desktop `SectionRail`. |
+| **Spider-Man Cursor Transformation** | Pixel-aligned 800x1000 gallery-framed portrait pair with a detective magnifying glass cursor lens, direct-composited `requestAnimationFrame` radial masking (zero `pointermove` React re-renders), touch-drag support, and an accessible `Inspect` toggle. |
+| **Command Palette (`Ctrl+K`) & Shortcuts (`?`)** | Keyboard-first obsidian search modal for instant section navigation, intro replay, validated external profile links, and a `?` keybindings cheat-sheet modal. |
+| **Quiet-Luxury Architectural UI** | Subtle 72px hairline grid + tactile film grain (zero ambient blur blobs, glowing orbs, or HUD corner-bracket clutter), flat `#080C16` obsidian cards, `CipherText` hex decode, numbered editorial indices (`01 /`–`08 /`), and a desktop `SectionRail`. |
 | **About (`$ whoami`)** | Unified editorial bio (ITERA Informatics Engineering), core focus tags, technology philosophy, and a clean monochrome Kali terminal identity card. |
-| **Experience Ledger** | Category-filterable, expandable hairline-ruled ledger driven by structured TypeScript data. |
-| **Project Showcase** | Category-filterable `SpotlightCard` grid (*VibesExplain*, *PocketLedger*, and modular slots) with an inspection modal and verified-only repository/demo links. |
-| **Qualitative Skills Matrix** | Readiness-filterable, hairline-divided 2×2 stack matrix (*Programming*, *Frontend*, *Cybersecurity*, *Tools & Databases*) with 3-pip indicators (`Comfortable`, `Familiar`, `Learning`). |
+| **Experience Ledger** | Open canvas hairline-ruled ledger with category filtering and smooth expansion driven by structured TypeScript data. |
+| **Project Showcase** | Category-filterable gallery cards (*VibesExplain*, *PocketLedger*, and modular slots) with unobstructed thumbnails, an inspection modal, and verified-only repository/demo links. |
+| **Qualitative Skills Matrix** | Readiness-filterable, hairline-divided 2x2 stack matrix (*Programming*, *Frontend*, *Cybersecurity*, *Tools & Databases*) with 3-bar micro-signal indicators (`Comfortable`, `Familiar`, `Learning`). |
 | **Credential Vault** | Digital archive supporting image and sandboxed PDF certificate previews with optional verification links. |
 | **Resume / CV Strip** | Compact single-strip CV bar with modal structured preview and guarded PDF download. |
 | **Interactive Kali Shell & Crypto Lab** | Simulated `zsh` terminal (`whoami`, `neofetch`, `help`, `about`, `skills`, `projects`, `experience`, `security`, `sha256`, `base64`, `replay`, `contact`, `clear`) paired with a 100% client-side Web Crypto Lab (SHA-256 hasher, Base64/URL codec, passphrase entropy estimator). |

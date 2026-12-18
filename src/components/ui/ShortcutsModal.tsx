@@ -68,10 +68,10 @@ export function ShortcutsModal() {
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg overflow-hidden rounded-xl border border-[#367BF0]/40 bg-[#0A101E] shadow-2xl"
+            className="w-full max-w-lg overflow-hidden rounded-xl border border-white/12 bg-[#080C16] shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-slate-800 bg-[#070C18] px-5 py-3.5">
-              <div className="inline-flex items-center gap-2 font-mono text-xs text-cyan-300">
+            <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#05070D] px-5 py-3.5">
+              <div className="inline-flex items-center gap-2 font-mono text-xs text-slate-200">
                 <Keyboard className="h-4 w-4 text-[#367BF0]" aria-hidden="true" />
                 <span id="shortcuts-modal-title">keybindings // shadowtrace</span>
               </div>
@@ -79,24 +79,24 @@ export function ShortcutsModal() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close keyboard shortcuts"
-                className="rounded-md p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition-colors"
+                className="rounded-md p-1 text-slate-400 hover:bg-white/[0.06] hover:text-slate-100 transition-colors"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
-            <ul className="divide-y divide-slate-800/70 p-4">
+            <ul className="divide-y divide-white/[0.06] p-5">
               {SHORTCUTS.map((item) => (
                 <li
                   key={item.description}
-                  className="flex items-center justify-between gap-4 py-3 first:pt-1 last:pb-1"
+                  className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
                 >
                   <span className="text-sm text-slate-300">{item.description}</span>
                   <span className="flex items-center gap-1 shrink-0">
                     {item.keys.map((k) => (
                       <kbd
                         key={k}
-                        className="rounded border border-slate-700 bg-[#05070D] px-2 py-0.5 font-mono text-[11px] text-cyan-300"
+                        className="rounded border border-white/12 bg-[#05070D] px-2 py-0.5 font-mono text-[11px] text-slate-200"
                       >
                         {k}
                       </kbd>

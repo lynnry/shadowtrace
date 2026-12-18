@@ -187,7 +187,7 @@ export function LightningIntro() {
       <div className="relative z-10 w-full max-w-md px-6">
         <div
           ref={linesRef}
-          className="space-y-2 rounded-xl border border-[#367BF0]/25 bg-[#0A101E]/85 p-5 font-mono text-xs sm:text-sm backdrop-blur-md"
+          className="space-y-2 rounded-lg border border-white/10 bg-[#080C16]/95 p-5 font-mono text-xs sm:text-sm"
         >
           {BOOT_LINES.map((line) => (
             <p key={line.prefix} className="flex items-start gap-2.5 text-slate-300">
@@ -202,7 +202,7 @@ export function LightningIntro() {
       <button
         type="button"
         onClick={handleSkip}
-        className="absolute right-5 bottom-5 z-20 rounded-md border border-slate-700/70 bg-[#0A101E]/80 px-3 py-1.5 font-mono text-xs text-slate-400 transition-colors hover:border-cyan-400/50 hover:text-cyan-300"
+        className="absolute right-5 bottom-5 z-20 rounded-md border border-white/10 bg-[#080C16] px-3 py-1.5 font-mono text-xs text-slate-400 transition-colors hover:border-white/25 hover:text-slate-100"
       >
         skip_intro →
       </button>
