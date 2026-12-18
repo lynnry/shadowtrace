@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Eye, Search } from "lucide-react";
+import { Eye } from "lucide-react";
 import { PROFILE } from "@/data/profile";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/cn";
@@ -168,7 +168,7 @@ export function SpiderPortraitTransform() {
           onPointerMove={handlePointerMove}
           onPointerDown={handlePointerDown}
           onPointerLeave={handlePointerLeave}
-          className="group relative aspect-[4/5] w-full select-none overflow-hidden rounded-2xl border border-[#367BF0]/30 bg-[#070C18] shadow-[0_0_45px_-14px_rgba(54,123,240,0.45)] touch-none cursor-none"
+          className="group relative aspect-[4/5] w-full select-none overflow-hidden rounded-xl border border-white/10 bg-[#080C16] touch-none cursor-none"
           aria-label="Interactive portrait of Aulia Rahmania Falah. Move the detective magnifying glass or drag across the portrait to reveal the Spider-Man transformation inside the lens."
         >
           {/* Base Layer: Original Portrait */}
@@ -196,15 +196,9 @@ export function SpiderPortraitTransform() {
             />
           </div>
 
-          {/* Top-left telemetry badge */}
-          <div className="pointer-events-none absolute top-3.5 left-3.5 flex items-center gap-1.5 rounded-md border border-sky-400/25 bg-[#05070D]/80 px-2.5 py-1 font-mono text-[10px] tracking-wider text-cyan-300 backdrop-blur-md">
-            <Search className="h-3 w-3 text-rose-400" aria-hidden="true" />
-            <span>MAGNIFY_OR_DRAG :: INSPECT</span>
-          </div>
-
-          {/* Subtle vignette border */}
+          {/* Crisp inner frame hairline */}
           <div
-            className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/10"
+            className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-white/[0.06]"
             aria-hidden="true"
           />
         </div>
@@ -344,13 +338,13 @@ export function SpiderPortraitTransform() {
       </div>
 
       {/* Controls & Accessibility Toggle */}
-      <div className="flex items-center justify-between gap-2 rounded-xl border border-sky-400/15 bg-[#0A101E]/85 px-3.5 py-2.5">
+      <div className="flex items-center justify-between gap-3 border-t border-white/[0.08] pt-3">
         <div className="min-w-0">
-          <p className="font-mono text-[11px] text-slate-300 truncate">
-            Detective Magnifier Lens
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-300 truncate">
+            Fig. 01 — Magnifier Lens
           </p>
-          <p className="text-[11px] text-slate-500">
-            Move magnifying glass or touch-drag to reveal
+          <p className="text-[11px] text-slate-500 truncate">
+            Hover or drag over portrait to inspect
           </p>
         </div>
 
@@ -359,14 +353,14 @@ export function SpiderPortraitTransform() {
           onClick={() => setScanActive((prev) => !prev)}
           aria-pressed={scanActive}
           className={cn(
-            "shrink-0 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-mono text-[11px] transition-colors",
+            "shrink-0 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] transition-colors",
             scanActive
-              ? "border-rose-500/60 bg-rose-500/15 text-rose-200"
-              : "border-[#367BF0]/35 bg-[#0D1526] text-cyan-300 hover:border-cyan-400/60"
+              ? "border-rose-500/50 bg-rose-500/10 text-rose-200"
+              : "border-white/12 bg-transparent text-slate-300 hover:border-[#367BF0]/60 hover:text-white"
           )}
         >
-          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{scanActive ? "Hide Magnifier" : "Peek Magnifier"}</span>
+          <Eye className="h-3 w-3" aria-hidden="true" />
+          <span>{scanActive ? "Reset" : "Inspect"}</span>
         </button>
       </div>
 
