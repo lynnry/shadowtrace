@@ -34,7 +34,7 @@ export function ResumeSection() {
     <section
       id="resume"
       aria-label="Resume and Curriculum Vitae"
-      className="section-divider relative py-16 sm:py-20"
+      className="section-divider relative py-20 sm:py-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
@@ -42,10 +42,10 @@ export function ResumeSection() {
         </Reveal>
 
         <Reveal delay={0.04}>
-          <SpotlightCard className="p-6 sm:p-7">
+          <SpotlightCard className="p-6 sm:p-8">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="space-y-2">
-                <h3 className="font-display text-xl font-semibold text-slate-50">
+                <h3 className="font-display text-xl font-medium text-slate-50">
                   {PROFILE.name}
                 </h3>
                 <p className="text-sm text-slate-400">
@@ -61,9 +61,9 @@ export function ResumeSection() {
                 <button
                   type="button"
                   onClick={() => setPreviewOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-[#05070D] px-4 py-2.5 text-sm font-semibold text-slate-100 transition-colors hover:border-cyan-400/60 hover:text-cyan-200"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-transparent px-4 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:border-white/25 hover:text-white"
                 >
-                  <Eye className="h-4 w-4 text-cyan-300" aria-hidden="true" />
+                  <Eye className="h-4 w-4 text-[#367BF0]" aria-hidden="true" />
                   <span>Preview CV</span>
                 </button>
 
@@ -72,7 +72,7 @@ export function ResumeSection() {
                   <a
                     href={PROFILE.cv.filePath}
                     download
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#367BF0] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#2563EB]"
+                    className="inline-flex items-center gap-2 rounded-lg bg-slate-50 px-4 py-2.5 text-sm font-medium text-[#05070D] transition-colors hover:bg-white"
                   >
                     <Download className="h-4 w-4" aria-hidden="true" />
                     <span>Download PDF</span>
@@ -82,7 +82,7 @@ export function ResumeSection() {
                     type="button"
                     disabled
                     title={PROFILE.cv.placeholderNotice}
-                    className="inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-[#05070D]/60 px-4 py-2.5 text-sm font-medium text-slate-500 cursor-not-allowed"
+                    className="inline-flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#05070D]/60 px-4 py-2.5 text-sm font-medium text-slate-500 cursor-not-allowed"
                   >
                     <Download className="h-4 w-4" aria-hidden="true" />
                     <span>PDF Pending</span>
@@ -113,20 +113,20 @@ export function ResumeSection() {
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-3xl overflow-hidden rounded-2xl border border-[#367BF0]/35 bg-[#0A101E] shadow-2xl"
+              className="w-full max-w-3xl overflow-hidden rounded-xl border border-white/12 bg-[#080C16] shadow-2xl"
             >
-              <div className="flex items-center justify-between border-b border-sky-400/15 bg-[#070C18] px-6 py-4">
-                <div className="flex items-center gap-2 font-mono text-xs text-cyan-300">
+              <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#05070D] px-6 py-3.5">
+                <div className="flex items-center gap-2 font-mono text-xs text-slate-300">
                   <FileText className="h-4 w-4 text-[#367BF0]" aria-hidden="true" />
                   <span id="cv-preview-title">
-                    cv://preview/{PROFILE.shortName.toLowerCase().replace(/\s+/g, "-")}
+                    cv://{PROFILE.shortName.toLowerCase().replace(/\s+/g, "-")}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setPreviewOpen(false)}
                   aria-label="Close CV preview"
-                  className="rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition-colors"
+                  className="rounded-md p-1.5 text-slate-400 hover:bg-white/[0.06] hover:text-slate-100 transition-colors"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -138,10 +138,10 @@ export function ResumeSection() {
                     src={PROFILE.cv.filePath}
                     title="Curriculum Vitae PDF Preview"
                     sandbox="allow-same-origin"
-                    className="h-[560px] w-full rounded-xl border border-sky-400/15 bg-[#05070D]"
+                    className="h-[560px] w-full rounded-lg border border-white/[0.08] bg-[#05070D]"
                   />
                 ) : (
-                  <div className="space-y-6 rounded-xl border border-sky-400/15 bg-[#05070D] p-6">
+                  <div className="space-y-6 rounded-lg border border-white/[0.08] bg-[#05070D] p-6">
                     <div className="rounded-lg border border-amber-400/25 bg-amber-500/8 p-3.5 font-mono text-xs text-amber-200/90">
                       PDF Document Not Uploaded Yet — Showing structured web resume
                       outline from local portfolio data. No fabricated credentials
