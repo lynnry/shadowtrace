@@ -68,10 +68,10 @@ export function ProjectsSection() {
           />
         </Reveal>
 
-        {/* Category Filter Tabs */}
+        {/* Category Underline Tabs */}
         <Reveal
           delay={0.04}
-          className="mb-8 flex flex-wrap items-center gap-1.5 font-mono text-xs"
+          className="mb-8 flex flex-wrap items-center gap-5 border-b border-white/[0.07] font-mono text-xs"
         >
           {FILTER_TABS.map((category) => {
             const active = activeCategory === category;
@@ -86,10 +86,10 @@ export function ProjectsSection() {
                 onClick={() => setActiveCategory(category)}
                 aria-pressed={active}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-md border px-3 py-1 transition-colors",
+                  "-mb-px inline-flex items-center gap-1.5 border-b-2 pb-2.5 transition-colors",
                   active
-                    ? "border-white/20 bg-white/[0.06] text-slate-50"
-                    : "border-transparent bg-transparent text-slate-500 hover:text-slate-200"
+                    ? "border-[#367BF0] text-slate-50"
+                    : "border-transparent text-slate-500 hover:text-slate-200"
                 )}
               >
                 <span>{category}</span>
@@ -262,17 +262,17 @@ export function ProjectsSection() {
                   <div>
                     <h3
                       id="project-modal-title"
-                      className="font-display text-2xl font-bold text-slate-50"
+                      className="font-display text-2xl font-semibold text-slate-50"
                     >
                       {selected.name}
                     </h3>
-                    <p className="font-mono text-xs text-cyan-300 mt-0.5">
+                    <p className="font-mono text-xs text-slate-400 mt-0.5">
                       {selected.role}
                     </p>
                   </div>
                   <span
                     className={cn(
-                      "rounded-md border px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider",
+                      "rounded border px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider",
                       STATUS_STYLES[selected.status]
                     )}
                   >
@@ -285,14 +285,14 @@ export function ProjectsSection() {
                 </p>
 
                 <div>
-                  <h4 className="font-mono text-xs uppercase tracking-wider text-slate-400 mb-2">
+                  <h4 className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-500 mb-2">
                     Notes &amp; Highlights
                   </h4>
                   <ul className="space-y-1.5 text-sm text-slate-400">
                     {selected.highlights.map((h, i) => (
-                      <li key={i} className="flex items-start gap-2">
+                      <li key={i} className="flex items-start gap-2.5">
                         <span
-                          className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400"
+                          className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#367BF0]"
                           aria-hidden="true"
                         />
                         <span>{h}</span>
@@ -301,11 +301,11 @@ export function ProjectsSection() {
                   </ul>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5 pt-1">
                   {selected.techStack.map((tech) => (
                     <span
                       key={tech}
-                      className="rounded-md border border-sky-400/20 bg-[#05070D] px-2.5 py-1 font-mono text-xs text-slate-200"
+                      className="rounded border border-white/[0.08] bg-[#05070D] px-2.5 py-1 font-mono text-xs text-slate-300"
                     >
                       {tech}
                     </span>
