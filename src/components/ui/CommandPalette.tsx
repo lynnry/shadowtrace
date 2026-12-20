@@ -179,9 +179,9 @@ export function CommandPalette() {
   const renderIcon = (kind: PaletteItem["icon"]) => {
     switch (kind) {
       case "terminal":
-        return <Terminal className="h-4 w-4 text-cyan-300" aria-hidden="true" />;
+        return <Terminal className="h-4 w-4 text-slate-300" aria-hidden="true" />;
       case "zap":
-        return <Zap className="h-4 w-4 text-[#60A5FA]" aria-hidden="true" />;
+        return <Zap className="h-4 w-4 text-[#367BF0]" aria-hidden="true" />;
       case "external":
         return <ExternalLink className="h-4 w-4 text-slate-400" aria-hidden="true" />;
       default:
