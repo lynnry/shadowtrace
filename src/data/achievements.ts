@@ -8,12 +8,12 @@ import type { AchievementItem } from "@/types/portfolio";
 export const ACHIEVEMENTS: AchievementItem[] = [
   {
     id: "cert-slot-cybersecurity",
-    title: "Cybersecurity Certificate Slot (Placeholder)",
-    issuer: "Issuing Institution TBD",
-    date: "Date TBD",
+    title: "Cybersecurity Credential Record",
+    issuer: "Issuer Pending",
+    date: "Pending Upload",
     category: "Cybersecurity",
     description:
-      "Placeholder entry for a verified cybersecurity workshop, CTF participation, or Linux/networking credential. Supports both image and PDF previews.",
+      "Reserved record for a verified cybersecurity workshop, CTF participation, or Linux and networking credential.",
     previewType: "image",
     previewSrc: "/certificates/certificate-placeholder.svg",
     credentialUrl: null,
@@ -21,12 +21,12 @@ export const ACHIEVEMENTS: AchievementItem[] = [
   },
   {
     id: "cert-slot-frontend",
-    title: "Frontend / Web Engineering Certificate Slot (Placeholder)",
-    issuer: "Issuing Institution TBD",
-    date: "Date TBD",
+    title: "Frontend Engineering Record",
+    issuer: "Issuer Pending",
+    date: "Pending Upload",
     category: "Frontend",
     description:
-      "Placeholder entry for a verified frontend development, React/Next.js, or UI engineering certificate. Replace with your actual file in public/certificates/.",
+      "Reserved record for a verified frontend engineering, React, Next.js, or UI architecture credential.",
     previewType: "image",
     previewSrc: "/certificates/certificate-placeholder.svg",
     credentialUrl: null,
@@ -34,12 +34,12 @@ export const ACHIEVEMENTS: AchievementItem[] = [
   },
   {
     id: "cert-slot-organization",
-    title: "Committee & Organization Certificate Slot (Placeholder)",
-    issuer: "ITERA / Student Organization TBD",
-    date: "Date TBD",
+    title: "Organizational & Committee Record",
+    issuer: "ITERA / Student Organization",
+    date: "Pending Upload",
     category: "Organization",
     description:
-      "Placeholder entry for committee, leadership, or organizational certificates (e.g., PPLK ITERA, Informatics Goes To Festival, or RAVEN).",
+      "Reserved record for verified committee, subdivision leadership, and campus community involvement.",
     previewType: "image",
     previewSrc: "/certificates/certificate-placeholder.svg",
     credentialUrl: null,

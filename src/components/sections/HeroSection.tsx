@@ -40,33 +40,27 @@ export function HeroSection({ portraitSlot }: HeroSectionProps) {
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
         {/* Left: Editorial Identity, CTAs & Telemetry Strip */}
         <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-7 space-y-6"
         >
-          {/* Minimal monospace identity handle */}
-          <p className="font-mono text-xs text-slate-500">
-            <span className="text-[#367BF0]">$</span>{" "}
-            <CipherText
-              text={`${PROFILE.handle}:~/portfolio`}
-              className="text-slate-300"
-            />
+          {/* Restrained coordinate line */}
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-500">
+            <CipherText text="00 / ITERA · INFORMATICS" />
           </p>
 
           {/* Crisp Editorial Headline */}
-          <div className="space-y-2">
-            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-slate-500">
-              Hi, I&apos;m
-            </p>
-            <h1 className="font-display text-4xl font-semibold tracking-[-0.035em] text-slate-50 sm:text-5xl lg:text-[3.6rem] leading-[1.03]">
+          <div className="space-y-2.5">
+            <p className="text-sm text-slate-400">Hi, I&apos;m</p>
+            <h1 className="font-display text-4xl font-semibold tracking-[-0.04em] text-slate-50 sm:text-5xl lg:text-[3.75rem] leading-[1.02]">
               {PROFILE.name}
               <span className="text-[#367BF0]">.</span>
             </h1>
           </div>
 
           {/* Subtitle */}
-          <p className="font-mono text-xs sm:text-[13px] text-slate-300/90 leading-relaxed">
+          <p className="font-mono text-xs sm:text-[13px] text-slate-300 leading-relaxed">
             {PROFILE.subtitle}
           </p>
 
@@ -109,7 +103,7 @@ export function HeroSection({ portraitSlot }: HeroSectionProps) {
           </div>
 
           {/* Minimalist Hairline Spec Row */}
-          <dl className="grid grid-cols-2 gap-y-4 gap-x-6 border-t border-white/[0.07] pt-6 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-y-4 gap-x-8 border-t border-white/[0.07] pt-6 sm:grid-cols-4">
             {TELEMETRY_SPECS.map((spec) => (
               <div key={spec.key} className="space-y-1">
                 <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">
