@@ -34,21 +34,20 @@ export function SpiderSenseToast() {
           initial={reducedMotion ? false : { opacity: 0, y: 16, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={reducedMotion ? undefined : { opacity: 0, y: 16, scale: 0.96 }}
-          transition={{ duration: 0.22, ease: "easeOut" }}
-          className="fixed bottom-5 left-5 z-50 flex max-w-sm items-start gap-3 rounded-xl border border-rose-500/55 bg-[#0A101E]/95 p-4 shadow-[0_0_28px_-6px_rgba(225,29,72,0.55)] backdrop-blur-md"
+          transition={{ duration: 0.2, ease: "easeOut" }}
+          className="fixed bottom-5 left-5 z-50 flex max-w-sm items-start gap-3 rounded-xl border border-white/12 border-l-2 border-l-rose-500 bg-[#080C16]/95 p-4 shadow-2xl backdrop-blur-md"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-rose-500/40 bg-rose-500/15 text-rose-300">
-            <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-rose-500/30 bg-rose-500/10 text-rose-400">
+            <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
 
           <div className="min-w-0 flex-1 space-y-1">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-rose-300">
-              Spider-Sense Triggered
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-rose-300">
+              Spider-Sense
             </p>
             <p className="font-mono text-xs text-slate-300 leading-relaxed">
-              Kali Stealth Telemetry active. Press{" "}
-              <span className="text-cyan-300">Ctrl+K</span> or inspect the portrait
-              with the detective magnifier!
+              Press <span className="text-slate-100">⌘K</span> to search or inspect
+              the portrait lens.
             </p>
           </div>
 
@@ -56,7 +55,7 @@ export function SpiderSenseToast() {
             type="button"
             onClick={() => setActive(false)}
             aria-label="Dismiss notification"
-            className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition-colors"
+            className="rounded p-1 text-slate-500 hover:bg-white/[0.06] hover:text-slate-100 transition-colors"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
