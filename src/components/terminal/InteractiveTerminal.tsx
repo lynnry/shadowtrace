@@ -46,11 +46,11 @@ const WELCOME_ENTRY: TerminalEntry = {
   id: 0,
   lines: [
     {
-      text: "Shadowtrace Interactive Shell v1.1 (simulated client-side terminal)",
+      text: "shadowtrace shell — simulated local environment",
       tone: "cyan",
     },
     {
-      text: "Type 'help' for commands (also supports 'sha256 <text>' and 'base64 <text>').",
+      text: "Type 'help' for commands, 'sha256 <text>', or 'base64 <text>'.",
       tone: "muted",
     },
   ],
@@ -347,17 +347,12 @@ export function InteractiveTerminal() {
           <div key={entry.id} className="space-y-1.5">
             {entry.command && (
               <p className="text-slate-300">
-                <span className="text-[#367BF0]">┌──(</span>
-                <span className="text-cyan-300">{PROFILE.handle}</span>
-                <span className="text-[#367BF0]">)-[</span>
-                <span className="text-slate-200">~/portfolio</span>
-                <span className="text-[#367BF0]">]</span>
-                <br />
-                <span className="text-[#367BF0]">└─$</span>{" "}
+                <span className="text-slate-500">{PROFILE.handle}</span>{" "}
+                <span className="text-[#367BF0]">$</span>{" "}
                 <span className="text-slate-100">{entry.command}</span>
               </p>
             )}
-            <div className="space-y-1 pl-2 border-l border-slate-800/90">
+            <div className="space-y-1 pl-3 border-l border-white/[0.08]">
               {entry.lines.map((line, i) => (
                 <p
                   key={i}
@@ -371,40 +366,34 @@ export function InteractiveTerminal() {
         ))}
 
         {/* Active Prompt Input */}
-        <form onSubmit={handleSubmit} className="pt-1">
-          <div className="text-slate-300">
-            <span className="text-[#367BF0]">┌──(</span>
-            <span className="text-cyan-300">{PROFILE.handle}</span>
-            <span className="text-[#367BF0]">)-[</span>
-            <span className="text-slate-200">~/portfolio</span>
-            <span className="text-[#367BF0]">]</span>
-          </div>
-          <div className="mt-1 flex items-center gap-2">
-            <label htmlFor="portfolio-terminal-input" className="text-[#367BF0] shrink-0">
-              └─$
-            </label>
-            <div className="relative flex-1 flex items-center">
-              <input
-                ref={inputRef}
-                id="portfolio-terminal-input"
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={handleKeyDown}
-                autoComplete="off"
-                spellCheck={false}
-                maxLength={120}
-                placeholder="Type a command (e.g., whoami, skills, security, help)..."
-                aria-label="Interactive portfolio terminal command input"
-                className="w-full bg-transparent text-slate-100 placeholder:text-slate-600 focus:outline-none"
+        <form onSubmit={handleSubmit} className="pt-1 flex items-center gap-2">
+          <label
+            htmlFor="portfolio-terminal-input"
+            className="shrink-0 text-slate-500"
+          >
+            {PROFILE.handle} <span className="text-[#367BF0]">$</span>
+          </label>
+          <div className="relative flex-1 flex items-center">
+            <input
+              ref={inputRef}
+              id="portfolio-terminal-input"
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={120}
+              placeholder="help, whoami, skills, projects..."
+              aria-label="Interactive portfolio terminal command input"
+              className="w-full bg-transparent text-slate-100 placeholder:text-slate-600 focus:outline-none"
+            />
+            {!input && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-0 h-4 w-1.5 bg-[#367BF0] animate-terminal-blink"
               />
-              {!input && (
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-0 h-4 w-2 bg-cyan-400/80 animate-terminal-blink"
-                />
-              )}
-            </div>
+            )}
           </div>
         </form>
       </div>
