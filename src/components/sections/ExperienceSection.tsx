@@ -46,8 +46,11 @@ export function ExperienceSection() {
           />
         </Reveal>
 
-        {/* Minimalist Category Filter */}
-        <Reveal delay={0.04} className="mb-8 flex flex-wrap gap-1.5">
+        {/* Minimalist Underline Category Filter */}
+        <Reveal
+          delay={0.04}
+          className="mb-8 flex flex-wrap items-center gap-5 border-b border-white/[0.07] font-mono text-xs"
+        >
           {CATEGORIES.map((category) => {
             const active = filter === category;
             return (
@@ -57,10 +60,10 @@ export function ExperienceSection() {
                 onClick={() => setFilter(category)}
                 aria-pressed={active}
                 className={cn(
-                  "rounded-md border px-3 py-1 font-mono text-xs transition-colors",
+                  "-mb-px border-b-2 pb-2.5 transition-colors",
                   active
-                    ? "border-white/20 bg-white/[0.06] text-slate-50"
-                    : "border-transparent bg-transparent text-slate-500 hover:text-slate-200"
+                    ? "border-[#367BF0] text-slate-50"
+                    : "border-transparent text-slate-500 hover:text-slate-200"
                 )}
               >
                 {category}
@@ -71,8 +74,8 @@ export function ExperienceSection() {
 
         {/* Open Architectural Ledger */}
         <Reveal delay={0.06}>
-          <div className="border-y border-white/[0.08] divide-y divide-white/[0.06]">
-            {filtered.map((item) => {
+          <div className="divide-y divide-white/[0.06] border-b border-white/[0.08]">
+            {filtered.map((item, idx) => {
               const isOpen = expandedId === item.id;
               return (
                 <article key={item.id}>
@@ -86,17 +89,22 @@ export function ExperienceSection() {
                     aria-expanded={isOpen}
                     className="group flex w-full flex-col gap-2 py-5 text-left transition-colors hover:bg-white/[0.015] sm:flex-row sm:items-center sm:justify-between sm:px-2"
                   >
-                    <div className="min-w-0">
-                      <h3 className="font-display text-base sm:text-lg font-medium text-slate-100 group-hover:text-white transition-colors">
-                        {item.position}
-                      </h3>
-                      <p className="text-sm text-slate-400">
-                        {item.organization}
-                      </p>
+                    <div className="flex items-baseline gap-4 min-w-0">
+                      <span className="hidden sm:inline font-mono text-[11px] text-slate-600 shrink-0">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="font-display text-base sm:text-lg font-medium text-slate-100 group-hover:text-white transition-colors">
+                          {item.position}
+                        </h3>
+                        <p className="text-sm text-slate-400">
+                          {item.organization}
+                        </p>
+                      </div>
                     </div>
 
                     <div className="flex items-center justify-between gap-5 sm:justify-end shrink-0">
-                      <span className="font-mono text-[11px] text-slate-400">
+                      <span className="font-mono text-[11px] text-slate-500">
                         {item.category}
                       </span>
                       <span className="font-mono text-xs text-slate-500">
