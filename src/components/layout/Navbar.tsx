@@ -144,12 +144,12 @@ export function Navbar() {
           aria-expanded={mobileOpen}
           aria-controls="mobile-navigation"
           aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-          className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-lg border border-sky-400/20 bg-[#0D1526]/80 text-slate-200 hover:border-[#367BF0]/50 hover:text-cyan-300 transition-colors"
+          className="inline-flex lg:hidden h-9 w-9 items-center justify-center rounded-lg border border-white/12 bg-[#080C16] text-slate-200 hover:border-white/25 hover:text-white transition-colors"
         >
           {mobileOpen ? (
-            <X className="h-5 w-5" aria-hidden="true" />
+            <X className="h-4.5 w-4.5" aria-hidden="true" />
           ) : (
-            <Menu className="h-5 w-5" aria-hidden="true" />
+            <Menu className="h-4.5 w-4.5" aria-hidden="true" />
           )}
         </button>
       </nav>
@@ -162,8 +162,8 @@ export function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-            className="overflow-hidden border-b border-sky-400/15 bg-[#05070D]/95 backdrop-blur-xl lg:hidden"
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="overflow-hidden border-b border-white/[0.08] bg-[#05070D]/95 backdrop-blur-xl lg:hidden"
           >
             <div className="mx-auto max-w-6xl px-4 py-4 space-y-1">
               {NAV_ITEMS.map((item) => {
@@ -176,8 +176,8 @@ export function Navbar() {
                     className={cn(
                       "flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors",
                       isActive
-                        ? "border border-[#367BF0]/35 bg-[#367BF0]/12 text-cyan-300"
-                        : "text-slate-300 hover:bg-[#0D1526] hover:text-slate-50"
+                        ? "border border-white/15 bg-white/[0.06] text-slate-50"
+                        : "text-slate-400 hover:bg-white/[0.03] hover:text-slate-100"
                     )}
                   >
                     <span>{item.label}</span>
@@ -193,22 +193,22 @@ export function Navbar() {
                   setMobileOpen(false);
                   window.dispatchEvent(new CustomEvent("shadowtrace:open-palette"));
                 }}
-                className="mt-2 flex w-full items-center justify-between rounded-lg border border-sky-400/20 bg-[#0D1526]/80 px-3.5 py-2.5 font-mono text-xs text-slate-200"
+                className="mt-2 flex w-full items-center justify-between rounded-lg border border-white/10 bg-[#080C16] px-3.5 py-2.5 font-mono text-xs text-slate-200"
               >
                 <span className="inline-flex items-center gap-2">
                   <Command className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
                   Command Palette
                 </span>
-                <span className="text-slate-500">Ctrl K</span>
+                <span className="text-slate-500">⌘K</span>
               </button>
               <a
                 href="#terminal"
                 onClick={() => handleNavClick("terminal")}
-                className="mt-2 flex items-center justify-between rounded-lg border border-sky-400/20 bg-[#0D1526]/80 px-3.5 py-2.5 font-mono text-xs text-cyan-300"
+                className="mt-2 flex items-center justify-between rounded-lg border border-white/10 bg-[#080C16] px-3.5 py-2.5 font-mono text-xs text-slate-200"
               >
                 <span className="inline-flex items-center gap-2">
-                  <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
-                  Interactive Terminal
+                  <Terminal className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
+                  Interactive Shell
                 </span>
                 <span className="text-slate-500">~/shell</span>
               </a>
