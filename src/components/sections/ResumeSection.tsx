@@ -9,7 +9,6 @@ import { PROJECTS } from "@/data/projects";
 import { SKILL_CATEGORIES } from "@/data/skills";
 import { ACHIEVEMENTS } from "@/data/achievements";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { Reveal } from "@/components/animations/Reveal";
 import { isSafeLocalAssetPath } from "@/lib/security";
 
@@ -42,55 +41,53 @@ export function ResumeSection() {
         </Reveal>
 
         <Reveal delay={0.04}>
-          <SpotlightCard className="p-6 sm:p-8">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-              <div className="space-y-2">
-                <h3 className="font-display text-xl font-medium text-slate-50">
-                  {PROFILE.name}
-                </h3>
-                <p className="text-sm text-slate-400">
-                  {PROFILE.education.program} — {PROFILE.education.institution}
-                </p>
-                <p className="font-mono text-xs text-slate-500">
-                  {EXPERIENCES.length} roles · {PROJECTS.length} projects ·{" "}
-                  {TOTAL_SKILLS} skills · {ACHIEVEMENTS.length} vault slots
-                </p>
-              </div>
+          <div className="flex flex-col gap-6 border-y border-white/[0.08] py-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="space-y-2">
+              <h3 className="font-display text-xl font-medium text-slate-50">
+                {PROFILE.name}
+              </h3>
+              <p className="text-sm text-slate-400">
+                {PROFILE.education.program} — {PROFILE.education.institution}
+              </p>
+              <p className="font-mono text-xs text-slate-500">
+                {EXPERIENCES.length} roles · {PROJECTS.length} projects ·{" "}
+                {TOTAL_SKILLS} skills · {ACHIEVEMENTS.length} archive records
+              </p>
+            </div>
 
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => setPreviewOpen(true)}
+                className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-transparent px-4 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:border-white/25 hover:text-white"
+              >
+                <Eye className="h-4 w-4 text-[#367BF0]" aria-hidden="true" />
+                <span>Preview CV</span>
+              </button>
+
+              {PROFILE.cv.available &&
+              isSafeLocalAssetPath(PROFILE.cv.filePath) ? (
+                <a
+                  href={PROFILE.cv.filePath}
+                  download
+                  className="inline-flex items-center gap-2 rounded-lg bg-slate-50 px-4 py-2.5 text-sm font-medium text-[#05070D] transition-colors hover:bg-white"
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  <span>Download PDF</span>
+                </a>
+              ) : (
                 <button
                   type="button"
-                  onClick={() => setPreviewOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-transparent px-4 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:border-white/25 hover:text-white"
+                  disabled
+                  title={PROFILE.cv.placeholderNotice}
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#080C16] px-4 py-2.5 text-sm font-medium text-slate-500 cursor-not-allowed"
                 >
-                  <Eye className="h-4 w-4 text-[#367BF0]" aria-hidden="true" />
-                  <span>Preview CV</span>
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  <span>PDF Pending</span>
                 </button>
-
-                {PROFILE.cv.available &&
-                isSafeLocalAssetPath(PROFILE.cv.filePath) ? (
-                  <a
-                    href={PROFILE.cv.filePath}
-                    download
-                    className="inline-flex items-center gap-2 rounded-lg bg-slate-50 px-4 py-2.5 text-sm font-medium text-[#05070D] transition-colors hover:bg-white"
-                  >
-                    <Download className="h-4 w-4" aria-hidden="true" />
-                    <span>Download PDF</span>
-                  </a>
-                ) : (
-                  <button
-                    type="button"
-                    disabled
-                    title={PROFILE.cv.placeholderNotice}
-                    className="inline-flex items-center gap-2 rounded-lg border border-white/[0.07] bg-[#05070D]/60 px-4 py-2.5 text-sm font-medium text-slate-500 cursor-not-allowed"
-                  >
-                    <Download className="h-4 w-4" aria-hidden="true" />
-                    <span>PDF Pending</span>
-                  </button>
-                )}
-              </div>
+              )}
             </div>
-          </SpotlightCard>
+          </div>
         </Reveal>
       </div>
 
@@ -142,27 +139,26 @@ export function ResumeSection() {
                   />
                 ) : (
                   <div className="space-y-6 rounded-lg border border-white/[0.08] bg-[#05070D] p-6">
-                    <div className="rounded-lg border border-amber-400/25 bg-amber-500/8 p-3.5 font-mono text-xs text-amber-200/90">
-                      PDF Document Not Uploaded Yet — Showing structured web resume
-                      outline from local portfolio data. No fabricated credentials
-                      are included.
+                    <div className="rounded-md border border-white/[0.08] bg-[#080C16] p-3.5 font-mono text-xs text-slate-400">
+                      PDF upload pending — displaying verified structural outline
+                      from portfolio records.
                     </div>
 
-                    <div className="border-b border-slate-800 pb-4">
-                      <h3 className="font-display text-2xl font-bold text-slate-50">
+                    <div className="border-b border-white/[0.07] pb-4">
+                      <h3 className="font-display text-2xl font-semibold text-slate-50">
                         {PROFILE.name}
                       </h3>
-                      <p className="mt-1 text-sm text-cyan-300">
+                      <p className="mt-1 text-sm text-slate-300">
                         {PROFILE.subtitle}
                       </p>
-                      <p className="mt-2 text-xs text-slate-400">
+                      <p className="mt-2 text-xs text-slate-500">
                         {PROFILE.education.program} — {PROFILE.education.institution}
                       </p>
                     </div>
 
-                    <div className="space-y-2">
-                      <h4 className="font-mono text-xs uppercase tracking-wider text-[#60A5FA]">
-                        Experience (Draft Entries)
+                    <div className="space-y-2.5">
+                      <h4 className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-500">
+                        Experience
                       </h4>
                       <ul className="space-y-1.5 text-sm text-slate-300">
                         {EXPERIENCES.map((e) => (
@@ -179,9 +175,9 @@ export function ResumeSection() {
                       </ul>
                     </div>
 
-                    <div className="space-y-2">
-                      <h4 className="font-mono text-xs uppercase tracking-wider text-[#60A5FA]">
-                        Projects (Draft Entries)
+                    <div className="space-y-2.5">
+                      <h4 className="font-mono text-[11px] uppercase tracking-[0.14em] text-slate-500">
+                        Projects
                       </h4>
                       <ul className="space-y-1.5 text-sm text-slate-300">
                         {PROJECTS.map((p) => (
