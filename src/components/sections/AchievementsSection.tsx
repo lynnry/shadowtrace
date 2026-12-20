@@ -188,12 +188,12 @@ export function AchievementsSection() {
                 <div className="space-y-2">
                   <h3
                     id="cert-modal-title"
-                    className="font-display text-xl font-bold text-slate-50"
+                    className="font-display text-xl font-semibold text-slate-50"
                   >
                     {activeCert.title}
                   </h3>
-                  <p className="font-mono text-xs text-cyan-300">
-                    {activeCert.issuer} • {activeCert.date}
+                  <p className="font-mono text-xs text-slate-400">
+                    {activeCert.issuer} · {activeCert.date}
                   </p>
                   <p className="text-sm text-slate-300 leading-relaxed">
                     {activeCert.description}
@@ -210,9 +210,9 @@ export function AchievementsSection() {
                         href={safeModalCredentialUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-lg bg-[#367BF0] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] transition-colors"
+                        className="inline-flex items-center gap-2 rounded-lg bg-slate-50 px-4 py-2 text-xs font-medium text-[#05070D] hover:bg-white transition-colors"
                       >
-                        <span>Open Credential Verification</span>
+                        <span>Open Verification</span>
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
                     </div>

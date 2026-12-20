@@ -5,7 +5,6 @@ import { Code2, Cpu, Shield, Wrench } from "lucide-react";
 import { SKILL_CATEGORIES } from "@/data/skills";
 import type { SkillLevel } from "@/types/portfolio";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { Reveal } from "@/components/animations/Reveal";
 import { cn } from "@/lib/cn";
 
@@ -65,10 +64,10 @@ export function SkillsSection() {
           />
         </Reveal>
 
-        {/* Interactive Readiness Filter Bar */}
+        {/* Interactive Underline Readiness Filter Bar */}
         <Reveal
           delay={0.04}
-          className="mb-8 flex flex-wrap items-center gap-1.5 font-mono text-xs"
+          className="mb-10 flex flex-wrap items-center gap-5 border-b border-white/[0.07] font-mono text-xs"
         >
           {FILTERS.map((level) => {
             const active = activeLevel === level;
@@ -79,10 +78,10 @@ export function SkillsSection() {
                 onClick={() => setActiveLevel(level)}
                 aria-pressed={active}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-md border px-3 py-1 transition-colors",
+                  "-mb-px inline-flex items-center gap-1.5 border-b-2 pb-2.5 transition-colors",
                   active
-                    ? "border-white/20 bg-white/[0.06] text-slate-50"
-                    : "border-transparent bg-transparent text-slate-500 hover:text-slate-200"
+                    ? "border-[#367BF0] text-slate-50"
+                    : "border-transparent text-slate-500 hover:text-slate-200"
                 )}
               >
                 <span>{level}</span>
@@ -94,7 +93,7 @@ export function SkillsSection() {
           })}
         </Reveal>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-12 gap-y-10 md:grid-cols-2">
           {SKILL_CATEGORIES.map((category, idx) => {
             const Icon = CATEGORY_ICONS[category.id] ?? Code2;
             const visibleSkills =
@@ -106,78 +105,73 @@ export function SkillsSection() {
 
             return (
               <Reveal key={category.id} delay={idx * 0.04}>
-                <SpotlightCard
-                  accent={category.id === "cybersecurity" ? "cyan" : "blue"}
-                  className="h-full p-6"
-                >
-                  <div className="flex h-full flex-col">
-                    <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/[0.07]">
-                      <div className="flex items-center gap-2.5">
-                        <Icon
-                          className="h-4 w-4 text-[#367BF0]"
-                          aria-hidden="true"
-                        />
-                        <h3 className="font-display text-base font-medium text-slate-50">
-                          {category.title}
-                        </h3>
-                      </div>
-                      <span className="font-mono text-[11px] text-slate-500">
-                        {visibleSkills.length}
-                      </span>
+                <div className="flex h-full flex-col border-t border-white/[0.12] pt-5">
+                  <div className="flex items-center justify-between gap-3 pb-4">
+                    <div className="flex items-center gap-2.5">
+                      <Icon
+                        className="h-4 w-4 text-[#367BF0]"
+                        aria-hidden="true"
+                      />
+                      <h3 className="font-display text-base font-medium text-slate-50">
+                        {category.title}
+                      </h3>
                     </div>
-
-                    <ul className="divide-y divide-white/[0.05] pt-1">
-                      {visibleSkills.map((skill) => {
-                        const pips = LEVEL_PIPS[skill.level];
-                        return (
-                          <li
-                            key={skill.name}
-                            className="flex items-center justify-between gap-3 py-3"
-                          >
-                            <span className="text-sm text-slate-200">
-                              {skill.name}
-                            </span>
-                            <div className="flex items-center gap-3 shrink-0">
-                              <span
-                                className="inline-flex items-end gap-[3px]"
-                                aria-hidden="true"
-                              >
-                                {[1, 2, 3].map((pip) => (
-                                  <span
-                                    key={pip}
-                                    className={cn(
-                                      "w-[2px] rounded-full",
-                                      pip === 1
-                                        ? "h-1.5"
-                                        : pip === 2
-                                          ? "h-2"
-                                          : "h-2.5",
-                                      pip <= pips
-                                        ? pips === 3
-                                          ? "bg-[#367BF0]"
-                                          : pips === 2
-                                            ? "bg-cyan-400"
-                                            : "bg-slate-400"
-                                        : "bg-white/10"
-                                    )}
-                                  />
-                                ))}
-                              </span>
-                              <span
-                                className={cn(
-                                  "w-20 text-right font-mono text-[11px]",
-                                  LEVEL_TEXT_STYLES[skill.level]
-                                )}
-                              >
-                                {skill.level}
-                              </span>
-                            </div>
-                          </li>
-                        );
-                      })}
-                    </ul>
+                    <span className="font-mono text-[11px] text-slate-500">
+                      {visibleSkills.length}
+                    </span>
                   </div>
-                </SpotlightCard>
+
+                  <ul className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
+                    {visibleSkills.map((skill) => {
+                      const pips = LEVEL_PIPS[skill.level];
+                      return (
+                        <li
+                          key={skill.name}
+                          className="flex items-center justify-between gap-3 py-3"
+                        >
+                          <span className="text-sm text-slate-200">
+                            {skill.name}
+                          </span>
+                          <div className="flex items-center gap-3 shrink-0">
+                            <span
+                              className="inline-flex items-end gap-[3px]"
+                              aria-hidden="true"
+                            >
+                              {[1, 2, 3].map((pip) => (
+                                <span
+                                  key={pip}
+                                  className={cn(
+                                    "w-[2px] rounded-full",
+                                    pip === 1
+                                      ? "h-1.5"
+                                      : pip === 2
+                                        ? "h-2"
+                                        : "h-2.5",
+                                    pip <= pips
+                                      ? pips === 3
+                                        ? "bg-[#367BF0]"
+                                        : pips === 2
+                                          ? "bg-cyan-400"
+                                          : "bg-slate-400"
+                                      : "bg-white/10"
+                                  )}
+                                />
+                              ))}
+                            </span>
+                            <span
+                              className={cn(
+                                "w-20 text-right font-mono text-[11px]",
+                                LEVEL_TEXT_STYLES[skill.level]
+                              )}
+                            >
+                              {skill.level}
+                            </span>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
               </Reveal>
             );
           })}
