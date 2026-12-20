@@ -32,13 +32,13 @@
 | **Spider-Man Cursor Transformation** | Pixel-aligned 800x1000 gallery-framed portrait pair with a detective magnifying glass cursor lens, direct-composited `requestAnimationFrame` radial masking (zero `pointermove` React re-renders), touch-drag support, and an accessible `Inspect` toggle. |
 | **Command Palette (`Ctrl+K`) & Shortcuts (`?`)** | Keyboard-first obsidian search modal for instant section navigation, intro replay, validated external profile links, and a `?` keybindings cheat-sheet modal. |
 | **Quiet-Luxury Architectural UI** | Subtle 72px hairline grid + tactile film grain (zero ambient blur blobs, glowing orbs, or HUD corner-bracket clutter), flat `#080C16` obsidian cards, `CipherText` hex decode, numbered editorial indices (`01 /`–`08 /`), and a desktop `SectionRail`. |
-| **About (`$ whoami`)** | Unified editorial bio (ITERA Informatics Engineering), core focus tags, technology philosophy, and a clean monochrome Kali terminal identity card. |
-| **Experience Ledger** | Open canvas hairline-ruled ledger with category filtering and smooth expansion driven by structured TypeScript data. |
-| **Project Showcase** | Category-filterable gallery cards (*VibesExplain*, *PocketLedger*, and modular slots) with unobstructed thumbnails, an inspection modal, and verified-only repository/demo links. |
-| **Qualitative Skills Matrix** | Readiness-filterable, hairline-divided 2x2 stack matrix (*Programming*, *Frontend*, *Cybersecurity*, *Tools & Databases*) with 3-bar micro-signal indicators (`Comfortable`, `Familiar`, `Learning`). |
-| **Credential Vault** | Digital archive supporting image and sandboxed PDF certificate previews with optional verification links. |
-| **Resume / CV Strip** | Compact single-strip CV bar with modal structured preview and guarded PDF download. |
-| **Interactive Kali Shell & Crypto Lab** | Simulated `zsh` terminal (`whoami`, `neofetch`, `help`, `about`, `skills`, `projects`, `experience`, `security`, `sha256`, `base64`, `replay`, `contact`, `clear`) paired with a 100% client-side Web Crypto Lab (SHA-256 hasher, Base64/URL codec, passphrase entropy estimator). |
+| **About (`$ whoami`)** | Open-canvas editorial bio (ITERA Informatics Engineering), core focus tags, and philosophy paired asymmetrically with a monochrome Kali identity card. |
+| **Experience Ledger** | Open hairline-ruled ledger with underline category tabs, editorial index column (`01`–`05`), and smooth expansion driven by structured TypeScript data. |
+| **Project Showcase** | Underline-tabbed gallery cards (*VibesExplain*, *PocketLedger*, and archival slots) with monochrome obsidian preview plates, an inspection modal, and verified-only repository/demo links. |
+| **Qualitative Skills Matrix** | Open borderless 2x2 architectural matrix (*Programming*, *Frontend*, *Cybersecurity*, *Tools & Databases*) with underline readiness tabs and 3-bar signal indicators (`Comfortable`, `Familiar`, `Learning`). |
+| **Credential Vault** | Digital archive with archival obsidian plates supporting image and sandboxed PDF certificate previews. |
+| **Resume / CV Strip** | Open hairline CV strip with clean structured preview modal and guarded PDF download. |
+| **Interactive Kali Shell & Crypto Lab** | Single-line `zsh` prompt (`whoami`, `neofetch`, `help`, `about`, `skills`, `projects`, `experience`, `security`, `sha256`, `base64`, `replay`, `contact`, `clear`) paired with a 100% client-side Web Crypto Lab (SHA-256 hasher, Base64/URL codec, passphrase entropy estimator). |
 | **Telemetry, Dynamic OG & Easter Egg** | GPU-accelerated scroll progress bar, floating back-to-top button, dynamic `1200×630` OpenGraph social card (`next/og`), Schema.org `Person` JSON-LD structured data, and a Konami-code Spider-Sense toast. |
 | **Minimal Contact Hub** | One-click email copy interaction and centralized external platform slots. |
 
