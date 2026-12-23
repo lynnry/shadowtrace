@@ -54,7 +54,7 @@ Security is treated as a first-class engineering requirement across HTTP transpo
 | **Transport & Framing** | `Strict-Transport-Security` (`max-age=63072000; includeSubDomains; preload`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`. |
 | **Browser Isolation** | `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `X-DNS-Prefetch-Control: off`, and restrictive `Permissions-Policy`. |
 | **Fingerprinting Defense** | `poweredByHeader: false` removes the `X-Powered-By` response header. |
-| **URL & Path Validation** | `sanitizeExternalUrl` permits strictly `https:` / `mailto:` protocols; `isSafeLocalAssetPath` blocks path traversal (`..`), backslashes, and protocol-relative URLs. |
+| **URL & Path Validation** | `sanitizeExternalUrl` permits strictly `https:` / `mailto:` protocols; `isSafeLocalAssetPath` blocks path traversal (`..`), backslashes, and protocol-relative URLs. Both reject ASCII control characters with a stateless guard covered by unit tests. |
 | **Iframe Sandboxing** | Embedded PDF certificate and CV previews apply `sandbox="allow-same-origin"`. |
 | **Terminal Hardening** | `sanitizeTerminalInput` strips ANSI escape sequences and ASCII control characters, caps input at 120 chars, and bounds output history to 60 entries. |
 | **Media Privacy** | Portrait JPEG assets in `public/images/` are re-encoded with EXIF/camera/location metadata stripped. |
@@ -81,8 +81,9 @@ shadowtrace/
 │   │   └── ui/                    # SectionHeading, SpotlightCard, BrandIcons, CommandPalette, ShortcutsModal, ScrollProgressBar, BackToTopButton
 │   ├── data/                      # Centralized portfolio content (profile, experience, projects, skills, achievements, contact)
 │   ├── hooks/                     # useReducedMotion, useKonamiCode
-│   ├── lib/                       # cn utility & security sanitization helpers
+│   ├── lib/                       # cn, security sanitizers, Web Crypto & JWT helpers
 │   └── types/                     # Shared TypeScript interfaces
+├── tests/                         # Node test runner suites for lib helpers
 ├── next.config.ts                 # Security headers, CSP & Turbopack configuration
 └── SECURITY.md                    # Responsible disclosure & security architecture
 ```
@@ -119,6 +120,7 @@ npm run dev
 # Verification checks before every commit
 npm run lint         # ESLint (zero errors & warnings)
 npx tsc --noEmit     # Strict TypeScript type-checking
+npm test             # Unit tests for sanitizers, crypto & JWT helpers
 npm run build        # Next.js production build & static prerendering
 npm run start        # Serve production build locally
 ```
