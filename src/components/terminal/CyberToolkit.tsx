@@ -1,16 +1,54 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, Copy, Eye, EyeOff, KeyRound, Lock, ShieldCheck } from "lucide-react";
+import { Braces, Check, Copy, Eye, EyeOff, KeyRound, Lock, ShieldCheck } from "lucide-react";
 import {
   computeDigestHex,
   decodeBase64Utf8,
   encodeBase64Utf8,
   hasWebCrypto,
 } from "@/lib/crypto";
+import {
+  decodeJwt,
+  getJwtExpiryStatus,
+  type DecodedJwt,
+  type JwtExpiryStatus,
+} from "@/lib/jwt";
 import { cn } from "@/lib/cn";
 
 type CodecMode = "base64" | "url";
+
+// Demo-only token: header+payload encode a sample identity; signature is a placeholder.
+const SAMPLE_JWT =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhdWxpYUBrYWxpIiwicm9sZSI6InNlY3VyaXR5LWxlYXJuZXIiLCJpYXQiOjE3NjY0NDAwMDAsImV4cCI6MTg5MzQ1NjAwMH0.c2FtcGxlLXNpZ25hdHVyZQ";
+
+function formatJwtExpiry(expiry: JwtExpiryStatus): {
+  text: string;
+  className: string;
+} {
+  switch (expiry.state) {
+    case "valid":
+      return {
+        text: `exp ${expiry.expiresAt.toISOString().slice(0, 16).replace("T", " ")} UTC · valid`,
+        className: "text-emerald-300",
+      };
+    case "expired":
+      return {
+        text: `exp ${expiry.expiresAt.toISOString().slice(0, 16).replace("T", " ")} UTC · expired`,
+        className: "text-rose-300",
+      };
+    case "invalid":
+      return {
+        text: "exp claim is not a valid numeric timestamp",
+        className: "text-amber-300",
+      };
+    default:
+      return {
+        text: "no exp claim",
+        className: "text-slate-500",
+      };
+  }
+}
 
 function estimateEntropy(pw: string): {
   bits: number;
@@ -80,7 +118,10 @@ export function CyberToolkit() {
   const [codecInput, setCodecInput] = useState("aulia@kali:~/shadowtrace");
   const [codecDirection, setCodecDirection] = useState<"encode" | "decode">("encode");
 
-  // 3. Password Entropy Estimator
+  // 3. JWT Inspector (decode-only, never verifies signatures)
+  const [jwtInput, setJwtInput] = useState(SAMPLE_JWT);
+
+  // 4. Password Entropy Estimator
   const [pwInput, setPwInput] = useState("");
   const [showPw, setShowPw] = useState(false);
 
@@ -146,6 +187,35 @@ export function CyberToolkit() {
       };
     }
   }, [codecInput, codecMode, codecDirection]);
+
+  const jwtResult = useMemo<{
+    decoded: DecodedJwt | null;
+    error: string | null;
+    expiry: JwtExpiryStatus | null;
+  }>(() => {
+    if (!jwtInput.trim()) {
+      return { decoded: null, error: null, expiry: null };
+    }
+    try {
+      const decoded = decodeJwt(jwtInput);
+      return {
+        decoded,
+        error: null,
+        expiry: getJwtExpiryStatus(decoded.payload),
+      };
+    } catch (error) {
+      return {
+        decoded: null,
+        error:
+          error instanceof Error ? error.message : "Unable to decode JWT.",
+        expiry: null,
+      };
+    }
+  }, [jwtInput]);
+
+  const jwtExpiry = jwtResult.expiry
+    ? formatJwtExpiry(jwtResult.expiry)
+    : null;
 
   const entropy = useMemo(() => estimateEntropy(pwInput), [pwInput]);
 
@@ -287,7 +357,76 @@ export function CyberToolkit() {
           </div>
         </div>
 
-        {/* Tool 3: Password Entropy Estimator */}
+        {/* Tool 3: JWT Inspector */}
+        <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3 lg:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="inline-flex items-center gap-2 font-mono text-xs font-medium text-slate-200">
+              <Braces className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
+              <span>JWT Inspector</span>
+            </h3>
+            <span className="font-mono text-[10px] text-slate-500">
+              decode only · signature not verified
+            </span>
+          </div>
+
+          <label className="block">
+            <span className="sr-only">JSON Web Token to inspect</span>
+            <textarea
+              value={jwtInput}
+              onChange={(e) => setJwtInput(e.target.value)}
+              rows={2}
+              maxLength={2048}
+              spellCheck={false}
+              placeholder="Paste a three-segment JWT (header.payload.signature)..."
+              className="w-full resize-y rounded-md border border-white/10 bg-[#080C16] px-3 py-2 font-mono text-[11px] leading-relaxed text-slate-100 placeholder:text-slate-600 focus:border-[#367BF0] focus:outline-none"
+            />
+          </label>
+
+          {jwtResult.error ? (
+            <div className="rounded-md border border-rose-500/25 bg-rose-500/[0.06] p-2.5 font-mono text-[11px] text-rose-300">
+              {jwtResult.error}
+            </div>
+          ) : jwtResult.decoded ? (
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <div className="rounded-md border border-white/[0.06] bg-[#080C16] p-3">
+                  <p className="mb-1.5 font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                    Header
+                  </p>
+                  <pre className="overflow-x-auto whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed text-cyan-200">
+                    {JSON.stringify(jwtResult.decoded.header, null, 2)}
+                  </pre>
+                </div>
+                <div className="rounded-md border border-white/[0.06] bg-[#080C16] p-3">
+                  <p className="mb-1.5 font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                    Payload
+                  </p>
+                  <pre className="overflow-x-auto whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed text-slate-200">
+                    {JSON.stringify(jwtResult.decoded.payload, null, 2)}
+                  </pre>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-slate-500">
+                <span>
+                  signature:{" "}
+                  {jwtResult.decoded.hasSignature
+                    ? `present (${jwtResult.decoded.signature.length} chars) — not verified locally`
+                    : "missing"}
+                </span>
+                {jwtExpiry && (
+                  <span className={jwtExpiry.className}>{jwtExpiry.text}</span>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-md border border-white/[0.06] bg-[#080C16] p-2.5 font-mono text-[11px] text-slate-600">
+              Paste a token above to inspect its decoded header and payload...
+            </div>
+          )}
+        </div>
+
+        {/* Tool 4: Password Entropy Estimator */}
         <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="inline-flex items-center gap-2 font-mono text-xs font-medium text-slate-200">

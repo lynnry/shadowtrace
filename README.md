@@ -38,7 +38,7 @@
 | **Qualitative Skills Matrix** | Open borderless 2x2 architectural matrix (*Programming*, *Frontend*, *Cybersecurity*, *Tools & Databases*) with underline readiness tabs and 3-bar signal indicators (`Comfortable`, `Familiar`, `Learning`). |
 | **Credential Vault** | Digital archive with archival obsidian plates supporting image and sandboxed PDF certificate previews. |
 | **Resume / CV Strip** | Open hairline CV strip with clean structured preview modal and guarded PDF download. |
-| **Interactive Kali Shell & Crypto Lab** | Single-line `zsh` prompt (`whoami`, `neofetch`, `help`, `about`, `skills`, `projects`, `experience`, `certs`, `security`, `sha256`, `sha512`, `base64 [-d]`, `date`, `echo`, `history`, `replay`, `contact`, `clear`) with cycling `Tab` completion and sandboxed `sudo`/`rm` guards, paired with a 100% client-side Web Crypto Lab (SHA-256 hasher, Base64/URL codec, passphrase entropy estimator). |
+| **Interactive Kali Shell & Crypto Lab** | Single-line `zsh` prompt (`whoami`, `neofetch`, `help`, `about`, `skills`, `projects`, `experience`, `certs`, `security`, `sha256`, `sha512`, `base64 [-d]`, `date`, `echo`, `history`, `replay`, `contact`, `clear`) with cycling `Tab` completion and sandboxed `sudo`/`rm` guards, paired with a 100% client-side Web Crypto Lab (SHA-256 hasher, Base64/URL codec, decode-only JWT inspector, passphrase entropy estimator). |
 | **Telemetry, Dynamic OG & Easter Egg** | GPU-accelerated scroll progress bar, floating back-to-top button, dynamic `1200×630` OpenGraph social card (`next/og`), Schema.org `Person` JSON-LD structured data, and a Konami-code Spider-Sense toast. |
 | **Minimal Contact Hub** | One-click email copy interaction and centralized external platform slots. |
 
