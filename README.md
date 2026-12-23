@@ -42,6 +42,7 @@
 | **Telemetry, SEO & Easter Egg** | GPU-accelerated scroll progress bar, floating back-to-top button, dynamic `1200×630` OpenGraph social card (`next/og`), `sitemap.xml` + `robots.txt` with host/sitemap references, Schema.org `Person` + `WebSite` JSON-LD graph, canonical/metadataBase resolution, and a Konami-code Spider-Sense toast. |
 | **Installable PWA Metadata** | Web app manifest (`/manifest.webmanifest`) with standalone display, `#05070D` theme/background colors, local SVG/ICO icons, and iOS `appleWebApp` metadata. |
 | **Minimal Contact Hub** | One-click email copy interaction and centralized external platform slots. |
+| **Themed Recovery Boundary** | Route-level `error.tsx` matching the obsidian 404 interface, with safe error message/digest display, `Try Again` retry, and `Return Home` escape hatch. |
 
 ---
 
@@ -73,7 +74,7 @@ shadowtrace/
 │   ├── documents/                 # Owner CV PDF directory
 │   └── images/                    # EXIF-stripped portrait pair & project previews
 ├── src/
-│   ├── app/                       # App Router entry, metadata, manifest, icon, dynamic OG image, robots, 404 & loading
+│   ├── app/                       # App Router entry, metadata, manifest, sitemap, robots, OG image, error/404 & loading
 │   ├── components/
 │   │   ├── animations/            # LightningIntro, AmbientParticles, Reveal, CipherText, SpiderPortraitTransform, SpiderSenseToast
 │   │   ├── layout/                # PortfolioShell, Navbar, SectionRail, Footer, KaliLogo
