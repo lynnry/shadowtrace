@@ -50,6 +50,11 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Aulia Rahmania Falah" }],
   creator: "Aulia Rahmania Falah",
+  appleWebApp: {
+    capable: true,
+    title: "Shadowtrace",
+    statusBarStyle: "black-translucent",
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -68,6 +73,7 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  manifest: "/manifest.webmanifest",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
