@@ -30,7 +30,7 @@
 | :--- | :--- |
 | **Lightning Introduction** | Once-per-session GSAP terminal boot sequence & forked electric-blue/white SVG lightning reveal with a Skip control, on-demand `replay` support, and `prefers-reduced-motion` bypass. |
 | **Spider-Man Cursor Transformation** | Pixel-aligned 800x1000 gallery-framed portrait pair with a detective magnifying glass cursor lens, direct-composited `requestAnimationFrame` radial masking (zero `pointermove` React re-renders), touch-drag support, and an accessible `Inspect` toggle. |
-| **Command Palette (`Ctrl+K`) & Shortcuts (`?`)** | Keyboard-first obsidian search modal for instant section navigation, intro replay, validated external profile links, and a `?` keybindings cheat-sheet modal. |
+| **Command Palette (`Ctrl+K`) & Shortcuts (`?`)** | Keyboard-first obsidian search modal for instant section navigation, intro replay, validated external profile links, two-key `g`-chord section jumps (`h a e p s v r t c`), and a `?` keybindings cheat-sheet modal. |
 | **Quiet-Luxury Architectural UI** | Subtle 72px hairline grid + tactile film grain (zero ambient blur blobs, glowing orbs, or HUD corner-bracket clutter), flat `#080C16` obsidian cards, `CipherText` hex decode, numbered editorial indices (`01 /`–`08 /`), and a desktop `SectionRail`. |
 | **About (`$ whoami`)** | Open-canvas editorial bio (ITERA Informatics Engineering), core focus tags, and philosophy paired asymmetrically with a monochrome Kali identity card. |
 | **Experience Ledger** | Open hairline-ruled ledger with underline category tabs, editorial index column (`01`–`05`), and smooth expansion driven by structured TypeScript data. |

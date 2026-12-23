@@ -8,8 +8,12 @@ const SHORTCUTS = [
   { keys: ["Ctrl", "K"], description: "Open Command Palette (or ⌘ K on macOS)" },
   { keys: ["?"], description: "Toggle this keyboard shortcuts reference" },
   { keys: ["Esc"], description: "Close active modal, palette, or drawer" },
+  {
+    keys: ["g", "H A E P S V R T C"],
+    description: "Jump to a section (press g, then a key)",
+  },
   { keys: ["↑", "↓"], description: "Navigate command history in Interactive Shell" },
-  { keys: ["Tab"], description: "Autocomplete command in Interactive Shell" },
+  { keys: ["Tab"], description: "Cycle matching commands in Interactive Shell" },
   { keys: ["↑↑↓↓←→←→BA"], description: "Trigger Spider-Sense Kali easter egg" },
 ] as const;
 

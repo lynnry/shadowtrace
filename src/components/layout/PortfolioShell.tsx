@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { SectionRail } from "./SectionRail";
+import { SectionChords } from "./SectionChords";
 import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 import { BackToTopButton } from "@/components/ui/BackToTopButton";
 import { CommandPalette } from "@/components/ui/CommandPalette";
@@ -33,6 +34,7 @@ export function PortfolioShell({ children }: PortfolioShellProps) {
       </div>
 
       <ScrollProgressBar />
+      <SectionChords />
       <Navbar />
       <SectionRail />
 
