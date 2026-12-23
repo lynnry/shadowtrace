@@ -7,6 +7,11 @@ import { EXPERIENCES } from "@/data/experience";
 import { PROJECTS } from "@/data/projects";
 import { SKILL_CATEGORIES } from "@/data/skills";
 import { CONTACT_EMAIL, CONTACT_LINKS } from "@/data/contact";
+import {
+  computeDigestHex,
+  encodeBase64Utf8,
+  hasWebCrypto,
+} from "@/lib/crypto";
 import { sanitizeTerminalInput } from "@/lib/security";
 
 interface TerminalEntry {
@@ -56,28 +61,6 @@ const WELCOME_ENTRY: TerminalEntry = {
   ],
 };
 
-function encodeBase64(value: string): string {
-  const bytes = new TextEncoder().encode(value);
-  let binary = "";
-  for (const b of bytes) {
-    binary += String.fromCharCode(b);
-  }
-  return btoa(binary);
-}
-
-async function computeSha256Hex(value: string): Promise<string | null> {
-  if (typeof window === "undefined" || !window.crypto?.subtle) {
-    return null;
-  }
-  const buf = await window.crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(value)
-  );
-  return Array.from(new Uint8Array(buf))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
-
 async function executeCommand(raw: string): Promise<TerminalEntry["lines"]> {
   const trimmed = raw.trim();
   const [head, ...rest] = trimmed.split(" ");
@@ -88,12 +71,12 @@ async function executeCommand(raw: string): Promise<TerminalEntry["lines"]> {
     if (!arg) {
       return [{ text: "usage: sha256 <text>", tone: "muted" }];
     }
-    const hex = await computeSha256Hex(arg);
-    if (!hex) {
+    if (!hasWebCrypto()) {
       return [
         { text: "Web Crypto API requires HTTPS or localhost.", tone: "error" },
       ];
     }
+    const hex = await computeDigestHex(arg, "SHA-256");
     return [
       { text: `SHA-256("${arg}"):`, tone: "cyan" },
       { text: `  ${hex}`, tone: "default" },
@@ -106,7 +89,7 @@ async function executeCommand(raw: string): Promise<TerminalEntry["lines"]> {
     }
     return [
       { text: `Base64("${arg}"):`, tone: "cyan" },
-      { text: `  ${encodeBase64(arg)}`, tone: "default" },
+      { text: `  ${encodeBase64Utf8(arg)}`, tone: "default" },
     ];
   }
 

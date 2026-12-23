@@ -2,27 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Check, Copy, Eye, EyeOff, KeyRound, Lock, ShieldCheck } from "lucide-react";
+import {
+  computeDigestHex,
+  decodeBase64Utf8,
+  encodeBase64Utf8,
+  hasWebCrypto,
+} from "@/lib/crypto";
 import { cn } from "@/lib/cn";
 
 type CodecMode = "base64" | "url";
-
-function encodeBase64Utf8(value: string): string {
-  const bytes = new TextEncoder().encode(value);
-  let binary = "";
-  for (const b of bytes) {
-    binary += String.fromCharCode(b);
-  }
-  return btoa(binary);
-}
-
-function decodeBase64Utf8(value: string): string {
-  const binary = atob(value.trim());
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-}
 
 function estimateEntropy(pw: string): {
   bits: number;
@@ -106,18 +94,14 @@ export function CyberToolkit() {
         return;
       }
 
-      if (typeof window === "undefined" || !window.crypto?.subtle) {
+      if (!hasWebCrypto()) {
         setHashDigest("");
         setHashError("Web Crypto API requires HTTPS or localhost.");
         return;
       }
 
       try {
-        const encoded = new TextEncoder().encode(hashInput);
-        const buf = await window.crypto.subtle.digest("SHA-256", encoded);
-        const hex = Array.from(new Uint8Array(buf))
-          .map((b) => b.toString(16).padStart(2, "0"))
-          .join("");
+        const hex = await computeDigestHex(hashInput, "SHA-256");
         if (!cancelled) {
           setHashDigest(hex);
           setHashError(null);
