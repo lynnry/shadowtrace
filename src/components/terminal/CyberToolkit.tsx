@@ -1,11 +1,22 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Braces, Check, Copy, Eye, EyeOff, KeyRound, Lock, ShieldCheck } from "lucide-react";
+import {
+  Braces,
+  Check,
+  Copy,
+  Dices,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  ShieldCheck,
+} from "lucide-react";
 import {
   computeDigestHex,
   decodeBase64Utf8,
   encodeBase64Utf8,
+  generateStrongPassword,
   hasWebCrypto,
 } from "@/lib/crypto";
 import {
@@ -230,6 +241,15 @@ export function CyberToolkit() {
     }
   };
 
+  const handleGeneratePassword = () => {
+    try {
+      setPwInput(generateStrongPassword(20));
+      setShowPw(true);
+    } catch {
+      // Secure randomness unavailable; leave the current input untouched.
+    }
+  };
+
   return (
     <div className="cyber-card overflow-hidden rounded-xl">
       {/* Header */}
@@ -434,7 +454,7 @@ export function CyberToolkit() {
               <span>Password Entropy Estimator</span>
             </h3>
             <span className="font-mono text-[10px] text-slate-500">
-              Evaluated locally in browser
+              Evaluated &amp; generated locally
             </span>
           </div>
 
@@ -463,6 +483,16 @@ export function CyberToolkit() {
                 )}
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={handleGeneratePassword}
+              aria-label="Generate a strong random password"
+              className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-md border border-white/10 bg-[#080C16] px-3 py-2 font-mono text-[11px] text-slate-300 hover:border-[#367BF0]/60 hover:text-white transition-colors sm:w-auto"
+            >
+              <Dices className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
+              <span>Generate</span>
+            </button>
 
             <div className="flex items-center gap-2.5 font-mono text-xs shrink-0">
               <span className="text-slate-400">
