@@ -14,6 +14,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { NAV_ITEMS, PROFILE } from "@/data/profile";
 import { CONTACT_LINKS } from "@/data/contact";
+import { useModalA11y } from "@/hooks/useModalA11y";
 import { sanitizeExternalUrl } from "@/lib/security";
 import { cn } from "@/lib/cn";
 
@@ -30,13 +31,15 @@ export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   const closePalette = useCallback(() => {
     setOpen(false);
     setQuery("");
     setActiveIndex(0);
   }, []);
+
+  useModalA11y(open, panelRef, closePalette);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -49,8 +52,6 @@ export function CommandPalette() {
           }
           return !prev;
         });
-      } else if (e.key === "Escape") {
-        closePalette();
       }
     };
 
@@ -66,13 +67,7 @@ export function CommandPalette() {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("shadowtrace:open-palette", onOpenEvent);
     };
-  }, [closePalette]);
-
-  useEffect(() => {
-    if (!open) return;
-    const id = requestAnimationFrame(() => inputRef.current?.focus());
-    return () => cancelAnimationFrame(id);
-  }, [open]);
+  }, []);
 
   const items = useMemo<PaletteItem[]>(() => {
     const navEntries: PaletteItem[] = [
@@ -203,18 +198,19 @@ export function CommandPalette() {
           className="fixed inset-0 z-[90] flex items-start justify-center bg-black/75 px-4 pt-[14vh] backdrop-blur-sm"
         >
           <motion.div
+            ref={panelRef}
+            tabIndex={-1}
             initial={{ opacity: 0, scale: 0.96, y: -10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: -10 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl overflow-hidden rounded-xl border border-white/12 bg-[#080C16] shadow-2xl"
+            className="w-full max-w-xl overflow-hidden rounded-xl border border-white/12 bg-[#080C16] shadow-2xl focus:outline-none"
           >
             {/* Search Input Header */}
             <div className="flex items-center gap-3 border-b border-white/[0.08] bg-[#05070D] px-4 py-3.5">
               <Search className="h-4 w-4 shrink-0 text-[#367BF0]" aria-hidden="true" />
               <input
-                ref={inputRef}
                 type="text"
                 value={query}
                 onChange={(e) => {
