@@ -8,6 +8,12 @@ import "./globals.css";
 import { PROFILE } from "@/data/profile";
 import { CONTACT_LINKS } from "@/data/contact";
 import { sanitizeExternalUrl } from "@/lib/security";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+} from "@/lib/site";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta",
@@ -33,12 +39,16 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
-    default: "Aulia Rahmania Falah — Frontend Developer & Cybersecurity Enthusiast",
+    default: SITE_TITLE,
     template: "%s | Aulia Rahmania Falah",
   },
-  description:
-    "Personal developer portfolio of Aulia Rahmania Falah, an Informatics Engineering student at Institut Teknologi Sumatera (ITERA) focused on Frontend Development, Software Engineering, and Cybersecurity.",
+  description: SITE_DESCRIPTION,
+  alternates: {
+    canonical: "/",
+  },
   keywords: [
     "Aulia Rahmania Falah",
     "Informatics Engineering",
@@ -58,7 +68,8 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    title: "Aulia Rahmania Falah — Frontend Developer & Cybersecurity Enthusiast",
+    url: "/",
+    title: SITE_TITLE,
     description:
       "Building digital experiences, exploring technology, and learning how to make the digital world more secure.",
     siteName: "Aulia Rahmania Falah — Portfolio",
@@ -81,17 +92,32 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     sanitizeExternalUrl(link.href)
   ).filter((href): href is string => Boolean(href));
 
-  const personJsonLd = {
+  const structuredData = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    name: PROFILE.name,
-    description: PROFILE.subtitle,
-    affiliation: {
-      "@type": "CollegeOrUniversity",
-      name: PROFILE.education.institution,
-    },
-    knowsAbout: PROFILE.interests,
-    ...(verifiedSameAs.length > 0 ? { sameAs: verifiedSameAs } : {}),
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": `${SITE_URL}/#person`,
+        name: PROFILE.name,
+        description: PROFILE.subtitle,
+        url: `${SITE_URL}/`,
+        affiliation: {
+          "@type": "CollegeOrUniversity",
+          name: PROFILE.education.institution,
+        },
+        knowsAbout: PROFILE.interests,
+        ...(verifiedSameAs.length > 0 ? { sameAs: verifiedSameAs } : {}),
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: `${SITE_URL}/`,
+        name: SITE_NAME,
+        description: SITE_DESCRIPTION,
+        inLanguage: "en",
+        publisher: { "@id": `${SITE_URL}/#person` },
+      },
+    ],
   };
 
   return (
@@ -103,7 +129,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
+            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
           }}
         />
         {children}

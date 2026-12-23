@@ -39,7 +39,7 @@
 | **Credential Vault** | Digital archive with archival obsidian plates supporting image and sandboxed PDF certificate previews. |
 | **Resume / CV Strip** | Open hairline CV strip with clean structured preview modal and guarded PDF download. |
 | **Interactive Kali Shell & Crypto Lab** | Single-line `zsh` prompt (`whoami`, `neofetch`, `help`, `about`, `skills`, `projects`, `experience`, `certs`, `security`, `sha256`, `sha512`, `base64 [-d]`, `date`, `echo`, `history`, `replay`, `contact`, `clear`) with cycling `Tab` completion and sandboxed `sudo`/`rm` guards, paired with a 100% client-side Web Crypto Lab (SHA-256 hasher, Base64/URL codec, decode-only JWT inspector, passphrase entropy estimator with secure local password generator). |
-| **Telemetry, Dynamic OG & Easter Egg** | GPU-accelerated scroll progress bar, floating back-to-top button, dynamic `1200×630` OpenGraph social card (`next/og`), Schema.org `Person` JSON-LD structured data, and a Konami-code Spider-Sense toast. |
+| **Telemetry, SEO & Easter Egg** | GPU-accelerated scroll progress bar, floating back-to-top button, dynamic `1200×630` OpenGraph social card (`next/og`), `sitemap.xml` + `robots.txt` with host/sitemap references, Schema.org `Person` + `WebSite` JSON-LD graph, canonical/metadataBase resolution, and a Konami-code Spider-Sense toast. |
 | **Installable PWA Metadata** | Web app manifest (`/manifest.webmanifest`) with standalone display, `#05070D` theme/background colors, local SVG/ICO icons, and iOS `appleWebApp` metadata. |
 | **Minimal Contact Hub** | One-click email copy interaction and centralized external platform slots. |
 
@@ -131,3 +131,14 @@ npm run start        # Serve production build locally
 ## Deployment
 
 Designed for zero-configuration deployment on **Vercel** using the default Next.js preset (`npm run build`). No backend server, database, or secret environment variables are required.
+
+For canonical URLs, `sitemap.xml`, `robots.txt`, and JSON-LD, the site origin resolves in this order:
+
+1. `NEXT_PUBLIC_SITE_URL` — set this to your production URL (for example `https://your-domain.com`) when deploying on a custom domain.
+2. `VERCEL_PROJECT_PRODUCTION_URL` — detected automatically on Vercel deployments.
+3. `https://shadowtrace.example` — reserved placeholder used when neither variable is available (for example local builds).
+
+```bash
+# Optional: set an explicit production origin
+NEXT_PUBLIC_SITE_URL=https://your-domain.com npm run build
+```
