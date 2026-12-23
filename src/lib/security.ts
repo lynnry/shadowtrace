@@ -1,6 +1,9 @@
 const ALLOWED_EXTERNAL_PROTOCOLS = new Set(["https:", "mailto:"]);
 
 const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F]/g;
+// Stateless companion for `.test()` — global regexes mutate lastIndex and can
+// alternate between matches, allowing repeated inputs to bypass the guard.
+const CONTROL_CHAR_TEST_RE = /[\u0000-\u001F\u007F]/;
 const ANSI_ESCAPE_RE = /\u001B\[[0-9;]*[A-Za-z]/g;
 
 /**
@@ -15,7 +18,7 @@ export function sanitizeExternalUrl(
   }
 
   const trimmed = url.trim();
-  if (!trimmed || trimmed.startsWith("//") || CONTROL_CHARS_RE.test(trimmed)) {
+  if (!trimmed || trimmed.startsWith("//") || CONTROL_CHAR_TEST_RE.test(trimmed)) {
     return null;
   }
 
@@ -44,7 +47,7 @@ export function isSafeLocalAssetPath(path: string | null | undefined): boolean {
     path.startsWith("//") ||
     path.includes("..") ||
     path.includes("\\") ||
-    CONTROL_CHARS_RE.test(path)
+    CONTROL_CHAR_TEST_RE.test(path)
   ) {
     return false;
   }

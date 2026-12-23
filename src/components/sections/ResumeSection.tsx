@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Download, Eye, FileText, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { PROFILE } from "@/data/profile";
@@ -8,6 +8,7 @@ import { EXPERIENCES } from "@/data/experience";
 import { PROJECTS } from "@/data/projects";
 import { SKILL_CATEGORIES } from "@/data/skills";
 import { ACHIEVEMENTS } from "@/data/achievements";
+import { useModalA11y } from "@/hooks/useModalA11y";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/animations/Reveal";
 import { isSafeLocalAssetPath } from "@/lib/security";
@@ -19,15 +20,10 @@ const TOTAL_SKILLS = SKILL_CATEGORIES.reduce(
 
 export function ResumeSection() {
   const [previewOpen, setPreviewOpen] = useState(false);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const closeModal = useCallback(() => setPreviewOpen(false), []);
 
-  useEffect(() => {
-    if (!previewOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setPreviewOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [previewOpen]);
+  useModalA11y(previewOpen, modalRef, closeModal);
 
   return (
     <section
@@ -98,19 +94,21 @@ export function ResumeSection() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setPreviewOpen(false)}
+            onClick={closeModal}
             role="dialog"
             aria-modal="true"
             aria-labelledby="cv-preview-title"
             className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
           >
             <motion.div
+              ref={modalRef}
+              tabIndex={-1}
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-3xl overflow-hidden rounded-xl border border-white/12 bg-[#080C16] shadow-2xl"
+              className="w-full max-w-3xl overflow-hidden rounded-xl border border-white/12 bg-[#080C16] shadow-2xl focus:outline-none"
             >
               <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#05070D] px-6 py-3.5">
                 <div className="flex items-center gap-2 font-mono text-xs text-slate-300">
@@ -121,7 +119,7 @@ export function ResumeSection() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setPreviewOpen(false)}
+                  onClick={closeModal}
                   aria-label="Close CV preview"
                   className="rounded-md p-1.5 text-slate-400 hover:bg-white/[0.06] hover:text-slate-100 transition-colors"
                 >

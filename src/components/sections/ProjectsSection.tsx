@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { ArrowUpRight, ExternalLink, Layers, X } from "lucide-react";
 import { GitHubIcon } from "@/components/ui/BrandIcons";
 import { AnimatePresence, motion } from "motion/react";
 import { PROJECTS } from "@/data/projects";
 import type { ProjectItem, ProjectStatus } from "@/types/portfolio";
+import { useModalA11y } from "@/hooks/useModalA11y";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { Reveal } from "@/components/animations/Reveal";
@@ -38,20 +39,15 @@ export function ProjectsSection() {
   const [activeCategory, setActiveCategory] = useState<
     "All" | ProjectItem["category"]
   >("All");
+  const modalRef = useRef<HTMLDivElement>(null);
+  const closeModal = useCallback(() => setSelected(null), []);
+
+  useModalA11y(Boolean(selected), modalRef, closeModal);
 
   const visibleProjects =
     activeCategory === "All"
       ? PROJECTS
       : PROJECTS.filter((p) => p.category === activeCategory);
-
-  useEffect(() => {
-    if (!selected) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelected(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selected]);
 
   return (
     <section
@@ -219,19 +215,21 @@ export function ProjectsSection() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setSelected(null)}
+            onClick={closeModal}
             role="dialog"
             aria-modal="true"
             aria-labelledby="project-modal-title"
             className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
           >
             <motion.div
+              ref={modalRef}
+              tabIndex={-1}
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-2xl overflow-hidden rounded-xl border border-white/12 bg-[#080C16] shadow-2xl"
+              className="w-full max-w-2xl overflow-hidden rounded-xl border border-white/12 bg-[#080C16] shadow-2xl focus:outline-none"
             >
               <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#05070D] px-6 py-3.5">
                 <div className="flex items-center gap-2 font-mono text-xs text-slate-300">
@@ -240,7 +238,7 @@ export function ProjectsSection() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setSelected(null)}
+                  onClick={closeModal}
                   aria-label="Close project details"
                   className="rounded-md p-1.5 text-slate-400 hover:bg-white/[0.06] hover:text-slate-100 transition-colors"
                 >

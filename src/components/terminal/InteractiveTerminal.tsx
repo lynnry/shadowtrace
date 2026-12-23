@@ -6,7 +6,14 @@ import { PROFILE } from "@/data/profile";
 import { EXPERIENCES } from "@/data/experience";
 import { PROJECTS } from "@/data/projects";
 import { SKILL_CATEGORIES } from "@/data/skills";
+import { ACHIEVEMENTS } from "@/data/achievements";
 import { CONTACT_EMAIL, CONTACT_LINKS } from "@/data/contact";
+import {
+  computeDigestHex,
+  decodeBase64Utf8,
+  encodeBase64Utf8,
+  hasWebCrypto,
+} from "@/lib/crypto";
 import { sanitizeTerminalInput } from "@/lib/security";
 
 interface TerminalEntry {
@@ -16,6 +23,13 @@ interface TerminalEntry {
     text: string;
     tone?: "default" | "accent" | "cyan" | "muted" | "error";
   }>;
+}
+
+interface TabCycleState {
+  prefix: string;
+  index: number;
+  matches: string[];
+  suggestion: string;
 }
 
 const MAX_ENTRIES = 60;
@@ -28,7 +42,14 @@ const KNOWN_COMMANDS = [
   "skills",
   "projects",
   "experience",
+  "certs",
   "security",
+  "sha256",
+  "sha512",
+  "base64",
+  "date",
+  "echo",
+  "history",
   "replay",
   "contact",
   "clear",
@@ -50,63 +71,98 @@ const WELCOME_ENTRY: TerminalEntry = {
       tone: "cyan",
     },
     {
-      text: "Type 'help' for commands, 'sha256 <text>', or 'base64 <text>'.",
+      text: "Type 'help' for commands, 'sha256 <text>', or 'base64 [-d] <text>'.",
       tone: "muted",
     },
   ],
 };
 
-function encodeBase64(value: string): string {
-  const bytes = new TextEncoder().encode(value);
-  let binary = "";
-  for (const b of bytes) {
-    binary += String.fromCharCode(b);
-  }
-  return btoa(binary);
-}
-
-async function computeSha256Hex(value: string): Promise<string | null> {
-  if (typeof window === "undefined" || !window.crypto?.subtle) {
-    return null;
-  }
-  const buf = await window.crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(value)
-  );
-  return Array.from(new Uint8Array(buf))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
-
-async function executeCommand(raw: string): Promise<TerminalEntry["lines"]> {
+async function executeCommand(
+  raw: string,
+  history: string[] = []
+): Promise<TerminalEntry["lines"]> {
   const trimmed = raw.trim();
   const [head, ...rest] = trimmed.split(" ");
   const cmd = (head ?? "").toLowerCase();
   const arg = rest.join(" ").trim();
 
-  if (cmd === "sha256") {
+  if (cmd === "sha256" || cmd === "sha512") {
+    const algorithm = cmd === "sha512" ? "SHA-512" : "SHA-256";
+    const label = cmd === "sha512" ? "SHA-512" : "SHA-256";
     if (!arg) {
-      return [{ text: "usage: sha256 <text>", tone: "muted" }];
+      return [{ text: `usage: ${cmd} <text>`, tone: "muted" }];
     }
-    const hex = await computeSha256Hex(arg);
-    if (!hex) {
+    if (!hasWebCrypto()) {
       return [
         { text: "Web Crypto API requires HTTPS or localhost.", tone: "error" },
       ];
     }
-    return [
-      { text: `SHA-256("${arg}"):`, tone: "cyan" },
-      { text: `  ${hex}`, tone: "default" },
-    ];
+    try {
+      const hex = await computeDigestHex(arg, algorithm);
+      return [
+        { text: `${label}("${arg}"):`, tone: "cyan" },
+        { text: `  ${hex}`, tone: "default" },
+      ];
+    } catch {
+      return [
+        {
+          text: `Unable to compute ${label} in this browser context.`,
+          tone: "error",
+        },
+      ];
+    }
   }
 
   if (cmd === "base64") {
     if (!arg) {
-      return [{ text: "usage: base64 <text>", tone: "muted" }];
+      return [{ text: "usage: base64 [-d] <text>", tone: "muted" }];
     }
+
+    const decodeRequested = /^(?:-d|--decode)(?:\s|$)/i.test(arg);
+    const payload = decodeRequested
+      ? arg.replace(/^(?:-d|--decode)\s*/i, "")
+      : arg;
+
+    if (!payload) {
+      return [{ text: "usage: base64 [-d] <text>", tone: "muted" }];
+    }
+
+    if (decodeRequested) {
+      try {
+        return [
+          { text: `Base64-decode("${payload}"):`, tone: "cyan" },
+          { text: `  ${decodeBase64Utf8(payload)}`, tone: "default" },
+        ];
+      } catch {
+        return [{ text: "Invalid Base64 input.", tone: "error" }];
+      }
+    }
+
     return [
-      { text: `Base64("${arg}"):`, tone: "cyan" },
-      { text: `  ${encodeBase64(arg)}`, tone: "default" },
+      { text: `Base64("${payload}"):`, tone: "cyan" },
+      { text: `  ${encodeBase64Utf8(payload)}`, tone: "default" },
+    ];
+  }
+
+  if (cmd === "sudo") {
+    return [
+      {
+        text: "aulia is not in the sudoers file. This incident will be reported.",
+        tone: "error",
+      },
+      {
+        text: "Nice try — this portfolio shell is simulated and read-only.",
+        tone: "muted",
+      },
+    ];
+  }
+
+  if (cmd === "rm") {
+    return [
+      {
+        text: "rm: operation denied — shadowtrace is a static, read-only environment.",
+        tone: "error",
+      },
     ];
   }
 
@@ -120,9 +176,14 @@ async function executeCommand(raw: string): Promise<TerminalEntry["lines"]> {
         { text: "  skills         — Categorized technical skills", tone: "default" },
         { text: "  projects       — Current and draft projects", tone: "default" },
         { text: "  experience     — Organizational & engineering roles", tone: "default" },
+        { text: "  certs          — List credential vault records", tone: "default" },
         { text: "  security       — Inspect active web security posture", tone: "default" },
         { text: "  sha256 <text>  — Compute SHA-256 hash via Web Crypto", tone: "default" },
-        { text: "  base64 <text>  — Encode UTF-8 string to Base64", tone: "default" },
+        { text: "  sha512 <text>  — Compute SHA-512 hash via Web Crypto", tone: "default" },
+        { text: "  base64 [-d] <text> — Encode or decode UTF-8/Base64", tone: "default" },
+        { text: "  date           — Show the current local date and time", tone: "default" },
+        { text: "  echo <text>    — Print text back to stdout", tone: "default" },
+        { text: "  history        — Show recent command history", tone: "default" },
         { text: "  replay         — Replay the GSAP lightning intro", tone: "default" },
         { text: "  contact        — How to reach Aulia Rahmania Falah", tone: "default" },
         { text: "  clear          — Clear terminal output", tone: "default" },
@@ -183,6 +244,36 @@ async function executeCommand(raw: string): Promise<TerminalEntry["lines"]> {
         tone: "default",
       }));
 
+    case "certs":
+      return [
+        { text: "Credential vault records:", tone: "cyan" },
+        ...ACHIEVEMENTS.map((cert) => ({
+          text: `• [${cert.category}] ${cert.title} — ${cert.issuer} (${cert.date})`,
+          tone: "default" as const,
+        })),
+      ];
+
+    case "date":
+      return [{ text: new Date().toString(), tone: "default" }];
+
+    case "echo":
+      return [{ text: arg || " ", tone: "default" }];
+
+    case "history": {
+      if (history.length === 0) {
+        return [{ text: "No commands in history yet.", tone: "muted" }];
+      }
+      const recent = history.slice(0, 10).reverse();
+      const offset = history.length - recent.length + 1;
+      return [
+        { text: "Recent command history:", tone: "cyan" },
+        ...recent.map((entry, index) => ({
+          text: `  ${String(offset + index).padStart(3, " ")}  ${entry}`,
+          tone: "default" as const,
+        })),
+      ];
+    }
+
     case "security":
       return [
         { text: "Active Web Application Security Controls:", tone: "cyan" },
@@ -228,6 +319,7 @@ export function InteractiveTerminal() {
   const nextIdRef = useRef(1);
   const outputRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const tabCycleRef = useRef<TabCycleState | null>(null);
 
   useEffect(() => {
     const el = outputRef.current;
@@ -240,7 +332,9 @@ export function InteractiveTerminal() {
     const clean = sanitizeTerminalInput(rawCommand);
     if (!clean) return;
 
-    setHistory((prev) => [clean, ...prev.slice(0, 29)]);
+    tabCycleRef.current = null;
+    const nextHistory = [clean, ...history.slice(0, 29)];
+    setHistory(nextHistory);
     setHistoryIndex(-1);
 
     if (clean.toLowerCase() === "clear") {
@@ -250,7 +344,7 @@ export function InteractiveTerminal() {
     }
 
     setInput("");
-    const lines = await executeCommand(clean);
+    const lines = await executeCommand(clean, nextHistory);
     const id = nextIdRef.current++;
     setEntries((prev) => [...prev.slice(-(MAX_ENTRIES - 1)), { id, command: clean, lines }]);
   };
@@ -263,12 +357,14 @@ export function InteractiveTerminal() {
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "ArrowUp") {
       e.preventDefault();
+      tabCycleRef.current = null;
       if (history.length === 0) return;
       const nextIndex = Math.min(historyIndex + 1, history.length - 1);
       setHistoryIndex(nextIndex);
       setInput(history[nextIndex] ?? "");
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
+      tabCycleRef.current = null;
       if (historyIndex <= 0) {
         setHistoryIndex(-1);
         setInput("");
@@ -281,8 +377,30 @@ export function InteractiveTerminal() {
       e.preventDefault();
       const partial = input.trim().toLowerCase();
       if (!partial) return;
-      const match = KNOWN_COMMANDS.find((c) => c.startsWith(partial));
-      if (match) setInput(match);
+
+      const cycle = tabCycleRef.current;
+      const continuing =
+        cycle !== null &&
+        cycle.matches.length > 0 &&
+        (partial === cycle.prefix || partial === cycle.suggestion);
+      const matches: string[] = continuing
+        ? cycle.matches
+        : KNOWN_COMMANDS.filter((command) => command.startsWith(partial));
+
+      if (matches.length === 0) {
+        tabCycleRef.current = null;
+        return;
+      }
+
+      const nextIndex = continuing ? (cycle.index + 1) % matches.length : 0;
+      const suggestion = matches[nextIndex] ?? matches[0];
+      tabCycleRef.current = {
+        prefix: continuing ? cycle.prefix : partial,
+        index: nextIndex,
+        matches,
+        suggestion,
+      };
+      setInput(suggestion);
     }
   };
 
@@ -379,7 +497,10 @@ export function InteractiveTerminal() {
               id="portfolio-terminal-input"
               type="text"
               value={input}
-              onChange={(e) => setInput(e.target.value)}
+              onChange={(e) => {
+                setInput(e.target.value);
+                tabCycleRef.current = null;
+              }}
               onKeyDown={handleKeyDown}
               autoComplete="off"
               spellCheck={false}

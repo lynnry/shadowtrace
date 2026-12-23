@@ -30,7 +30,7 @@
 | :--- | :--- |
 | **Lightning Introduction** | Once-per-session GSAP terminal boot sequence & forked electric-blue/white SVG lightning reveal with a Skip control, on-demand `replay` support, and `prefers-reduced-motion` bypass. |
 | **Spider-Man Cursor Transformation** | Pixel-aligned 800x1000 gallery-framed portrait pair with a detective magnifying glass cursor lens, direct-composited `requestAnimationFrame` radial masking (zero `pointermove` React re-renders), touch-drag support, and an accessible `Inspect` toggle. |
-| **Command Palette (`Ctrl+K`) & Shortcuts (`?`)** | Keyboard-first obsidian search modal for instant section navigation, intro replay, validated external profile links, and a `?` keybindings cheat-sheet modal. |
+| **Command Palette (`Ctrl+K`) & Shortcuts (`?`)** | Keyboard-first obsidian search modal for instant section navigation, intro replay, validated external profile links, two-key `g`-chord section jumps (`h a e p s v r t c`), and a `?` keybindings cheat-sheet modal. |
 | **Quiet-Luxury Architectural UI** | Subtle 72px hairline grid + tactile film grain (zero ambient blur blobs, glowing orbs, or HUD corner-bracket clutter), flat `#080C16` obsidian cards, `CipherText` hex decode, numbered editorial indices (`01 /`–`08 /`), and a desktop `SectionRail`. |
 | **About (`$ whoami`)** | Open-canvas editorial bio (ITERA Informatics Engineering), core focus tags, and philosophy paired asymmetrically with a monochrome Kali identity card. |
 | **Experience Ledger** | Open hairline-ruled ledger with underline category tabs, editorial index column (`01`–`05`), and smooth expansion driven by structured TypeScript data. |
@@ -38,9 +38,11 @@
 | **Qualitative Skills Matrix** | Open borderless 2x2 architectural matrix (*Programming*, *Frontend*, *Cybersecurity*, *Tools & Databases*) with underline readiness tabs and 3-bar signal indicators (`Comfortable`, `Familiar`, `Learning`). |
 | **Credential Vault** | Digital archive with archival obsidian plates supporting image and sandboxed PDF certificate previews. |
 | **Resume / CV Strip** | Open hairline CV strip with clean structured preview modal and guarded PDF download. |
-| **Interactive Kali Shell & Crypto Lab** | Single-line `zsh` prompt (`whoami`, `neofetch`, `help`, `about`, `skills`, `projects`, `experience`, `security`, `sha256`, `base64`, `replay`, `contact`, `clear`) paired with a 100% client-side Web Crypto Lab (SHA-256 hasher, Base64/URL codec, passphrase entropy estimator). |
-| **Telemetry, Dynamic OG & Easter Egg** | GPU-accelerated scroll progress bar, floating back-to-top button, dynamic `1200×630` OpenGraph social card (`next/og`), Schema.org `Person` JSON-LD structured data, and a Konami-code Spider-Sense toast. |
+| **Interactive Kali Shell & Crypto Lab** | Single-line `zsh` prompt (`whoami`, `neofetch`, `help`, `about`, `skills`, `projects`, `experience`, `certs`, `security`, `sha256`, `sha512`, `base64 [-d]`, `date`, `echo`, `history`, `replay`, `contact`, `clear`) with cycling `Tab` completion and sandboxed `sudo`/`rm` guards, paired with a 100% client-side Web Crypto Lab (SHA-256 hasher, Base64/URL codec, decode-only JWT inspector, passphrase entropy estimator with secure local password generator). |
+| **Telemetry, SEO & Easter Egg** | GPU-accelerated scroll progress bar, floating back-to-top button, dynamic `1200×630` OpenGraph social card (`next/og`), `sitemap.xml` + `robots.txt` with host/sitemap references, Schema.org `Person` + `WebSite` JSON-LD graph, canonical/metadataBase resolution, and a Konami-code Spider-Sense toast. |
+| **Installable PWA Metadata** | Web app manifest (`/manifest.webmanifest`) with standalone display, `#05070D` theme/background colors, local SVG/ICO icons, and iOS `appleWebApp` metadata. |
 | **Minimal Contact Hub** | One-click email copy interaction and centralized external platform slots. |
+| **Themed Recovery Boundary** | Route-level `error.tsx` matching the obsidian 404 interface, with safe error message/digest display, `Try Again` retry, and `Return Home` escape hatch. |
 
 ---
 
@@ -54,7 +56,7 @@ Security is treated as a first-class engineering requirement across HTTP transpo
 | **Transport & Framing** | `Strict-Transport-Security` (`max-age=63072000; includeSubDomains; preload`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`. |
 | **Browser Isolation** | `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `X-DNS-Prefetch-Control: off`, and restrictive `Permissions-Policy`. |
 | **Fingerprinting Defense** | `poweredByHeader: false` removes the `X-Powered-By` response header. |
-| **URL & Path Validation** | `sanitizeExternalUrl` permits strictly `https:` / `mailto:` protocols; `isSafeLocalAssetPath` blocks path traversal (`..`), backslashes, and protocol-relative URLs. |
+| **URL & Path Validation** | `sanitizeExternalUrl` permits strictly `https:` / `mailto:` protocols; `isSafeLocalAssetPath` blocks path traversal (`..`), backslashes, and protocol-relative URLs. Both reject ASCII control characters with a stateless guard covered by unit tests. |
 | **Iframe Sandboxing** | Embedded PDF certificate and CV previews apply `sandbox="allow-same-origin"`. |
 | **Terminal Hardening** | `sanitizeTerminalInput` strips ANSI escape sequences and ASCII control characters, caps input at 120 chars, and bounds output history to 60 entries. |
 | **Media Privacy** | Portrait JPEG assets in `public/images/` are re-encoded with EXIF/camera/location metadata stripped. |
@@ -72,7 +74,7 @@ shadowtrace/
 │   ├── documents/                 # Owner CV PDF directory
 │   └── images/                    # EXIF-stripped portrait pair & project previews
 ├── src/
-│   ├── app/                       # App Router entry, metadata, icon, dynamic OG image, robots, 404 & loading
+│   ├── app/                       # App Router entry, metadata, manifest, sitemap, robots, OG image, error/404 & loading
 │   ├── components/
 │   │   ├── animations/            # LightningIntro, AmbientParticles, Reveal, CipherText, SpiderPortraitTransform, SpiderSenseToast
 │   │   ├── layout/                # PortfolioShell, Navbar, SectionRail, Footer, KaliLogo
@@ -81,8 +83,9 @@ shadowtrace/
 │   │   └── ui/                    # SectionHeading, SpotlightCard, BrandIcons, CommandPalette, ShortcutsModal, ScrollProgressBar, BackToTopButton
 │   ├── data/                      # Centralized portfolio content (profile, experience, projects, skills, achievements, contact)
 │   ├── hooks/                     # useReducedMotion, useKonamiCode
-│   ├── lib/                       # cn utility & security sanitization helpers
+│   ├── lib/                       # cn, security sanitizers, Web Crypto & JWT helpers
 │   └── types/                     # Shared TypeScript interfaces
+├── tests/                         # Node test runner suites for lib helpers
 ├── next.config.ts                 # Security headers, CSP & Turbopack configuration
 └── SECURITY.md                    # Responsible disclosure & security architecture
 ```
@@ -119,6 +122,7 @@ npm run dev
 # Verification checks before every commit
 npm run lint         # ESLint (zero errors & warnings)
 npx tsc --noEmit     # Strict TypeScript type-checking
+npm test             # Unit tests for sanitizers, crypto & JWT helpers
 npm run build        # Next.js production build & static prerendering
 npm run start        # Serve production build locally
 ```
@@ -128,3 +132,14 @@ npm run start        # Serve production build locally
 ## Deployment
 
 Designed for zero-configuration deployment on **Vercel** using the default Next.js preset (`npm run build`). No backend server, database, or secret environment variables are required.
+
+For canonical URLs, `sitemap.xml`, `robots.txt`, and JSON-LD, the site origin resolves in this order:
+
+1. `NEXT_PUBLIC_SITE_URL` — set this to your production URL (for example `https://your-domain.com`) when deploying on a custom domain.
+2. `VERCEL_PROJECT_PRODUCTION_URL` — detected automatically on Vercel deployments.
+3. `https://shadowtrace.example` — reserved placeholder used when neither variable is available (for example local builds).
+
+```bash
+# Optional: set an explicit production origin
+NEXT_PUBLIC_SITE_URL=https://your-domain.com npm run build
+```
