@@ -10,6 +10,7 @@ import {
   EyeOff,
   Fingerprint,
   KeyRound,
+  Link2,
   Lock,
   RefreshCw,
   ShieldCheck,
@@ -31,9 +32,21 @@ import {
   type DecodedJwt,
   type JwtExpiryStatus,
 } from "@/lib/jwt";
+import {
+  inspectUrl,
+  type UrlInspection,
+  type UrlWarningSeverity,
+} from "@/lib/url";
 import { cn } from "@/lib/cn";
 
 type CodecMode = "base64" | "url";
+
+const URL_WARNING_CLASS: Record<UrlWarningSeverity, string> = {
+  high: "border-rose-500/25 bg-rose-500/[0.06] text-rose-200",
+  medium: "border-amber-400/25 bg-amber-500/[0.06] text-amber-200",
+  low: "border-white/10 bg-white/[0.03] text-slate-300",
+  info: "border-cyan-400/20 bg-cyan-400/[0.05] text-cyan-200",
+};
 
 // Demo-only token: header+payload encode a sample identity; signature is a placeholder.
 const SAMPLE_JWT =
@@ -135,17 +148,22 @@ export function CyberToolkit() {
   const [codecInput, setCodecInput] = useState("aulia@kali:~/shadowtrace");
   const [codecDirection, setCodecDirection] = useState<"encode" | "decode">("encode");
 
-  // 3. Token Forge (UUID v4 + hex tokens)
+  // 3. URL Inspector (offline heuristics)
+  const [urlInput, setUrlInput] = useState(
+    "https://github.com/lynnry/shadowtrace?tab=readme#top"
+  );
+
+  // 4. Token Forge (UUID v4 + hex tokens)
   const [uuidValue, setUuidValue] = useState("");
   const [tokenBytes, setTokenBytes] = useState<16 | 24 | 32>(24);
   const [tokenValue, setTokenValue] = useState("");
   const [tokenError, setTokenError] = useState<string | null>(null);
   const [regenerateNonce, setRegenerateNonce] = useState(0);
   const [copiedField, setCopiedField] = useState<
-    "uuid" | "token" | "hmac" | null
+    "uuid" | "token" | "hmac" | "url" | null
   >(null);
 
-  // 4. HMAC Signer
+  // 5. HMAC Signer
   const [hmacSecret, setHmacSecret] = useState("local-demo-secret");
   const [hmacMessage, setHmacMessage] = useState("aulia@kali");
   const [hmacAlgorithm, setHmacAlgorithm] =
@@ -153,10 +171,10 @@ export function CyberToolkit() {
   const [hmacDigest, setHmacDigest] = useState("");
   const [hmacError, setHmacError] = useState<string | null>(null);
 
-  // 5. JWT Inspector (decode-only, never verifies signatures)
+  // 6. JWT Inspector (decode-only, never verifies signatures)
   const [jwtInput, setJwtInput] = useState(SAMPLE_JWT);
 
-  // 6. Password Entropy Estimator
+  // 7. Password Entropy Estimator
   const [pwInput, setPwInput] = useState("");
   const [showPw, setShowPw] = useState(false);
 
@@ -285,6 +303,23 @@ export function CyberToolkit() {
     };
   }, [hmacMessage, hmacSecret, hmacAlgorithm]);
 
+  const urlResult = useMemo<{
+    inspection: UrlInspection | null;
+    error: string | null;
+  }>(() => {
+    if (!urlInput.trim()) {
+      return { inspection: null, error: null };
+    }
+    try {
+      return { inspection: inspectUrl(urlInput), error: null };
+    } catch (error) {
+      return {
+        inspection: null,
+        error: error instanceof Error ? error.message : "Unable to inspect URL.",
+      };
+    }
+  }, [urlInput]);
+
   const jwtResult = useMemo<{
     decoded: DecodedJwt | null;
     error: string | null;
@@ -338,7 +373,7 @@ export function CyberToolkit() {
 
   const copyField = async (
     value: string,
-    field: "uuid" | "token" | "hmac"
+    field: "uuid" | "token" | "hmac" | "url"
   ) => {
     if (!value) return;
     try {
@@ -479,7 +514,162 @@ export function CyberToolkit() {
           </div>
         </div>
 
-        {/* Tool 3: Token Forge */}
+        {/* Tool 3: URL Inspector */}
+        <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3 lg:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="inline-flex items-center gap-2 font-mono text-xs font-medium text-slate-200">
+              <Link2 className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
+              <span>URL Inspector</span>
+            </h3>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-[10px] text-slate-500">
+                heuristic · offline
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  copyField(urlResult.inspection?.normalizedUrl ?? "", "url")
+                }
+                disabled={!urlResult.inspection}
+                className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#080C16] px-2 py-1 font-mono text-[10px] text-slate-300 hover:border-white/25 hover:text-white disabled:opacity-40 transition-colors"
+              >
+                {copiedField === "url" ? (
+                  <>
+                    <Check className="h-3 w-3 text-emerald-300" aria-hidden="true" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3 w-3" aria-hidden="true" />
+                    <span>Copy</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          <label className="block">
+            <span className="sr-only">URL to inspect</span>
+            <input
+              type="text"
+              inputMode="url"
+              value={urlInput}
+              onChange={(e) => setUrlInput(e.target.value)}
+              maxLength={1024}
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="https://example.com/path?key=value#fragment"
+              className="w-full rounded-md border border-white/10 bg-[#080C16] px-3 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#367BF0] focus:outline-none"
+            />
+          </label>
+
+          {urlResult.error ? (
+            <div className="rounded-md border border-rose-500/25 bg-rose-500/[0.06] p-2.5 font-mono text-[11px] text-rose-300">
+              {urlResult.error}
+            </div>
+          ) : urlResult.inspection ? (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+                <div className="min-w-0 rounded-md border border-white/[0.06] bg-[#080C16] p-2.5">
+                  <p className="mb-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                    Host
+                  </p>
+                  <p className="break-all font-mono text-[11px] text-cyan-200">
+                    {urlResult.inspection.host}
+                  </p>
+                </div>
+                <div className="min-w-0 rounded-md border border-white/[0.06] bg-[#080C16] p-2.5">
+                  <p className="mb-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                    Scheme
+                  </p>
+                  <p className="flex items-center gap-1.5 font-mono text-[11px] text-slate-200">
+                    <span>{urlResult.inspection.protocol}</span>
+                    <span
+                      className={cn(
+                        "rounded border px-1 py-0.5 text-[9px] uppercase",
+                        urlResult.inspection.secure
+                          ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-200"
+                          : "border-rose-400/30 bg-rose-500/10 text-rose-200"
+                      )}
+                    >
+                      {urlResult.inspection.secure ? "tls" : "plain"}
+                    </span>
+                  </p>
+                </div>
+                <div className="min-w-0 rounded-md border border-white/[0.06] bg-[#080C16] p-2.5">
+                  <p className="mb-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                    Port
+                  </p>
+                  <p className="font-mono text-[11px] text-slate-200">
+                    {urlResult.inspection.port ||
+                      (urlResult.inspection.secure ? "443 default" : "80 default")}
+                  </p>
+                </div>
+                <div className="min-w-0 rounded-md border border-white/[0.06] bg-[#080C16] p-2.5">
+                  <p className="mb-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                    Path
+                  </p>
+                  <p className="break-all font-mono text-[11px] text-slate-200">
+                    {urlResult.inspection.pathname}
+                    {urlResult.inspection.hash && (
+                      <span className="text-slate-500">
+                        {urlResult.inspection.hash}
+                      </span>
+                    )}
+                  </p>
+                </div>
+              </div>
+
+              {urlResult.inspection.warnings.length > 0 ? (
+                <ul className="space-y-1.5" aria-label="URL heuristic warnings">
+                  {urlResult.inspection.warnings.map((warning) => (
+                    <li
+                      key={warning.code}
+                      className={cn(
+                        "flex items-start gap-2 rounded-md border px-2.5 py-2 font-mono text-[11px] leading-relaxed",
+                        URL_WARNING_CLASS[warning.severity]
+                      )}
+                    >
+                      <span className="shrink-0 rounded border border-current/30 px-1 py-0.5 text-[9px] uppercase tracking-wider">
+                        {warning.severity}
+                      </span>
+                      <span>{warning.message}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="rounded-md border border-emerald-400/20 bg-emerald-500/[0.04] px-2.5 py-2 font-mono text-[11px] text-emerald-200">
+                  No heuristic warnings for this URL.
+                </p>
+              )}
+
+              {urlResult.inspection.query.length > 0 && (
+                <div className="rounded-md border border-white/[0.06] bg-[#080C16] p-2.5">
+                  <p className="mb-1.5 font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                    Query parameters ({urlResult.inspection.query.length})
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {urlResult.inspection.query.map((param, index) => (
+                      <span
+                        key={`${param.key}-${index}`}
+                        className="max-w-full break-all rounded border border-white/10 bg-[#05070D] px-2 py-0.5 font-mono text-[10px] text-slate-300"
+                      >
+                        <span className="text-cyan-300">{param.key}</span>
+                        {param.value && ` = ${param.value}`}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="rounded-md border border-white/[0.06] bg-[#080C16] p-2.5 font-mono text-[11px] text-slate-600">
+              Paste a URL above to inspect its components and risk heuristics...
+            </div>
+          )}
+        </div>
+
+        {/* Tool 4: Token Forge */}
         <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="inline-flex items-center gap-2 font-mono text-xs font-medium text-slate-200">
@@ -582,7 +772,7 @@ export function CyberToolkit() {
           </p>
         </div>
 
-        {/* Tool 4: HMAC Signer */}
+        {/* Tool 5: HMAC Signer */}
         <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="inline-flex items-center gap-2 font-mono text-xs font-medium text-slate-200">
@@ -679,7 +869,7 @@ export function CyberToolkit() {
           </p>
         </div>
 
-        {/* Tool 5: JWT Inspector */}
+        {/* Tool 6: JWT Inspector */}
         <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="inline-flex items-center gap-2 font-mono text-xs font-medium text-slate-200">
@@ -748,7 +938,7 @@ export function CyberToolkit() {
           )}
         </div>
 
-        {/* Tool 6: Password Entropy Estimator */}
+        {/* Tool 7: Password Entropy Estimator */}
         <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="inline-flex items-center gap-2 font-mono text-xs font-medium text-slate-200">
