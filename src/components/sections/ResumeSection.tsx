@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Download, Eye, FileText, X } from "lucide-react";
+import Link from "next/link";
+import { Download, Eye, FileText, Printer, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { PROFILE } from "@/data/profile";
 import { EXPERIENCES } from "@/data/experience";
@@ -79,6 +80,14 @@ export function ResumeSection() {
                 <Eye className="h-4 w-4 text-[#367BF0]" aria-hidden="true" />
                 <span>Preview CV</span>
               </button>
+
+              <Link
+                href="/resume"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-transparent px-4 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:border-white/25 hover:text-white"
+              >
+                <Printer className="h-4 w-4 text-[#367BF0]" aria-hidden="true" />
+                <span>Print View</span>
+              </Link>
 
               {PROFILE.cv.available &&
               isSafeLocalAssetPath(PROFILE.cv.filePath) ? (

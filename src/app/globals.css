@@ -110,6 +110,28 @@ body {
   outline-offset: 2px;
 }
 
+/* Print-friendly resume route */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #171717 !important;
+  }
+
+  .resume-print-root {
+    min-height: auto !important;
+  }
+
+  .resume-print-root a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
 /* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   html {
