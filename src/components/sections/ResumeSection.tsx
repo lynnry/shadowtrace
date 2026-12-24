@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, Eye, FileText, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { PROFILE } from "@/data/profile";
@@ -9,6 +9,7 @@ import { PROJECTS } from "@/data/projects";
 import { SKILL_CATEGORIES } from "@/data/skills";
 import { ACHIEVEMENTS } from "@/data/achievements";
 import { useModalA11y } from "@/hooks/useModalA11y";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/animations/Reveal";
 import { isSafeLocalAssetPath } from "@/lib/security";
@@ -22,8 +23,26 @@ export function ResumeSection() {
   const [previewOpen, setPreviewOpen] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
   const closeModal = useCallback(() => setPreviewOpen(false), []);
+  const reducedMotion = useReducedMotion();
 
   useModalA11y(previewOpen, modalRef, closeModal);
+
+  useEffect(() => {
+    const onOpenPreview = () => {
+      document.getElementById("resume")?.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+      setPreviewOpen(true);
+    };
+
+    window.addEventListener("shadowtrace:open-resume-preview", onOpenPreview);
+    return () =>
+      window.removeEventListener(
+        "shadowtrace:open-resume-preview",
+        onOpenPreview
+      );
+  }, [reducedMotion]);
 
   return (
     <section
