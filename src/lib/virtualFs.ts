@@ -1,0 +1,155 @@
+import { ACHIEVEMENTS } from "../data/achievements";
+import { CONTACT_EMAIL, CONTACT_LINKS } from "../data/contact";
+import { EXPERIENCES } from "../data/experience";
+import { PROFILE } from "../data/profile";
+import { PROJECTS } from "../data/projects";
+import { SKILL_CATEGORIES } from "../data/skills";
+
+export type VirtualFileTone = "default" | "accent" | "cyan" | "muted";
+
+export interface VirtualFileLine {
+  text: string;
+  tone?: VirtualFileTone;
+}
+
+export interface VirtualFile {
+  path: string;
+  summary: string;
+  lines: VirtualFileLine[];
+}
+
+/**
+ * Read-only files exposed by the simulated portfolio shell. Content is derived
+ * exclusively from the typed data modules so it stays in sync with the site.
+ */
+export const VIRTUAL_FILES: VirtualFile[] = [
+  {
+    path: "about.md",
+    summary: "Identity, education, and philosophy",
+    lines: [
+      { text: `# ${PROFILE.name}`, tone: "cyan" },
+      { text: `> ${PROFILE.tagline}`, tone: "accent" },
+      {
+        text: `Education: ${PROFILE.education.program} — ${PROFILE.education.institution}`,
+      },
+      { text: `Status: ${PROFILE.education.status}` },
+      { text: `Interests: ${PROFILE.interests.join(", ")}` },
+      { text: "" },
+      ...PROFILE.biography.map((paragraph) => ({ text: paragraph })),
+      { text: "" },
+      { text: `Philosophy: ${PROFILE.philosophy}`, tone: "muted" },
+    ],
+  },
+  {
+    path: "certs.txt",
+    summary: "Credential vault records",
+    lines: [
+      { text: "# Credential Vault", tone: "cyan" },
+      ...ACHIEVEMENTS.flatMap((cert) => [
+        {
+          text: `[${cert.category}] ${cert.title}`,
+          tone: "accent" as const,
+        },
+        {
+          text: `  issuer: ${cert.issuer} · date: ${cert.date}`,
+        },
+        { text: `  ${cert.description}`, tone: "muted" as const },
+      ]),
+    ],
+  },
+  {
+    path: "contact.txt",
+    summary: "Verified contact channels",
+    lines: [
+      { text: "# Contact Channels", tone: "cyan" },
+      {
+        text: `Email: ${CONTACT_EMAIL.address}${CONTACT_EMAIL.isPlaceholder ? " (placeholder)" : ""}`,
+      },
+      ...CONTACT_LINKS.map((link) => ({
+        text: `${link.label}: ${link.href ?? link.value}${link.isPlaceholder ? " (editable slot)" : ""}`,
+      })),
+    ],
+  },
+  {
+    path: "experience.log",
+    summary: "Roles and organizational involvement",
+    lines: [
+      { text: "# Experience Ledger", tone: "cyan" },
+      ...EXPERIENCES.flatMap((experience) => [
+        {
+          text: `[${experience.category}] ${experience.position} @ ${experience.organization} (${experience.date})`,
+          tone: "accent" as const,
+        },
+        { text: `  ${experience.description}` },
+        { text: `  skills: ${experience.skills.join(", ")}`, tone: "muted" as const },
+      ]),
+    ],
+  },
+  {
+    path: "projects.md",
+    summary: "Current, draft, and archived projects",
+    lines: [
+      { text: "# Project Showcase", tone: "cyan" },
+      ...PROJECTS.flatMap((project) => [
+        {
+          text: `## ${project.name} [${project.status}]`,
+          tone: "accent" as const,
+        },
+        { text: `${project.tagline} (${project.category})` },
+        { text: `  ${project.description}` },
+        { text: `  stack: ${project.techStack.join(", ")}`, tone: "muted" as const },
+      ]),
+    ],
+  },
+  {
+    path: "security.txt",
+    summary: "Security posture quick reference",
+    lines: [
+      { text: "# Security Posture", tone: "cyan" },
+      { text: "Disclosure: /.well-known/security.txt (RFC 9116)" },
+      { text: "Headers: strict CSP, HSTS, X-Frame-Options DENY, COOP/CORP" },
+      { text: "Input guards: HTTPS/mailto allowlist, local asset path checks" },
+      { text: "Lab: all crypto helpers execute locally in your browser" },
+    ],
+  },
+  {
+    path: "skills.txt",
+    summary: "Categorized technical skills",
+    lines: [
+      { text: "# Skills Matrix", tone: "cyan" },
+      ...SKILL_CATEGORIES.flatMap((category) => [
+        { text: `[${category.title}]`, tone: "accent" as const },
+        {
+          text: `  ${category.skills
+            .map((skill) => `${skill.name} (${skill.level})`)
+            .join(", ")}`,
+        },
+      ]),
+    ],
+  },
+];
+
+export const VIRTUAL_TREE_LINES = [
+  "~/shadowtrace",
+  ...VIRTUAL_FILES.map(
+    (file, index) =>
+      `${index === VIRTUAL_FILES.length - 1 ? "└──" : "├──"} ${file.path}`
+  ),
+];
+
+/**
+ * Resolves a flat virtual file path. Rejects traversal, directories, and
+ * unknown names so the simulated shell cannot read outside its fixture set.
+ */
+export function readVirtualFile(rawPath: string): VirtualFile | null {
+  const normalized = rawPath.trim().toLowerCase().replace(/^\.\//, "");
+  if (
+    !normalized ||
+    normalized.includes("/") ||
+    normalized.includes("\\") ||
+    normalized.includes("..")
+  ) {
+    return null;
+  }
+  return VIRTUAL_FILES.find((file) => file.path === normalized) ?? null;
+}

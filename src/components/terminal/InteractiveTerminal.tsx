@@ -15,6 +15,11 @@ import {
   hasWebCrypto,
 } from "@/lib/crypto";
 import { sanitizeTerminalInput } from "@/lib/security";
+import {
+  VIRTUAL_FILES,
+  VIRTUAL_TREE_LINES,
+  readVirtualFile,
+} from "@/lib/virtualFs";
 
 interface TerminalEntry {
   id: number;
@@ -39,6 +44,9 @@ const KNOWN_COMMANDS = [
   "whoami",
   "neofetch",
   "about",
+  "ls",
+  "cat",
+  "tree",
   "skills",
   "projects",
   "experience",
@@ -71,7 +79,7 @@ const WELCOME_ENTRY: TerminalEntry = {
       tone: "cyan",
     },
     {
-      text: "Type 'help' for commands, 'sha256 <text>', or 'base64 [-d] <text>'.",
+      text: "Type 'help' for commands, 'ls' for virtual files, or 'sha256 <text>'.",
       tone: "muted",
     },
   ],
@@ -144,6 +152,20 @@ async function executeCommand(
     ];
   }
 
+  if (cmd === "cat") {
+    if (!arg) {
+      return [{ text: "usage: cat <file>", tone: "muted" }];
+    }
+    const file = readVirtualFile(arg);
+    if (!file) {
+      return [
+        { text: `cat: ${arg}: No such file`, tone: "error" },
+        { text: "Try 'ls' to list virtual files.", tone: "muted" },
+      ];
+    }
+    return file.lines;
+  }
+
   if (cmd === "sudo") {
     return [
       {
@@ -173,6 +195,9 @@ async function executeCommand(
         { text: "  whoami         — Display owner identity card", tone: "default" },
         { text: "  neofetch       — Kali-inspired portfolio system summary", tone: "default" },
         { text: "  about          — Education, interests, and philosophy", tone: "default" },
+        { text: "  ls             — List virtual portfolio files", tone: "default" },
+        { text: "  cat <file>     — Print a virtual portfolio file", tone: "default" },
+        { text: "  tree           — Show the virtual workspace tree", tone: "default" },
         { text: "  skills         — Categorized technical skills", tone: "default" },
         { text: "  projects       — Current and draft projects", tone: "default" },
         { text: "  experience     — Organizational & engineering roles", tone: "default" },
@@ -212,6 +237,18 @@ async function executeCommand(
       return PROFILE.terminalCard.map((row) => ({
         text: `${row.label.padEnd(13, " ")}: ${row.value}`,
         tone: row.label === "Name" ? "cyan" : "default",
+      }));
+
+    case "ls":
+      return VIRTUAL_FILES.map((file) => ({
+        text: `${file.path.padEnd(16, " ")} ${file.summary}`,
+        tone: "default",
+      }));
+
+    case "tree":
+      return VIRTUAL_TREE_LINES.map((line, index) => ({
+        text: line,
+        tone: index === 0 ? "cyan" : "default",
       }));
 
     case "about":
