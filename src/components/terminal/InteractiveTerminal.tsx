@@ -10,8 +10,11 @@ import { ACHIEVEMENTS } from "@/data/achievements";
 import { CONTACT_EMAIL, CONTACT_LINKS } from "@/data/contact";
 import {
   computeDigestHex,
+  computeHmacHex,
   decodeBase64Utf8,
   encodeBase64Utf8,
+  generateHexToken,
+  generateUuidV4,
   hasWebCrypto,
 } from "@/lib/crypto";
 import { sanitizeTerminalInput } from "@/lib/security";
@@ -55,6 +58,9 @@ const KNOWN_COMMANDS = [
   "sha256",
   "sha512",
   "base64",
+  "uuid",
+  "token",
+  "hmac",
   "date",
   "echo",
   "history",
@@ -152,6 +158,87 @@ async function executeCommand(
     ];
   }
 
+  if (cmd === "uuid") {
+    try {
+      return [{ text: generateUuidV4(), tone: "default" }];
+    } catch {
+      return [
+        {
+          text: "Secure random source unavailable in this browser.",
+          tone: "error",
+        },
+      ];
+    }
+  }
+
+  if (cmd === "token") {
+    let bytes = 24;
+    if (arg) {
+      if (!/^\d+$/.test(arg)) {
+        return [{ text: "usage: token [bytes] (8-64)", tone: "muted" }];
+      }
+      bytes = Number.parseInt(arg, 10);
+      if (bytes < 8 || bytes > 64) {
+        return [
+          {
+            text: "token: byte length must be between 8 and 64.",
+            tone: "error",
+          },
+        ];
+      }
+    }
+
+    try {
+      const token = generateHexToken(bytes);
+      return [
+        { text: `token (${bytes} bytes / ${bytes * 8} bits):`, tone: "cyan" },
+        { text: `  ${token}`, tone: "default" },
+      ];
+    } catch {
+      return [
+        {
+          text: "Secure random source unavailable in this browser.",
+          tone: "error",
+        },
+      ];
+    }
+  }
+
+  if (cmd === "hmac") {
+    const splitIndex = arg.search(/\s/);
+    if (splitIndex <= 0) {
+      return [{ text: "usage: hmac <secret> <message>", tone: "muted" }];
+    }
+    const secret = arg.slice(0, splitIndex);
+    const message = arg.slice(splitIndex + 1).trim();
+    if (!message) {
+      return [{ text: "usage: hmac <secret> <message>", tone: "muted" }];
+    }
+    if (!hasWebCrypto()) {
+      return [
+        { text: "Web Crypto API requires HTTPS or localhost.", tone: "error" },
+      ];
+    }
+    try {
+      const hex = await computeHmacHex(message, secret, "SHA-256");
+      return [
+        { text: `HMAC-SHA256("${message}"):`, tone: "cyan" },
+        { text: `  ${hex}`, tone: "default" },
+        {
+          text: "  demo only — secret would normally enter shell history.",
+          tone: "muted",
+        },
+      ];
+    } catch {
+      return [
+        {
+          text: "Unable to compute HMAC-SHA256 in this browser context.",
+          tone: "error",
+        },
+      ];
+    }
+  }
+
   if (cmd === "cat") {
     if (!arg) {
       return [{ text: "usage: cat <file>", tone: "muted" }];
@@ -206,6 +293,9 @@ async function executeCommand(
         { text: "  sha256 <text>  — Compute SHA-256 hash via Web Crypto", tone: "default" },
         { text: "  sha512 <text>  — Compute SHA-512 hash via Web Crypto", tone: "default" },
         { text: "  base64 [-d] <text> — Encode or decode UTF-8/Base64", tone: "default" },
+        { text: "  uuid           — Generate a random RFC 9562 UUID v4", tone: "default" },
+        { text: "  token [bytes]  — Generate a random hex token (8-64 bytes)", tone: "default" },
+        { text: "  hmac <secret> <message> — Compute demo HMAC-SHA256", tone: "default" },
         { text: "  date           — Show the current local date and time", tone: "default" },
         { text: "  echo <text>    — Print text back to stdout", tone: "default" },
         { text: "  history        — Show recent command history", tone: "default" },
