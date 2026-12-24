@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useActiveSection } from "@/hooks/useActiveSection";
 import { cn } from "@/lib/cn";
 
 const RAIL_SECTIONS = [
@@ -15,33 +15,10 @@ const RAIL_SECTIONS = [
   { id: "contact", code: "08", label: "Ping" },
 ] as const;
 
+const RAIL_SECTION_IDS = RAIL_SECTIONS.map((section) => section.id);
+
 export function SectionRail() {
-  const [activeId, setActiveId] = useState<string>("home");
-
-  useEffect(() => {
-    const elements = RAIL_SECTIONS.map((s) => document.getElementById(s.id)).filter(
-      (el): el is HTMLElement => el !== null
-    );
-    if (elements.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveId(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: "-25% 0px -55% 0px",
-        threshold: [0.1, 0.25, 0.5],
-      }
-    );
-
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
+  const [activeId] = useActiveSection(RAIL_SECTION_IDS, "home");
 
   return (
     <aside

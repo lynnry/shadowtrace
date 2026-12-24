@@ -13,6 +13,9 @@
     "tests/**/*.test.ts",
     "src/lib/security.ts",
     "src/lib/crypto.ts",
-    "src/lib/jwt.ts"
+    "src/lib/jwt.ts",
+    "src/lib/site.ts",
+    "src/lib/url.ts",
+    "src/lib/virtualFs.ts"
   ]
 }

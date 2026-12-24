@@ -1,15 +1,33 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Shield, Terminal } from "lucide-react";
 import { InteractiveTerminal } from "./InteractiveTerminal";
 import { CyberToolkit } from "./CyberToolkit";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/cn";
 
 type WorkspaceTab = "shell" | "lab";
 
 export function TerminalWorkspace() {
   const [tab, setTab] = useState<WorkspaceTab>("shell");
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const onOpenWorkspace = (event: Event) => {
+      const detail = (event as CustomEvent<{ tab?: WorkspaceTab }>).detail;
+      const nextTab: WorkspaceTab = detail?.tab === "shell" ? "shell" : "lab";
+      setTab(nextTab);
+      document.getElementById("terminal")?.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+    };
+
+    window.addEventListener("shadowtrace:open-workspace", onOpenWorkspace);
+    return () =>
+      window.removeEventListener("shadowtrace:open-workspace", onOpenWorkspace);
+  }, [reducedMotion]);
 
   return (
     <div className="space-y-5">

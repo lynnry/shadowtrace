@@ -10,11 +10,19 @@ import { ACHIEVEMENTS } from "@/data/achievements";
 import { CONTACT_EMAIL, CONTACT_LINKS } from "@/data/contact";
 import {
   computeDigestHex,
+  computeHmacHex,
   decodeBase64Utf8,
   encodeBase64Utf8,
+  generateHexToken,
+  generateUuidV4,
   hasWebCrypto,
 } from "@/lib/crypto";
 import { sanitizeTerminalInput } from "@/lib/security";
+import {
+  VIRTUAL_FILES,
+  VIRTUAL_TREE_LINES,
+  readVirtualFile,
+} from "@/lib/virtualFs";
 
 interface TerminalEntry {
   id: number;
@@ -39,6 +47,9 @@ const KNOWN_COMMANDS = [
   "whoami",
   "neofetch",
   "about",
+  "ls",
+  "cat",
+  "tree",
   "skills",
   "projects",
   "experience",
@@ -47,6 +58,9 @@ const KNOWN_COMMANDS = [
   "sha256",
   "sha512",
   "base64",
+  "uuid",
+  "token",
+  "hmac",
   "date",
   "echo",
   "history",
@@ -71,7 +85,7 @@ const WELCOME_ENTRY: TerminalEntry = {
       tone: "cyan",
     },
     {
-      text: "Type 'help' for commands, 'sha256 <text>', or 'base64 [-d] <text>'.",
+      text: "Type 'help' for commands, 'ls' for virtual files, or 'sha256 <text>'.",
       tone: "muted",
     },
   ],
@@ -144,6 +158,101 @@ async function executeCommand(
     ];
   }
 
+  if (cmd === "uuid") {
+    try {
+      return [{ text: generateUuidV4(), tone: "default" }];
+    } catch {
+      return [
+        {
+          text: "Secure random source unavailable in this browser.",
+          tone: "error",
+        },
+      ];
+    }
+  }
+
+  if (cmd === "token") {
+    let bytes = 24;
+    if (arg) {
+      if (!/^\d+$/.test(arg)) {
+        return [{ text: "usage: token [bytes] (8-64)", tone: "muted" }];
+      }
+      bytes = Number.parseInt(arg, 10);
+      if (bytes < 8 || bytes > 64) {
+        return [
+          {
+            text: "token: byte length must be between 8 and 64.",
+            tone: "error",
+          },
+        ];
+      }
+    }
+
+    try {
+      const token = generateHexToken(bytes);
+      return [
+        { text: `token (${bytes} bytes / ${bytes * 8} bits):`, tone: "cyan" },
+        { text: `  ${token}`, tone: "default" },
+      ];
+    } catch {
+      return [
+        {
+          text: "Secure random source unavailable in this browser.",
+          tone: "error",
+        },
+      ];
+    }
+  }
+
+  if (cmd === "hmac") {
+    const splitIndex = arg.search(/\s/);
+    if (splitIndex <= 0) {
+      return [{ text: "usage: hmac <secret> <message>", tone: "muted" }];
+    }
+    const secret = arg.slice(0, splitIndex);
+    const message = arg.slice(splitIndex + 1).trim();
+    if (!message) {
+      return [{ text: "usage: hmac <secret> <message>", tone: "muted" }];
+    }
+    if (!hasWebCrypto()) {
+      return [
+        { text: "Web Crypto API requires HTTPS or localhost.", tone: "error" },
+      ];
+    }
+    try {
+      const hex = await computeHmacHex(message, secret, "SHA-256");
+      return [
+        { text: `HMAC-SHA256("${message}"):`, tone: "cyan" },
+        { text: `  ${hex}`, tone: "default" },
+        {
+          text: "  demo only — secret would normally enter shell history.",
+          tone: "muted",
+        },
+      ];
+    } catch {
+      return [
+        {
+          text: "Unable to compute HMAC-SHA256 in this browser context.",
+          tone: "error",
+        },
+      ];
+    }
+  }
+
+  if (cmd === "cat") {
+    if (!arg) {
+      return [{ text: "usage: cat <file>", tone: "muted" }];
+    }
+    const file = readVirtualFile(arg);
+    if (!file) {
+      return [
+        { text: `cat: ${arg}: No such file`, tone: "error" },
+        { text: "Try 'ls' to list virtual files.", tone: "muted" },
+      ];
+    }
+    return file.lines;
+  }
+
   if (cmd === "sudo") {
     return [
       {
@@ -173,6 +282,9 @@ async function executeCommand(
         { text: "  whoami         — Display owner identity card", tone: "default" },
         { text: "  neofetch       — Kali-inspired portfolio system summary", tone: "default" },
         { text: "  about          — Education, interests, and philosophy", tone: "default" },
+        { text: "  ls             — List virtual portfolio files", tone: "default" },
+        { text: "  cat <file>     — Print a virtual portfolio file", tone: "default" },
+        { text: "  tree           — Show the virtual workspace tree", tone: "default" },
         { text: "  skills         — Categorized technical skills", tone: "default" },
         { text: "  projects       — Current and draft projects", tone: "default" },
         { text: "  experience     — Organizational & engineering roles", tone: "default" },
@@ -181,6 +293,9 @@ async function executeCommand(
         { text: "  sha256 <text>  — Compute SHA-256 hash via Web Crypto", tone: "default" },
         { text: "  sha512 <text>  — Compute SHA-512 hash via Web Crypto", tone: "default" },
         { text: "  base64 [-d] <text> — Encode or decode UTF-8/Base64", tone: "default" },
+        { text: "  uuid           — Generate a random RFC 9562 UUID v4", tone: "default" },
+        { text: "  token [bytes]  — Generate a random hex token (8-64 bytes)", tone: "default" },
+        { text: "  hmac <secret> <message> — Compute demo HMAC-SHA256", tone: "default" },
         { text: "  date           — Show the current local date and time", tone: "default" },
         { text: "  echo <text>    — Print text back to stdout", tone: "default" },
         { text: "  history        — Show recent command history", tone: "default" },
@@ -212,6 +327,18 @@ async function executeCommand(
       return PROFILE.terminalCard.map((row) => ({
         text: `${row.label.padEnd(13, " ")}: ${row.value}`,
         tone: row.label === "Name" ? "cyan" : "default",
+      }));
+
+    case "ls":
+      return VIRTUAL_FILES.map((file) => ({
+        text: `${file.path.padEnd(16, " ")} ${file.summary}`,
+        tone: "default",
+      }));
+
+    case "tree":
+      return VIRTUAL_TREE_LINES.map((line, index) => ({
+        text: line,
+        tone: index === 0 ? "cyan" : "default",
       }));
 
     case "about":

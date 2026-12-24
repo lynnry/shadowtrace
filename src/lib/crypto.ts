@@ -17,8 +17,29 @@ export type DigestAlgorithm = "SHA-256" | "SHA-512";
 export function hasWebCrypto(): boolean {
   return (
     typeof globalThis.crypto !== "undefined" &&
-    typeof globalThis.crypto.subtle?.digest === "function"
+    typeof globalThis.crypto.subtle?.digest === "function" &&
+    typeof globalThis.crypto.subtle.importKey === "function" &&
+    typeof globalThis.crypto.subtle.sign === "function"
   );
+}
+
+function bytesToHex(bytes: Uint8Array): string {
+  return Array.from(bytes)
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function secureRandomBytes(length: number): Uint8Array {
+  if (!Number.isInteger(length) || length <= 0 || length > 65536) {
+    throw new RangeError("Byte length must be an integer between 1 and 65536.");
+  }
+  if (typeof globalThis.crypto?.getRandomValues !== "function") {
+    throw new Error("Secure random source unavailable in this context.");
+  }
+
+  const bytes = new Uint8Array(length);
+  globalThis.crypto.getRandomValues(bytes);
+  return bytes;
 }
 
 /**
@@ -63,9 +84,73 @@ export async function computeDigestHex(
     UTF8_ENCODER.encode(value)
   );
 
-  return Array.from(new Uint8Array(digest))
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
+  return bytesToHex(new Uint8Array(digest));
+}
+
+/**
+ * Computes a lowercase hexadecimal HMAC signature using Web Crypto.
+ * The secret is imported as a non-extractable raw HMAC key.
+ */
+export async function computeHmacHex(
+  message: string,
+  secret: string,
+  algorithm: DigestAlgorithm = "SHA-256"
+): Promise<string> {
+  if (!secret) {
+    throw new Error("HMAC secret cannot be empty.");
+  }
+  if (!hasWebCrypto()) {
+    throw new Error("Web Crypto API requires HTTPS or localhost.");
+  }
+
+  const key = await globalThis.crypto.subtle.importKey(
+    "raw",
+    UTF8_ENCODER.encode(secret),
+    { name: "HMAC", hash: algorithm },
+    false,
+    ["sign"]
+  );
+  const signature = await globalThis.crypto.subtle.sign(
+    "HMAC",
+    key,
+    UTF8_ENCODER.encode(message)
+  );
+
+  return bytesToHex(new Uint8Array(signature));
+}
+
+/**
+ * Generates a RFC 9562 version 4 UUID using the platform crypto source.
+ * Falls back to getRandomValues when randomUUID() is unavailable.
+ */
+export function generateUuidV4(): string {
+  if (typeof globalThis.crypto?.randomUUID === "function") {
+    return globalThis.crypto.randomUUID();
+  }
+
+  const bytes = secureRandomBytes(16);
+  bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x40;
+  bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
+  const hex = bytesToHex(bytes);
+
+  return [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    hex.slice(12, 16),
+    hex.slice(16, 20),
+    hex.slice(20),
+  ].join("-");
+}
+
+/**
+ * Generates a lowercase hexadecimal token from cryptographically random bytes.
+ * Default: 24 bytes (48 hex characters / 192 bits).
+ */
+export function generateHexToken(byteLength = 24): string {
+  if (!Number.isInteger(byteLength) || byteLength < 8 || byteLength > 64) {
+    throw new RangeError("Token byte length must be an integer between 8 and 64.");
+  }
+  return bytesToHex(secureRandomBytes(byteLength));
 }
 
 /**

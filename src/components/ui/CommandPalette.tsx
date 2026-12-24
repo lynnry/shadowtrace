@@ -1,12 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   Command,
   CornerDownLeft,
   ExternalLink,
+  FileText,
   Hash,
   Search,
+  Shield,
   Terminal,
   X,
   Zap,
@@ -20,10 +29,10 @@ import { cn } from "@/lib/cn";
 
 interface PaletteItem {
   id: string;
-  group: "Navigate" | "Actions";
+  group: "Navigate" | "Workspace" | "Actions";
   label: string;
   hint: string;
-  icon: "hash" | "terminal" | "zap" | "external";
+  icon: "hash" | "terminal" | "zap" | "external" | "shield" | "file";
   run: () => void;
 }
 
@@ -93,6 +102,57 @@ export function CommandPalette() {
       },
     ];
 
+    const workspaceActions: PaletteItem[] = [
+      {
+        id: "ws-security-lab",
+        group: "Workspace" as const,
+        label: "Open Security Lab",
+        hint: "crypto-utils · local",
+        icon: "shield" as const,
+        run: () => {
+          window.dispatchEvent(
+            new CustomEvent("shadowtrace:open-workspace", {
+              detail: { tab: "lab" },
+            })
+          );
+        },
+      },
+      {
+        id: "ws-shell",
+        group: "Workspace" as const,
+        label: "Open Interactive Shell",
+        hint: PROFILE.handle,
+        icon: "terminal" as const,
+        run: () => {
+          window.dispatchEvent(
+            new CustomEvent("shadowtrace:open-workspace", {
+              detail: { tab: "shell" },
+            })
+          );
+        },
+      },
+      {
+        id: "ws-resume-preview",
+        group: "Workspace" as const,
+        label: "Preview Resume Outline",
+        hint: "cv --view",
+        icon: "file" as const,
+        run: () => {
+          window.dispatchEvent(new CustomEvent("shadowtrace:open-resume-preview"));
+        },
+      },
+      {
+        id: "ws-resume-print",
+        group: "Workspace" as const,
+        label: "Open Printable Resume",
+        hint: "/resume",
+        icon: "file" as const,
+        run: () => {
+          window.open("/resume", "_blank", "noopener,noreferrer");
+        },
+      },
+    ];
+
     const externalActions: PaletteItem[] = CONTACT_LINKS.flatMap((link) => {
       const safeHref = sanitizeExternalUrl(link.href);
       if (!safeHref) return [];
@@ -134,7 +194,7 @@ export function CommandPalette() {
       ...externalActions,
     ];
 
-    return [...navEntries, ...actions];
+    return [...navEntries, ...workspaceActions, ...actions];
   }, []);
 
   const filtered = useMemo(() => {
@@ -179,6 +239,10 @@ export function CommandPalette() {
         return <Zap className="h-4 w-4 text-[#367BF0]" aria-hidden="true" />;
       case "external":
         return <ExternalLink className="h-4 w-4 text-slate-400" aria-hidden="true" />;
+      case "shield":
+        return <Shield className="h-4 w-4 text-[#367BF0]" aria-hidden="true" />;
+      case "file":
+        return <FileText className="h-4 w-4 text-slate-300" aria-hidden="true" />;
       default:
         return <Hash className="h-4 w-4 text-[#367BF0]" aria-hidden="true" />;
     }
@@ -241,29 +305,42 @@ export function CommandPalette() {
               ) : (
                 filtered.map((item, idx) => {
                   const selected = idx === activeIndex;
+                  const previousGroup = filtered[idx - 1]?.group;
+                  const showGroup = idx === 0 || previousGroup !== item.group;
                   return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onMouseEnter={() => setActiveIndex(idx)}
-                      onClick={() => executeItem(item)}
-                      className={cn(
-                        "flex w-full items-center justify-between gap-3 rounded-lg px-3.5 py-2.5 text-left transition-colors",
-                        selected
-                          ? "border border-white/15 bg-white/[0.06] text-slate-50"
-                          : "border border-transparent text-slate-400 hover:bg-white/[0.03] hover:text-slate-200"
+                    <Fragment key={item.id}>
+                      {showGroup && (
+                        <p
+                          className={cn(
+                            "px-3.5 pb-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-slate-600",
+                            idx === 0 ? "pt-1" : "pt-3"
+                          )}
+                        >
+                          {item.group}
+                        </p>
                       )}
-                    >
-                      <span className="flex items-center gap-3 min-w-0">
-                        {renderIcon(item.icon)}
-                        <span className="truncate text-sm font-medium">
-                          {item.label}
+                      <button
+                        type="button"
+                        onMouseEnter={() => setActiveIndex(idx)}
+                        onClick={() => executeItem(item)}
+                        className={cn(
+                          "flex w-full items-center justify-between gap-3 rounded-lg px-3.5 py-2.5 text-left transition-colors",
+                          selected
+                            ? "border border-white/15 bg-white/[0.06] text-slate-50"
+                            : "border border-transparent text-slate-400 hover:bg-white/[0.03] hover:text-slate-200"
+                        )}
+                      >
+                        <span className="flex items-center gap-3 min-w-0">
+                          {renderIcon(item.icon)}
+                          <span className="truncate text-sm font-medium">
+                            {item.label}
+                          </span>
                         </span>
-                      </span>
-                      <span className="shrink-0 font-mono text-[11px] text-slate-500">
-                        {item.hint}
-                      </span>
-                    </button>
+                        <span className="shrink-0 font-mono text-[11px] text-slate-500">
+                          {item.hint}
+                        </span>
+                      </button>
+                    </Fragment>
                   );
                 })
               )}

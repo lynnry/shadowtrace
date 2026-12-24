@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
-import { Download, Eye, FileText, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Download, Eye, FileText, Printer, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { PROFILE } from "@/data/profile";
 import { EXPERIENCES } from "@/data/experience";
@@ -9,6 +10,7 @@ import { PROJECTS } from "@/data/projects";
 import { SKILL_CATEGORIES } from "@/data/skills";
 import { ACHIEVEMENTS } from "@/data/achievements";
 import { useModalA11y } from "@/hooks/useModalA11y";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/animations/Reveal";
 import { isSafeLocalAssetPath } from "@/lib/security";
@@ -22,8 +24,26 @@ export function ResumeSection() {
   const [previewOpen, setPreviewOpen] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
   const closeModal = useCallback(() => setPreviewOpen(false), []);
+  const reducedMotion = useReducedMotion();
 
   useModalA11y(previewOpen, modalRef, closeModal);
+
+  useEffect(() => {
+    const onOpenPreview = () => {
+      document.getElementById("resume")?.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+      setPreviewOpen(true);
+    };
+
+    window.addEventListener("shadowtrace:open-resume-preview", onOpenPreview);
+    return () =>
+      window.removeEventListener(
+        "shadowtrace:open-resume-preview",
+        onOpenPreview
+      );
+  }, [reducedMotion]);
 
   return (
     <section
@@ -60,6 +80,14 @@ export function ResumeSection() {
                 <Eye className="h-4 w-4 text-[#367BF0]" aria-hidden="true" />
                 <span>Preview CV</span>
               </button>
+
+              <Link
+                href="/resume"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-transparent px-4 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:border-white/25 hover:text-white"
+              >
+                <Printer className="h-4 w-4 text-[#367BF0]" aria-hidden="true" />
+                <span>Print View</span>
+              </Link>
 
               {PROFILE.cv.available &&
               isSafeLocalAssetPath(PROFILE.cv.filePath) ? (
