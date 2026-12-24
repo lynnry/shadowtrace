@@ -8,16 +8,22 @@ import {
   Dices,
   Eye,
   EyeOff,
+  Fingerprint,
   KeyRound,
   Lock,
+  RefreshCw,
   ShieldCheck,
 } from "lucide-react";
 import {
   computeDigestHex,
+  computeHmacHex,
   decodeBase64Utf8,
   encodeBase64Utf8,
+  generateHexToken,
   generateStrongPassword,
+  generateUuidV4,
   hasWebCrypto,
+  type DigestAlgorithm,
 } from "@/lib/crypto";
 import {
   decodeJwt,
@@ -129,10 +135,28 @@ export function CyberToolkit() {
   const [codecInput, setCodecInput] = useState("aulia@kali:~/shadowtrace");
   const [codecDirection, setCodecDirection] = useState<"encode" | "decode">("encode");
 
-  // 3. JWT Inspector (decode-only, never verifies signatures)
+  // 3. Token Forge (UUID v4 + hex tokens)
+  const [uuidValue, setUuidValue] = useState("");
+  const [tokenBytes, setTokenBytes] = useState<16 | 24 | 32>(24);
+  const [tokenValue, setTokenValue] = useState("");
+  const [tokenError, setTokenError] = useState<string | null>(null);
+  const [regenerateNonce, setRegenerateNonce] = useState(0);
+  const [copiedField, setCopiedField] = useState<
+    "uuid" | "token" | "hmac" | null
+  >(null);
+
+  // 4. HMAC Signer
+  const [hmacSecret, setHmacSecret] = useState("local-demo-secret");
+  const [hmacMessage, setHmacMessage] = useState("aulia@kali");
+  const [hmacAlgorithm, setHmacAlgorithm] =
+    useState<DigestAlgorithm>("SHA-256");
+  const [hmacDigest, setHmacDigest] = useState("");
+  const [hmacError, setHmacError] = useState<string | null>(null);
+
+  // 5. JWT Inspector (decode-only, never verifies signatures)
   const [jwtInput, setJwtInput] = useState(SAMPLE_JWT);
 
-  // 4. Password Entropy Estimator
+  // 6. Password Entropy Estimator
   const [pwInput, setPwInput] = useState("");
   const [showPw, setShowPw] = useState(false);
 
@@ -199,6 +223,68 @@ export function CyberToolkit() {
     }
   }, [codecInput, codecMode, codecDirection]);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    async function generateTokens() {
+      try {
+        const nextUuid = generateUuidV4();
+        const nextToken = generateHexToken(tokenBytes);
+        if (!cancelled) {
+          setUuidValue(nextUuid);
+          setTokenValue(nextToken);
+          setTokenError(null);
+        }
+      } catch {
+        if (!cancelled) {
+          setUuidValue("");
+          setTokenValue("");
+          setTokenError("Secure random source unavailable in this browser.");
+        }
+      }
+    }
+
+    generateTokens();
+    return () => {
+      cancelled = true;
+    };
+  }, [tokenBytes, regenerateNonce]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function computeHmac() {
+      if (!hmacSecret) {
+        setHmacDigest("");
+        setHmacError("Enter a secret key to sign the message.");
+        return;
+      }
+      if (!hasWebCrypto()) {
+        setHmacDigest("");
+        setHmacError("Web Crypto API requires HTTPS or localhost.");
+        return;
+      }
+
+      try {
+        const hex = await computeHmacHex(hmacMessage, hmacSecret, hmacAlgorithm);
+        if (!cancelled) {
+          setHmacDigest(hex);
+          setHmacError(null);
+        }
+      } catch {
+        if (!cancelled) {
+          setHmacDigest("");
+          setHmacError(`Unable to compute HMAC-${hmacAlgorithm} locally.`);
+        }
+      }
+    }
+
+    computeHmac();
+    return () => {
+      cancelled = true;
+    };
+  }, [hmacMessage, hmacSecret, hmacAlgorithm]);
+
   const jwtResult = useMemo<{
     decoded: DecodedJwt | null;
     error: string | null;
@@ -247,6 +333,22 @@ export function CyberToolkit() {
       setShowPw(true);
     } catch {
       // Secure randomness unavailable; leave the current input untouched.
+    }
+  };
+
+  const copyField = async (
+    value: string,
+    field: "uuid" | "token" | "hmac"
+  ) => {
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedField(field);
+      setTimeout(() => {
+        setCopiedField((current) => (current === field ? null : current));
+      }, 1800);
+    } catch {
+      setCopiedField(null);
     }
   };
 
@@ -377,7 +479,207 @@ export function CyberToolkit() {
           </div>
         </div>
 
-        {/* Tool 3: JWT Inspector */}
+        {/* Tool 3: Token Forge */}
+        <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="inline-flex items-center gap-2 font-mono text-xs font-medium text-slate-200">
+              <Fingerprint className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
+              <span>Token Forge</span>
+            </h3>
+            <button
+              type="button"
+              onClick={() => setRegenerateNonce((value) => value + 1)}
+              className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#080C16] px-2 py-1 font-mono text-[10px] text-slate-300 hover:border-white/25 hover:text-white transition-colors"
+            >
+              <RefreshCw className="h-3 w-3 text-[#367BF0]" aria-hidden="true" />
+              <span>Regenerate</span>
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+            <span className="text-slate-500">token bytes</span>
+            {([16, 24, 32] as const).map((bytes) => (
+              <button
+                key={bytes}
+                type="button"
+                aria-pressed={tokenBytes === bytes}
+                onClick={() => setTokenBytes(bytes)}
+                className={cn(
+                  "rounded border px-2 py-0.5 transition-colors",
+                  tokenBytes === bytes
+                    ? "border-[#367BF0]/60 bg-[#367BF0]/15 text-slate-50"
+                    : "border-white/[0.06] bg-transparent text-slate-500 hover:text-slate-300"
+                )}
+              >
+                {bytes}
+              </button>
+            ))}
+            <span className="ml-auto text-slate-600">
+              {tokenBytes * 8} bits
+            </span>
+          </div>
+
+          {tokenError ? (
+            <div className="rounded-md border border-rose-500/25 bg-rose-500/[0.06] p-2.5 font-mono text-[11px] text-rose-300">
+              {tokenError}
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <div className="rounded-md border border-white/[0.06] bg-[#080C16] p-2.5 space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                    UUID v4
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => copyField(uuidValue, "uuid")}
+                    disabled={!uuidValue}
+                    aria-label="Copy generated UUID v4"
+                    className="inline-flex items-center gap-1 rounded border border-white/10 px-1.5 py-0.5 font-mono text-[10px] text-slate-400 hover:border-white/25 hover:text-white disabled:opacity-40 transition-colors"
+                  >
+                    {copiedField === "uuid" ? (
+                      <Check className="h-3 w-3 text-emerald-300" aria-hidden="true" />
+                    ) : (
+                      <Copy className="h-3 w-3" aria-hidden="true" />
+                    )}
+                    <span>{copiedField === "uuid" ? "Copied" : "Copy"}</span>
+                  </button>
+                </div>
+                <p className="font-mono text-[11px] break-all text-cyan-200">
+                  {uuidValue || "generating locally..."}
+                </p>
+              </div>
+
+              <div className="rounded-md border border-white/[0.06] bg-[#080C16] p-2.5 space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                    Hex token
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => copyField(tokenValue, "token")}
+                    disabled={!tokenValue}
+                    aria-label="Copy generated hex token"
+                    className="inline-flex items-center gap-1 rounded border border-white/10 px-1.5 py-0.5 font-mono text-[10px] text-slate-400 hover:border-white/25 hover:text-white disabled:opacity-40 transition-colors"
+                  >
+                    {copiedField === "token" ? (
+                      <Check className="h-3 w-3 text-emerald-300" aria-hidden="true" />
+                    ) : (
+                      <Copy className="h-3 w-3" aria-hidden="true" />
+                    )}
+                    <span>{copiedField === "token" ? "Copied" : "Copy"}</span>
+                  </button>
+                </div>
+                <p className="font-mono text-[11px] break-all text-slate-200">
+                  {tokenValue || "generating locally..."}
+                </p>
+              </div>
+            </div>
+          )}
+
+          <p className="font-mono text-[10px] text-slate-600">
+            Generated locally via Web Crypto — never sent to a server.
+          </p>
+        </div>
+
+        {/* Tool 4: HMAC Signer */}
+        <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="inline-flex items-center gap-2 font-mono text-xs font-medium text-slate-200">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
+              <span>HMAC Signer</span>
+            </h3>
+            <span className="font-mono text-[10px] text-slate-500">
+              non-extractable key
+            </span>
+          </div>
+
+          <div className="space-y-2">
+            <label className="block">
+              <span className="sr-only">HMAC secret key</span>
+              <input
+                type="text"
+                value={hmacSecret}
+                onChange={(e) => setHmacSecret(e.target.value)}
+                maxLength={128}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="Secret key (demo only)..."
+                className="w-full rounded-md border border-white/10 bg-[#080C16] px-3 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#367BF0] focus:outline-none"
+              />
+            </label>
+            <label className="block">
+              <span className="sr-only">HMAC message to sign</span>
+              <input
+                type="text"
+                value={hmacMessage}
+                onChange={(e) => setHmacMessage(e.target.value)}
+                maxLength={256}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="Message to authenticate..."
+                className="w-full rounded-md border border-white/10 bg-[#080C16] px-3 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#367BF0] focus:outline-none"
+              />
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1 font-mono text-[10px]">
+              {(["SHA-256", "SHA-512"] as const).map((algorithm) => (
+                <button
+                  key={algorithm}
+                  type="button"
+                  aria-pressed={hmacAlgorithm === algorithm}
+                  onClick={() => setHmacAlgorithm(algorithm)}
+                  className={cn(
+                    "rounded border px-2 py-0.5 transition-colors",
+                    hmacAlgorithm === algorithm
+                      ? "border-white/25 bg-white/[0.07] text-slate-50"
+                      : "border-white/[0.06] bg-transparent text-slate-500 hover:text-slate-300"
+                  )}
+                >
+                  {algorithm}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => copyField(hmacDigest, "hmac")}
+              disabled={!hmacDigest}
+              className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#080C16] px-2 py-1 font-mono text-[10px] text-slate-300 hover:border-white/25 hover:text-white disabled:opacity-40 transition-colors"
+            >
+              {copiedField === "hmac" ? (
+                <>
+                  <Check className="h-3 w-3 text-emerald-300" aria-hidden="true" />
+                  <span>Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3 w-3" aria-hidden="true" />
+                  <span>Copy</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          <div className="rounded-md border border-white/[0.06] bg-[#080C16] p-2.5 font-mono text-[11px] break-all min-h-[48px]">
+            {hmacError ? (
+              <span className="text-rose-300">{hmacError}</span>
+            ) : hmacDigest ? (
+              <span className="text-slate-200">{hmacDigest}</span>
+            ) : (
+              <span className="text-slate-600">
+                HMAC output will appear here...
+              </span>
+            )}
+          </div>
+
+          <p className="font-mono text-[10px] text-slate-600">
+            Demo values only — never paste real production secrets.
+          </p>
+        </div>
+
+        {/* Tool 5: JWT Inspector */}
         <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="inline-flex items-center gap-2 font-mono text-xs font-medium text-slate-200">
@@ -446,7 +748,7 @@ export function CyberToolkit() {
           )}
         </div>
 
-        {/* Tool 4: Password Entropy Estimator */}
+        {/* Tool 6: Password Entropy Estimator */}
         <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="inline-flex items-center gap-2 font-mono text-xs font-medium text-slate-200">
