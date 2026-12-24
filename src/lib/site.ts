@@ -5,6 +5,9 @@ function normalizeSiteUrl(candidate: string | undefined): string | null {
   const trimmed = candidate.trim();
   if (!trimmed) return null;
 
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) && !/^https?:\/\//i.test(trimmed)) {
+    return null;
+  }
   const withProtocol = /^https?:\/\//i.test(trimmed)
     ? trimmed
     : `https://${trimmed}`;

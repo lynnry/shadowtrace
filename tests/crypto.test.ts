@@ -2,9 +2,12 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import {
   computeDigestHex,
+  computeHmacHex,
   decodeBase64Utf8,
   encodeBase64Utf8,
+  generateHexToken,
   generateStrongPassword,
+  generateUuidV4,
   hasWebCrypto,
   secureRandomInt,
 } from "../src/lib/crypto";
@@ -92,5 +95,55 @@ describe("secure random helpers", () => {
     assert.equal(generateStrongPassword(8).length, 8);
     assert.throws(() => generateStrongPassword(7), RangeError);
     assert.throws(() => generateStrongPassword(12.5), RangeError);
+  });
+
+  test("generateUuidV4 returns RFC 9562 version/variant bits and unique values", () => {
+    const first = generateUuidV4();
+    const second = generateUuidV4();
+    assert.match(
+      first,
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+    );
+    assert.notEqual(first, second);
+  });
+
+  test("generateHexToken honors byte bounds and emits lowercase hex", () => {
+    const token = generateHexToken(16);
+    assert.equal(token.length, 32);
+    assert.match(token, /^[0-9a-f]+$/);
+    assert.equal(generateHexToken().length, 48);
+    assert.notEqual(generateHexToken(24), generateHexToken(24));
+
+    assert.throws(() => generateHexToken(7), RangeError);
+    assert.throws(() => generateHexToken(65), RangeError);
+    assert.throws(() => generateHexToken(12.5), RangeError);
+  });
+});
+
+describe("Web Crypto HMAC", () => {
+  const message = "The quick brown fox jumps over the lazy dog";
+
+  test("matches canonical HMAC-SHA256 and HMAC-SHA512 vectors", async () => {
+    assert.equal(
+      await computeHmacHex(message, "key", "SHA-256"),
+      "f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8"
+    );
+    assert.equal(
+      await computeHmacHex(message, "key", "SHA-512"),
+      "b42af09057bac1e2d41708e48a902e09b5ff7f12ab428a4fe86653c73dd248fb" +
+        "82f948a549f7b791a5b41915ee4d1ec3935357e4e2317250d0372afa2ebeeb3a"
+    );
+  });
+
+  test("defaults to SHA-256, handles UTF-8, and rejects empty secrets", async () => {
+    assert.equal(
+      await computeHmacHex(message, "key"),
+      await computeHmacHex(message, "key", "SHA-256")
+    );
+    assert.equal(
+      await computeHmacHex("kunci rahasia 🔐", "rahasia"),
+      await computeHmacHex("kunci rahasia 🔐", "rahasia", "SHA-256")
+    );
+    await assert.rejects(() => computeHmacHex("message", ""), /secret/);
   });
 });

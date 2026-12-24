@@ -83,8 +83,8 @@ shadowtrace/
 │   │   ├── terminal/              # InteractiveTerminal, CyberToolkit, TerminalWorkspace
 │   │   └── ui/                    # SectionHeading, SpotlightCard, BrandIcons, CommandPalette, ShortcutsModal, ScrollProgressBar, BackToTopButton
 │   ├── data/                      # Centralized portfolio content (profile, experience, projects, skills, achievements, contact)
-│   ├── hooks/                     # useReducedMotion, useKonamiCode
-│   ├── lib/                       # cn, security sanitizers, Web Crypto & JWT helpers
+│   ├── hooks/                     # useReducedMotion, useKonamiCode, useActiveSection, useModalA11y
+│   ├── lib/                       # cn, security, Web Crypto, HMAC, JWT, URL heuristics, virtual FS & site URL helpers
 │   └── types/                     # Shared TypeScript interfaces
 ├── tests/                         # Node test runner suites for lib helpers
 ├── next.config.ts                 # Security headers, CSP & Turbopack configuration
@@ -123,7 +123,7 @@ npm run dev
 # Verification checks before every commit
 npm run lint         # ESLint (zero errors & warnings)
 npx tsc --noEmit     # Strict TypeScript type-checking
-npm test             # Unit tests for sanitizers, crypto & JWT helpers
+npm test             # Unit tests for sanitizers, crypto/HMAC, JWT, URL, virtual FS & site URL helpers
 npm run build        # Next.js production build & static prerendering
 npm run start        # Serve production build locally
 ```
