@@ -24,6 +24,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { NAV_ITEMS, PROFILE } from "@/data/profile";
 import { CONTACT_LINKS } from "@/data/contact";
 import { useModalA11y } from "@/hooks/useModalA11y";
+import { filterPaletteItems } from "@/lib/paletteSearch";
 import { sanitizeExternalUrl } from "@/lib/security";
 import { cn } from "@/lib/cn";
 
@@ -32,6 +33,7 @@ interface PaletteItem {
   group: "Navigate" | "Workspace" | "Actions";
   label: string;
   hint: string;
+  keywords?: readonly string[];
   icon: "hash" | "terminal" | "zap" | "external" | "shield" | "file";
   run: () => void;
 }
@@ -85,6 +87,7 @@ export function CommandPalette() {
         group: "Navigate" as const,
         label: item.label,
         hint: `$ ${item.command}`,
+        keywords: ["section", "jump", "go to", item.id, item.command],
         icon: "hash" as const,
         run: () => {
           document.getElementById(item.id)?.scrollIntoView({ behavior: "smooth" });
@@ -95,6 +98,7 @@ export function CommandPalette() {
         group: "Navigate" as const,
         label: "Interactive Terminal & Crypto Lab",
         hint: "$ ./interactive-shell",
+        keywords: ["shell", "console", "zsh", "commands", "crypto"],
         icon: "terminal" as const,
         run: () => {
           document.getElementById("terminal")?.scrollIntoView({ behavior: "smooth" });
@@ -108,6 +112,17 @@ export function CommandPalette() {
         group: "Workspace" as const,
         label: "Open Security Lab",
         hint: "crypto-utils · local",
+        keywords: [
+          "crypto",
+          "vault",
+          "aes",
+          "hash",
+          "hmac",
+          "jwt",
+          "url",
+          "password",
+          "tools",
+        ],
         icon: "shield" as const,
         run: () => {
           window.dispatchEvent(
@@ -122,6 +137,7 @@ export function CommandPalette() {
         group: "Workspace" as const,
         label: "Open Interactive Shell",
         hint: PROFILE.handle,
+        keywords: ["terminal", "zsh", "console", "prompt", "transcript"],
         icon: "terminal" as const,
         run: () => {
           window.dispatchEvent(
@@ -136,6 +152,7 @@ export function CommandPalette() {
         group: "Workspace" as const,
         label: "Preview Resume Outline",
         hint: "cv --view",
+        keywords: ["cv", "outline", "preview", "modal", "profile"],
         icon: "file" as const,
         run: () => {
           window.dispatchEvent(new CustomEvent("shadowtrace:open-resume-preview"));
@@ -146,6 +163,7 @@ export function CommandPalette() {
         group: "Workspace" as const,
         label: "Open Printable Resume",
         hint: "/resume",
+        keywords: ["cv", "print", "pdf", "download", "ats"],
         icon: "file" as const,
         run: () => {
           window.open("/resume", "_blank", "noopener,noreferrer");
@@ -162,6 +180,7 @@ export function CommandPalette() {
           group: "Actions" as const,
           label: `Open ${link.label}`,
           hint: link.value,
+          keywords: ["social", "profile", "contact", link.platform],
           icon: "external" as const,
           run: () => {
             window.open(safeHref, "_blank", "noopener,noreferrer");
@@ -176,6 +195,7 @@ export function CommandPalette() {
         group: "Actions" as const,
         label: "Replay Lightning Intro",
         hint: "GSAP boot sequence",
+        keywords: ["animation", "lightning", "boot", "hero", "replay"],
         icon: "zap" as const,
         run: () => {
           window.dispatchEvent(new CustomEvent("shadowtrace:replay-intro"));
@@ -186,6 +206,7 @@ export function CommandPalette() {
         group: "Actions" as const,
         label: "Keyboard Shortcuts",
         hint: "Press ?",
+        keywords: ["help", "keyboard", "hotkeys", "bindings", "g chord"],
         icon: "terminal" as const,
         run: () => {
           window.dispatchEvent(new CustomEvent("shadowtrace:open-shortcuts"));
@@ -197,16 +218,10 @@ export function CommandPalette() {
     return [...navEntries, ...workspaceActions, ...actions];
   }, []);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter(
-      (item) =>
-        item.label.toLowerCase().includes(q) ||
-        item.hint.toLowerCase().includes(q) ||
-        item.group.toLowerCase().includes(q)
-    );
-  }, [items, query]);
+  const filtered = useMemo(
+    () => filterPaletteItems(items, query),
+    [items, query]
+  );
 
   const executeItem = (item: PaletteItem | undefined) => {
     if (!item) return;

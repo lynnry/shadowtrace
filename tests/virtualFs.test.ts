@@ -4,7 +4,10 @@ import { PROFILE } from "../src/data/profile";
 import {
   VIRTUAL_FILES,
   VIRTUAL_TREE_LINES,
+  countVirtualFile,
+  headVirtualFile,
   readVirtualFile,
+  searchVirtualLines,
 } from "../src/lib/virtualFs";
 
 describe("virtual portfolio filesystem", () => {
@@ -50,5 +53,63 @@ describe("virtual portfolio filesystem", () => {
     assert.equal(VIRTUAL_TREE_LINES[0], "~/shadowtrace");
     assert.equal(VIRTUAL_TREE_LINES.length, VIRTUAL_FILES.length + 1);
     assert.equal(VIRTUAL_TREE_LINES.at(-1)?.startsWith("└──"), true);
+  });
+
+  test("counts lines, words, and characters deterministically", () => {
+    const sample = {
+      path: "sample.txt",
+      summary: "Synthetic test file",
+      lines: [
+        { text: "alpha beta" },
+        { text: "Gamma" },
+        { text: "" },
+      ],
+    };
+
+    assert.deepEqual(countVirtualFile(sample), {
+      lines: 3,
+      words: 3,
+      characters: 17,
+    });
+
+    const about = readVirtualFile("about.md");
+    assert.ok(about);
+    const counts = countVirtualFile(about);
+    assert.equal(counts.lines, about.lines.length);
+    assert.equal(counts.words > 0, true);
+    assert.equal(counts.characters > counts.words, true);
+  });
+
+  test("searches lines case-insensitively by default with line numbers", () => {
+    const security = readVirtualFile("security.txt");
+    assert.ok(security);
+
+    const lower = searchVirtualLines(security, "csp");
+    assert.equal(lower.length > 0, true);
+    assert.equal(lower.every((match) => match.lineNumber >= 1), true);
+    assert.equal(
+      lower.every((match) => match.line.text.toLowerCase().includes("csp")),
+      true
+    );
+
+    assert.deepEqual(
+      searchVirtualLines(security, "csp", { caseSensitive: true }),
+      []
+    );
+    assert.equal(
+      searchVirtualLines(security, "CSP", { caseSensitive: true }).length > 0,
+      true
+    );
+    assert.deepEqual(searchVirtualLines(security, "   "), []);
+  });
+
+  test("heads a bounded number of lines and validates the count", () => {
+    const about = readVirtualFile("about.md");
+    assert.ok(about);
+
+    assert.deepEqual(headVirtualFile(about, 2), about.lines.slice(0, 2));
+    assert.equal(headVirtualFile(about, 999).length, about.lines.length);
+    assert.throws(() => headVirtualFile(about, 0), RangeError);
+    assert.throws(() => headVirtualFile(about, 1.5), RangeError);
   });
 });

@@ -16,6 +16,10 @@
     "src/lib/jwt.ts",
     "src/lib/site.ts",
     "src/lib/url.ts",
-    "src/lib/virtualFs.ts"
+    "src/lib/virtualFs.ts",
+    "src/lib/projects.ts",
+    "src/lib/paletteSearch.ts",
+    "src/lib/terminalTranscript.ts",
+    "src/lib/resumeText.ts"
   ]
 }

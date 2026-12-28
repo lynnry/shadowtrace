@@ -3,13 +3,17 @@ import { describe, test } from "node:test";
 import {
   computeDigestHex,
   computeHmacHex,
+  decryptTextWithPassphrase,
   decodeBase64Utf8,
   encodeBase64Utf8,
+  encryptTextWithPassphrase,
   generateHexToken,
   generateStrongPassword,
   generateUuidV4,
+  hasVaultCrypto,
   hasWebCrypto,
   secureRandomInt,
+  VAULT_DEFAULT_ITERATIONS,
 } from "../src/lib/crypto";
 
 const JWT_SAMPLE_HEADER =
@@ -145,5 +149,111 @@ describe("Web Crypto HMAC", () => {
       await computeHmacHex("kunci rahasia 🔐", "rahasia", "SHA-256")
     );
     await assert.rejects(() => computeHmacHex("message", ""), /secret/);
+  });
+});
+
+describe("AES-GCM passphrase vault", () => {
+  test("round-trips UTF-8 text and uses fresh salt/IV per encryption", async () => {
+    const plaintext = "Baris satu 🔐\nBaris dua — shadowtrace";
+    const passphrase = "correct horse battery staple";
+
+    const first = await encryptTextWithPassphrase(plaintext, passphrase, 10_000);
+    const second = await encryptTextWithPassphrase(plaintext, passphrase, 10_000);
+
+    assert.match(first, /^stvault:v1:10000:/);
+    assert.notEqual(first, second);
+    assert.equal(await decryptTextWithPassphrase(first, passphrase), plaintext);
+    assert.equal(await decryptTextWithPassphrase(second, passphrase), plaintext);
+    assert.equal(hasVaultCrypto(), true);
+  });
+
+  test("uses the documented default iteration count", async () => {
+    const envelope = await encryptTextWithPassphrase(
+      "local vault note",
+      "demo-passphrase"
+    );
+    assert.ok(
+      envelope.startsWith(`stvault:v1:${VAULT_DEFAULT_ITERATIONS}:`)
+    );
+    assert.equal(
+      await decryptTextWithPassphrase(envelope, "demo-passphrase"),
+      "local vault note"
+    );
+  });
+
+  test("rejects wrong passphrases and tampered ciphertext", async () => {
+    const envelope = await encryptTextWithPassphrase(
+      "secret value",
+      "strong-passphrase",
+      10_000
+    );
+
+    await assert.rejects(
+      () => decryptTextWithPassphrase(envelope, "wrong-passphrase"),
+      /Unable to decrypt/
+    );
+
+    const parts = envelope.split(":");
+    const ciphertext = parts[5] ?? "";
+    const midpoint = Math.floor(ciphertext.length / 2);
+    const original = ciphertext[midpoint] ?? "A";
+    const replacement = original === "A" ? "B" : "A";
+    const tampered = [...parts];
+    tampered[5] =
+      ciphertext.slice(0, midpoint) +
+      replacement +
+      ciphertext.slice(midpoint + 1);
+
+    await assert.rejects(
+      () => decryptTextWithPassphrase(tampered.join(":"), "strong-passphrase"),
+      /Unable to decrypt|Malformed/
+    );
+  });
+
+  test("validates passphrase, plaintext, iterations, and envelope shape", async () => {
+    await assert.rejects(
+      () => encryptTextWithPassphrase("", "strong-passphrase"),
+      /cannot be empty/
+    );
+    await assert.rejects(
+      () => encryptTextWithPassphrase("secret", "short"),
+      /at least 8/
+    );
+    await assert.rejects(
+      () => encryptTextWithPassphrase("secret", "strong-passphrase", 9_999),
+      (error: unknown) => error instanceof RangeError
+    );
+    await assert.rejects(
+      () => encryptTextWithPassphrase("secret", "strong-passphrase", 1_000_001),
+      (error: unknown) => error instanceof RangeError
+    );
+    await assert.rejects(
+      () => decryptTextWithPassphrase("not-an-envelope", "strong-passphrase"),
+      /Malformed/
+    );
+    await assert.rejects(
+      () =>
+        decryptTextWithPassphrase(
+          "stvault:v2:10000:AAAA:BBBB:CCCC",
+          "strong-passphrase"
+        ),
+      /Malformed/
+    );
+    await assert.rejects(
+      () =>
+        decryptTextWithPassphrase(
+          "stvault:v1:10000:AAAA:BBBB:CCCC",
+          "strong-passphrase"
+        ),
+      /Malformed/
+    );
+    await assert.rejects(
+      () =>
+        decryptTextWithPassphrase(
+          "stvault:v1:10000:AAAAAAAAAAAAAAAAAAAAAA==:AAAAAAAAAAAAAAAA:AAAAAAAAAAAAAAAAAAAAAA==",
+          ""
+        ),
+      /required/
+    );
   });
 });

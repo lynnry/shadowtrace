@@ -7,7 +7,9 @@ import { EXPERIENCES } from "@/data/experience";
 import { PROFILE } from "@/data/profile";
 import { PROJECTS } from "@/data/projects";
 import { SKILL_CATEGORIES } from "@/data/skills";
+import { CopyResumeButton } from "@/components/resume/CopyResumeButton";
 import { PrintButton } from "@/components/resume/PrintButton";
+import { buildResumePlainText } from "@/lib/resumeText";
 import { sanitizeExternalUrl } from "@/lib/security";
 
 export const metadata: Metadata = {
@@ -20,6 +22,8 @@ const VERIFIED_LINKS = CONTACT_LINKS.flatMap((link) => {
   if (!href || link.isPlaceholder) return [];
   return [{ id: link.id, label: link.label, value: link.value, href }];
 });
+
+const RESUME_PLAIN_TEXT = buildResumePlainText();
 
 export default function ResumePage() {
   return (
@@ -38,10 +42,11 @@ export default function ResumePage() {
             <ArrowLeft className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
             <span>Back to portfolio</span>
           </Link>
-          <div className="flex items-center gap-3">
-            <span className="hidden font-mono text-[11px] text-slate-500 sm:inline">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <span className="hidden font-mono text-[11px] text-slate-500 md:inline">
               /resume · print-ready
             </span>
+            <CopyResumeButton text={RESUME_PLAIN_TEXT} />
             <PrintButton />
           </div>
         </div>
