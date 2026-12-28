@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Terminal as TerminalIcon } from "lucide-react";
+import { Download, Terminal as TerminalIcon } from "lucide-react";
 import { PROFILE } from "@/data/profile";
 import { EXPERIENCES } from "@/data/experience";
 import { PROJECTS } from "@/data/projects";
@@ -18,6 +18,10 @@ import {
   hasWebCrypto,
 } from "@/lib/crypto";
 import { sanitizeTerminalInput } from "@/lib/security";
+import {
+  buildTranscriptFilename,
+  formatTerminalTranscript,
+} from "@/lib/terminalTranscript";
 import {
   VIRTUAL_FILES,
   VIRTUAL_TREE_LINES,
@@ -592,6 +596,25 @@ export function InteractiveTerminal() {
     runCommand(input);
   };
 
+  const hasTranscript = entries.some((entry) => Boolean(entry.command));
+
+  const handleExportTranscript = () => {
+    if (!hasTranscript) return;
+    const content = formatTerminalTranscript(entries, {
+      handle: PROFILE.handle,
+      generatedAt: new Date(),
+    });
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = buildTranscriptFilename();
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "ArrowUp") {
       e.preventDefault();
@@ -668,9 +691,29 @@ export function InteractiveTerminal() {
           <TerminalIcon className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
           <span>{PROFILE.handle}:~/portfolio</span>
         </div>
-        <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
-          zsh · local
-        </span>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleExportTranscript();
+            }}
+            disabled={!hasTranscript}
+            aria-label="Download terminal session transcript"
+            title={
+              hasTranscript
+                ? "Download session transcript (.txt)"
+                : "Run a command to enable transcript export"
+            }
+            className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#05070D] px-2 py-1 font-mono text-[10px] text-slate-400 transition-colors hover:border-white/25 hover:text-slate-100 disabled:opacity-40 disabled:hover:border-white/10"
+          >
+            <Download className="h-3 w-3" aria-hidden="true" />
+            <span className="hidden sm:inline">export</span>
+          </button>
+          <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+            zsh · local
+          </span>
+        </div>
       </div>
 
       {/* Essential Quick Commands */}
