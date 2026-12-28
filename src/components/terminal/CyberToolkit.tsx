@@ -18,12 +18,16 @@ import {
 import {
   computeDigestHex,
   computeHmacHex,
+  decryptTextWithPassphrase,
   decodeBase64Utf8,
   encodeBase64Utf8,
+  encryptTextWithPassphrase,
   generateHexToken,
   generateStrongPassword,
   generateUuidV4,
+  hasVaultCrypto,
   hasWebCrypto,
+  VAULT_DEFAULT_ITERATIONS,
   type DigestAlgorithm,
 } from "@/lib/crypto";
 import {
@@ -41,6 +45,7 @@ import {
 import { cn } from "@/lib/cn";
 
 type CodecMode = "base64" | "url";
+type VaultMode = "encrypt" | "decrypt";
 
 const URL_WARNING_CLASS: Record<UrlWarningSeverity, string> = {
   high: "border-rose-500/25 bg-rose-500/[0.06] text-rose-200",
@@ -168,10 +173,19 @@ export function CyberToolkit() {
   const [hmacDigest, setHmacDigest] = useState("");
   const [hmacError, setHmacError] = useState<string | null>(null);
 
-  // 6. JWT Inspector (decode-only, never verifies signatures)
+  // 6. Passphrase Vault (AES-256-GCM + PBKDF2)
+  const [vaultMode, setVaultMode] = useState<VaultMode>("encrypt");
+  const [vaultPassphrase, setVaultPassphrase] = useState("demo-passphrase");
+  const [showVaultPassphrase, setShowVaultPassphrase] = useState(false);
+  const [vaultInput, setVaultInput] = useState("Shadowtrace local vault note.");
+  const [vaultOutput, setVaultOutput] = useState("");
+  const [vaultError, setVaultError] = useState<string | null>(null);
+  const [vaultBusy, setVaultBusy] = useState(false);
+
+  // 7. JWT Inspector (decode-only, never verifies signatures)
   const [jwtInput, setJwtInput] = useState(SAMPLE_JWT);
 
-  // 7. Password Entropy Estimator
+  // 8. Password Entropy Estimator
   const [pwInput, setPwInput] = useState("");
   const [showPw, setShowPw] = useState(false);
 
@@ -355,6 +369,50 @@ export function CyberToolkit() {
       setShowPw(true);
     } catch {
       // Secure randomness unavailable; leave the current input untouched.
+    }
+  };
+
+  const handleVaultModeChange = (nextMode: VaultMode) => {
+    if (nextMode === vaultMode) return;
+    setVaultMode(nextMode);
+    setVaultError(null);
+    setVaultOutput("");
+    setVaultInput(vaultOutput);
+  };
+
+  const handleVaultRun = async () => {
+    setVaultError(null);
+    if (!vaultInput.trim()) {
+      setVaultOutput("");
+      setVaultError(
+        vaultMode === "encrypt"
+          ? "Enter text to encrypt."
+          : "Paste a stvault:v1 payload to decrypt."
+      );
+      return;
+    }
+    if (!hasVaultCrypto()) {
+      setVaultOutput("");
+      setVaultError("Web Crypto API requires HTTPS or localhost.");
+      return;
+    }
+
+    setVaultBusy(true);
+    try {
+      const result =
+        vaultMode === "encrypt"
+          ? await encryptTextWithPassphrase(vaultInput, vaultPassphrase)
+          : await decryptTextWithPassphrase(vaultInput, vaultPassphrase);
+      setVaultOutput(result);
+    } catch (error) {
+      setVaultOutput("");
+      setVaultError(
+        error instanceof Error
+          ? error.message
+          : "Unable to complete the local vault operation."
+      );
+    } finally {
+      setVaultBusy(false);
     }
   };
 
@@ -840,7 +898,167 @@ export function CyberToolkit() {
           </p>
         </div>
 
-        {/* Tool 6: JWT Inspector */}
+        {/* Tool 6: Passphrase Vault */}
+        <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3 lg:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="inline-flex items-center gap-2 font-mono text-xs font-medium text-slate-200">
+              <Lock className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
+              <span>Passphrase Vault</span>
+            </h3>
+            <span className="font-mono text-[10px] text-slate-500">
+              AES-256-GCM · PBKDF2-SHA256
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+                {(["encrypt", "decrypt"] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    aria-pressed={vaultMode === mode}
+                    onClick={() => handleVaultModeChange(mode)}
+                    className={cn(
+                      "rounded border px-2.5 py-1 capitalize transition-colors",
+                      vaultMode === mode
+                        ? "border-[#367BF0]/60 bg-[#367BF0]/15 text-slate-50"
+                        : "border-white/[0.06] bg-transparent text-slate-500 hover:text-slate-300"
+                    )}
+                  >
+                    {mode}
+                  </button>
+                ))}
+                <span className="ml-auto text-slate-600">
+                  local only
+                </span>
+              </div>
+
+              <label className="block">
+                <span className="sr-only">Vault passphrase</span>
+                <div className="relative">
+                  <input
+                    type={showVaultPassphrase ? "text" : "password"}
+                    value={vaultPassphrase}
+                    onChange={(e) => setVaultPassphrase(e.target.value)}
+                    maxLength={128}
+                    autoComplete="new-password"
+                    spellCheck={false}
+                    placeholder="Passphrase (min 8 characters)..."
+                    className="w-full rounded-md border border-white/10 bg-[#080C16] px-3 py-2 pr-9 font-mono text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#367BF0] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowVaultPassphrase((value) => !value)}
+                    aria-label={
+                      showVaultPassphrase
+                        ? "Hide vault passphrase"
+                        : "Show vault passphrase"
+                    }
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-500 transition-colors hover:text-slate-200"
+                  >
+                    {showVaultPassphrase ? (
+                      <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+              </label>
+
+              <label className="block">
+                <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                  {vaultMode === "encrypt" ? "Plaintext" : "Vault payload"}
+                </span>
+                <textarea
+                  value={vaultInput}
+                  onChange={(e) => setVaultInput(e.target.value)}
+                  rows={4}
+                  maxLength={vaultMode === "encrypt" ? 4096 : 8192}
+                  spellCheck={false}
+                  placeholder={
+                    vaultMode === "encrypt"
+                      ? "Type a note to encrypt locally..."
+                      : "Paste a stvault:v1 envelope..."
+                  }
+                  className="w-full resize-y rounded-md border border-white/10 bg-[#080C16] px-3 py-2 font-mono text-[11px] leading-relaxed text-slate-100 placeholder:text-slate-600 focus:border-[#367BF0] focus:outline-none"
+                />
+              </label>
+
+              <button
+                type="button"
+                onClick={handleVaultRun}
+                disabled={vaultBusy}
+                className="inline-flex items-center gap-2 rounded-lg border border-[#367BF0]/50 bg-[#367BF0]/15 px-3.5 py-2 font-mono text-xs font-medium text-slate-50 transition-colors hover:border-[#367BF0] hover:bg-[#367BF0]/25 disabled:opacity-50"
+              >
+                <Lock className="h-3.5 w-3.5 text-[#60A5FA]" aria-hidden="true" />
+                <span>
+                  {vaultBusy
+                    ? "Working locally..."
+                    : vaultMode === "encrypt"
+                      ? "Encrypt locally"
+                      : "Decrypt locally"}
+                </span>
+              </button>
+            </div>
+
+            <div className="flex flex-col rounded-md border border-white/[0.06] bg-[#080C16] p-3">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                  {vaultMode === "encrypt" ? "Ciphertext envelope" : "Recovered plaintext"}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => copy(vaultOutput, "vault")}
+                  disabled={!vaultOutput}
+                  className="inline-flex items-center gap-1 rounded border border-white/10 px-1.5 py-0.5 font-mono text-[10px] text-slate-400 transition-colors hover:border-white/25 hover:text-white disabled:opacity-40"
+                >
+                  {copiedKey === "vault" ? (
+                    <>
+                      <Check className="h-3 w-3 text-emerald-300" aria-hidden="true" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" aria-hidden="true" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="flex-1 rounded border border-white/[0.05] bg-[#05070D] p-2.5 font-mono text-[11px] leading-relaxed min-h-[168px]">
+                {vaultError ? (
+                  <span className="text-rose-300">{vaultError}</span>
+                ) : vaultOutput ? (
+                  <span
+                    className={cn(
+                      "whitespace-pre-wrap",
+                      vaultMode === "encrypt"
+                        ? "break-all text-cyan-200"
+                        : "text-slate-200"
+                    )}
+                  >
+                    {vaultOutput}
+                  </span>
+                ) : (
+                  <span className="text-slate-600">
+                    {vaultMode === "encrypt"
+                      ? "Encrypted envelope will appear here..."
+                      : "Recovered text will appear here..."}
+                  </span>
+                )}
+              </div>
+
+              <p className="mt-2.5 font-mono text-[10px] leading-relaxed text-slate-600">
+                {VAULT_DEFAULT_ITERATIONS.toLocaleString("en-US")} PBKDF2
+                iterations · AES-256-GCM · demo passphrase only.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Tool 7: JWT Inspector */}
         <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="inline-flex items-center gap-2 font-mono text-xs font-medium text-slate-200">
@@ -909,7 +1127,7 @@ export function CyberToolkit() {
           )}
         </div>
 
-        {/* Tool 7: Password Entropy Estimator */}
+        {/* Tool 8: Password Entropy Estimator */}
         <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="inline-flex items-center gap-2 font-mono text-xs font-medium text-slate-200">
