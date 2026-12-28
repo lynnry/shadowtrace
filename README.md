@@ -34,7 +34,7 @@
 | **Quiet-Luxury Architectural UI** | Subtle 72px hairline grid + tactile film grain (zero ambient blur blobs, glowing orbs, or HUD corner-bracket clutter), flat `#080C16` obsidian cards, `CipherText` hex decode, numbered editorial indices (`01 /`–`08 /`), and a desktop `SectionRail`. |
 | **About (`$ whoami`)** | Open-canvas editorial bio (ITERA Informatics Engineering), core focus tags, and philosophy paired asymmetrically with a monochrome Kali identity card. |
 | **Experience Ledger** | Open hairline-ruled ledger with underline category tabs, editorial index column (`01`–`05`), and smooth expansion driven by structured TypeScript data. |
-| **Project Showcase** | Underline-tabbed gallery cards (*VibesExplain*, *PocketLedger*, and archival slots) with monochrome obsidian preview plates, an inspection modal, and verified-only repository/demo links. |
+| **Project Showcase** | Underline-tabbed gallery cards (*VibesExplain*, *PocketLedger*, and archival slots) with monochrome obsidian preview plates, keyword search, status chips, a reset empty state, an inspection modal, and verified-only repository/demo links. |
 | **Qualitative Skills Matrix** | Open borderless 2x2 architectural matrix (*Programming*, *Frontend*, *Cybersecurity*, *Tools & Databases*) with underline readiness tabs and 3-bar signal indicators (`Comfortable`, `Familiar`, `Learning`). |
 | **Credential Vault** | Digital archive with archival obsidian plates supporting image and sandboxed PDF certificate previews. |
 | **Resume / CV Strip** | Open hairline CV strip with clean structured preview modal, guarded PDF download, and a print-ready `/resume` route (print stylesheet + `Print / Save PDF`) generated from verified portfolio data. |
