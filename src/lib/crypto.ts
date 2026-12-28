@@ -10,6 +10,15 @@ const MAX_UINT32_EXCLUSIVE = 0x100000000;
 
 export type DigestAlgorithm = "SHA-256" | "SHA-512";
 
+export const VAULT_DEFAULT_ITERATIONS = 210_000;
+const VAULT_MIN_ITERATIONS = 10_000;
+const VAULT_MAX_ITERATIONS = 1_000_000;
+const VAULT_SALT_BYTES = 16;
+const VAULT_IV_BYTES = 12;
+const VAULT_TAG_BYTES = 16;
+const VAULT_VERSION = "stvault:v1";
+const VAULT_ADDITIONAL_DATA = UTF8_ENCODER.encode("shadowtrace-vault:v1");
+
 /**
  * Returns true when the browser/context exposes the Web Crypto SubtleCrypto API.
  * The digest implementation requires a secure context (HTTPS or localhost).
@@ -23,13 +32,53 @@ export function hasWebCrypto(): boolean {
   );
 }
 
+/**
+ * Returns true when PBKDF2 key derivation and AES-GCM encryption are available.
+ */
+export function hasVaultCrypto(): boolean {
+  return (
+    typeof globalThis.crypto !== "undefined" &&
+    typeof globalThis.crypto.getRandomValues === "function" &&
+    typeof globalThis.crypto.subtle?.importKey === "function" &&
+    typeof globalThis.crypto.subtle.deriveKey === "function" &&
+    typeof globalThis.crypto.subtle.encrypt === "function" &&
+    typeof globalThis.crypto.subtle.decrypt === "function"
+  );
+}
+
 function bytesToHex(bytes: Uint8Array): string {
   return Array.from(bytes)
     .map((byte) => byte.toString(16).padStart(2, "0"))
     .join("");
 }
 
-function secureRandomBytes(length: number): Uint8Array {
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
+  return btoa(binary);
+}
+
+function base64ToBytes(encoded: string): Uint8Array<ArrayBuffer> {
+  const trimmed = encoded.trim();
+  if (
+    !trimmed ||
+    trimmed.length % 4 !== 0 ||
+    !/^[A-Za-z0-9+/]+={0,2}$/.test(trimmed)
+  ) {
+    throw new Error("Invalid Base64 payload.");
+  }
+
+  const binary = atob(trimmed);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index);
+  }
+  return bytes;
+}
+
+function secureRandomBytes(length: number): Uint8Array<ArrayBuffer> {
   if (!Number.isInteger(length) || length <= 0 || length > 65536) {
     throw new RangeError("Byte length must be an integer between 1 and 65536.");
   }
@@ -151,6 +200,168 @@ export function generateHexToken(byteLength = 24): string {
     throw new RangeError("Token byte length must be an integer between 8 and 64.");
   }
   return bytesToHex(secureRandomBytes(byteLength));
+}
+
+function validateVaultPassphrase(passphrase: string): void {
+  if (!passphrase || passphrase.length < 8) {
+    throw new Error("Vault passphrase must be at least 8 characters.");
+  }
+}
+
+function validateVaultIterations(iterations: number): void {
+  if (
+    !Number.isInteger(iterations) ||
+    iterations < VAULT_MIN_ITERATIONS ||
+    iterations > VAULT_MAX_ITERATIONS
+  ) {
+    throw new RangeError(
+      `Vault iterations must be an integer between ${VAULT_MIN_ITERATIONS} and ${VAULT_MAX_ITERATIONS}.`
+    );
+  }
+}
+
+async function deriveVaultKey(
+  passphrase: string,
+  salt: Uint8Array<ArrayBuffer>,
+  iterations: number
+): Promise<CryptoKey> {
+  const keyMaterial = await globalThis.crypto.subtle.importKey(
+    "raw",
+    UTF8_ENCODER.encode(passphrase),
+    "PBKDF2",
+    false,
+    ["deriveKey"]
+  );
+
+  return globalThis.crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+    keyMaterial,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"]
+  );
+}
+
+interface ParsedVaultEnvelope {
+  iterations: number;
+  salt: Uint8Array<ArrayBuffer>;
+  iv: Uint8Array<ArrayBuffer>;
+  ciphertext: Uint8Array<ArrayBuffer>;
+}
+
+function parseVaultEnvelope(envelope: string): ParsedVaultEnvelope {
+  const parts = envelope.trim().split(":");
+  if (parts.length !== 6 || `${parts[0]}:${parts[1]}` !== VAULT_VERSION) {
+    throw new Error("Malformed or unsupported vault payload.");
+  }
+
+  const iterationPart = parts[2] ?? "";
+  const iterations = Number(iterationPart);
+  if (
+    !/^\d+$/.test(iterationPart) ||
+    !Number.isInteger(iterations) ||
+    iterations < VAULT_MIN_ITERATIONS ||
+    iterations > VAULT_MAX_ITERATIONS
+  ) {
+    throw new Error("Malformed or unsupported vault payload.");
+  }
+
+  let salt: Uint8Array<ArrayBuffer>;
+  let iv: Uint8Array<ArrayBuffer>;
+  let ciphertext: Uint8Array<ArrayBuffer>;
+  try {
+    salt = base64ToBytes(parts[3] ?? "");
+    iv = base64ToBytes(parts[4] ?? "");
+    ciphertext = base64ToBytes(parts[5] ?? "");
+  } catch {
+    throw new Error("Malformed or unsupported vault payload.");
+  }
+
+  if (
+    salt.length !== VAULT_SALT_BYTES ||
+    iv.length !== VAULT_IV_BYTES ||
+    ciphertext.length < VAULT_TAG_BYTES
+  ) {
+    throw new Error("Malformed or unsupported vault payload.");
+  }
+
+  return { iterations, salt, iv, ciphertext };
+}
+
+/**
+ * Encrypts UTF-8 text with AES-256-GCM using a key derived from the passphrase
+ * via PBKDF2-HMAC-SHA256. Returns a compact, versioned base64 envelope.
+ */
+export async function encryptTextWithPassphrase(
+  plaintext: string,
+  passphrase: string,
+  iterations = VAULT_DEFAULT_ITERATIONS
+): Promise<string> {
+  if (!plaintext) {
+    throw new Error("Text to encrypt cannot be empty.");
+  }
+  validateVaultPassphrase(passphrase);
+  validateVaultIterations(iterations);
+  if (!hasVaultCrypto()) {
+    throw new Error("Web Crypto API requires HTTPS or localhost.");
+  }
+
+  const salt = secureRandomBytes(VAULT_SALT_BYTES);
+  const iv = secureRandomBytes(VAULT_IV_BYTES);
+  const key = await deriveVaultKey(passphrase, salt, iterations);
+  const ciphertext = await globalThis.crypto.subtle.encrypt(
+    {
+      name: "AES-GCM",
+      iv,
+      additionalData: VAULT_ADDITIONAL_DATA,
+    },
+    key,
+    UTF8_ENCODER.encode(plaintext)
+  );
+
+  return [
+    VAULT_VERSION,
+    iterations,
+    bytesToBase64(salt),
+    bytesToBase64(iv),
+    bytesToBase64(new Uint8Array(ciphertext)),
+  ].join(":");
+}
+
+/**
+ * Decrypts a stvault:v1 envelope produced by encryptTextWithPassphrase.
+ * Throws a generic error when the passphrase is wrong or the payload is corrupt.
+ */
+export async function decryptTextWithPassphrase(
+  envelope: string,
+  passphrase: string
+): Promise<string> {
+  if (!passphrase) {
+    throw new Error("Vault passphrase is required.");
+  }
+  if (!hasVaultCrypto()) {
+    throw new Error("Web Crypto API requires HTTPS or localhost.");
+  }
+
+  const parsed = parseVaultEnvelope(envelope);
+  const key = await deriveVaultKey(passphrase, parsed.salt, parsed.iterations);
+
+  try {
+    const plaintext = await globalThis.crypto.subtle.decrypt(
+      {
+        name: "AES-GCM",
+        iv: parsed.iv,
+        additionalData: VAULT_ADDITIONAL_DATA,
+      },
+      key,
+      parsed.ciphertext
+    );
+    return UTF8_DECODER.decode(new Uint8Array(plaintext));
+  } catch {
+    throw new Error(
+      "Unable to decrypt vault payload — wrong passphrase or corrupted data."
+    );
+  }
 }
 
 /**
