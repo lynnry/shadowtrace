@@ -37,7 +37,7 @@
 | **Project Showcase** | Underline-tabbed gallery cards (*VibesExplain*, *PocketLedger*, and archival slots) with monochrome obsidian preview plates, keyword search, status chips, a reset empty state, an inspection modal, and verified-only repository/demo links. |
 | **Qualitative Skills Matrix** | Open borderless 2x2 architectural matrix (*Programming*, *Frontend*, *Cybersecurity*, *Tools & Databases*) with underline readiness tabs and 3-bar signal indicators (`Comfortable`, `Familiar`, `Learning`). |
 | **Credential Vault** | Digital archive with archival obsidian plates supporting image and sandboxed PDF certificate previews. |
-| **Resume / CV Strip** | Open hairline CV strip with clean structured preview modal, guarded PDF download, and a print-ready `/resume` route (print stylesheet + `Print / Save PDF`) generated from verified portfolio data. |
+| **Resume / CV Strip** | Open hairline CV strip with clean structured preview modal, guarded PDF download, and a print-ready `/resume` route (print stylesheet, `Print / Save PDF`, and ATS-friendly `Copy plain text`) generated from verified portfolio data. |
 | **Interactive Kali Shell & Crypto Lab** | Single-line `zsh` prompt (`whoami`, `neofetch`, `help`, `about`, `ls`, `cat <file>`, `tree`, `grep <pattern> <file>`, `head <file> [lines]`, `wc <file>`, `skills`, `projects`, `experience`, `certs`, `security`, `sha256`, `sha512`, `base64 [-d]`, `uuid`, `token [bytes]`, `hmac <secret> <message>`, `date`, `echo`, `history`, `replay`, `contact`, `clear`) with a read-only virtual workspace, downloadable `.txt` session transcript export, cycling `Tab` completion, and sandboxed `sudo`/`rm` guards, paired with a 100% client-side Web Crypto Lab (SHA-256 hasher, Base64/URL codec, offline URL heuristic inspector, UUID/hex token forge, HMAC-SHA256/512 signer, AES-256-GCM passphrase vault, decode-only JWT inspector, passphrase entropy estimator with secure local password generator). |
 | **Telemetry, SEO & Easter Egg** | GPU-accelerated scroll progress bar, floating back-to-top button, dynamic `1200×630` OpenGraph social card (`next/og`), `sitemap.xml` + `robots.txt` with host/sitemap references, Schema.org `Person` + `WebSite` JSON-LD graph, canonical/metadataBase resolution, and a Konami-code Spider-Sense toast. |
 | **Installable PWA Metadata** | Web app manifest (`/manifest.webmanifest`) with standalone display, `#05070D` theme/background colors, local SVG/ICO icons, and iOS `appleWebApp` metadata. |
@@ -78,7 +78,7 @@ shadowtrace/
 │   ├── components/
 │   │   ├── animations/            # LightningIntro, AmbientParticles, Reveal, CipherText, SpiderPortraitTransform, SpiderSenseToast
 │   │   ├── layout/                # PortfolioShell, Navbar, SectionRail, SectionChords, Footer, KaliLogo
-│   │   ├── resume/                # Print toolbar for the /resume route
+│   │   ├── resume/                # Print and copy-text toolbar for the /resume route
 │   │   ├── sections/              # Hero, About, Experience, Projects, Skills, Achievements, Resume, Terminal, Contact
 │   │   ├── terminal/              # InteractiveTerminal, CyberToolkit, TerminalWorkspace
 │   │   └── ui/                    # SectionHeading, SpotlightCard, BrandIcons, CommandPalette, ShortcutsModal, ScrollProgressBar, BackToTopButton
