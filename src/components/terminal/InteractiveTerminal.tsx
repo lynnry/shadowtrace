@@ -21,7 +21,10 @@ import { sanitizeTerminalInput } from "@/lib/security";
 import {
   VIRTUAL_FILES,
   VIRTUAL_TREE_LINES,
+  countVirtualFile,
+  headVirtualFile,
   readVirtualFile,
+  searchVirtualLines,
 } from "@/lib/virtualFs";
 
 interface TerminalEntry {
@@ -50,6 +53,9 @@ const KNOWN_COMMANDS = [
   "ls",
   "cat",
   "tree",
+  "grep",
+  "head",
+  "wc",
   "skills",
   "projects",
   "experience",
@@ -253,6 +259,108 @@ async function executeCommand(
     return file.lines;
   }
 
+  if (cmd === "grep") {
+    const [pattern = "", ...fileParts] = arg.split(/\s+/).filter(Boolean);
+    const fileArg = fileParts.join(" ");
+    if (!pattern || !fileArg) {
+      return [{ text: "usage: grep <pattern> <file>", tone: "muted" }];
+    }
+    const file = readVirtualFile(fileArg);
+    if (!file) {
+      return [
+        { text: `grep: ${fileArg}: No such file`, tone: "error" },
+        { text: "Try 'ls' to list virtual files.", tone: "muted" },
+      ];
+    }
+    const matches = searchVirtualLines(file, pattern);
+    if (matches.length === 0) {
+      return [
+        {
+          text: `grep: no matches for "${pattern}" in ${file.path}`,
+          tone: "muted",
+        },
+      ];
+    }
+    return [
+      {
+        text: `grep "${pattern}" ${file.path} (${matches.length} match${matches.length === 1 ? "" : "es"}):`,
+        tone: "cyan",
+      },
+      ...matches.map((match) => ({
+        text: `${String(match.lineNumber).padStart(3, " ")}: ${match.line.text}`,
+        tone: match.line.tone ?? "default",
+      })),
+    ];
+  }
+
+  if (cmd === "head") {
+    const [fileArg = "", linesArg, ...extra] = arg
+      .split(/\s+/)
+      .filter(Boolean);
+    if (!fileArg || extra.length > 0) {
+      return [{ text: "usage: head <file> [lines] (1-40)", tone: "muted" }];
+    }
+    let lineCount = 10;
+    if (linesArg !== undefined) {
+      if (!/^\d+$/.test(linesArg)) {
+        return [{ text: "usage: head <file> [lines] (1-40)", tone: "muted" }];
+      }
+      lineCount = Number.parseInt(linesArg, 10);
+      if (lineCount < 1 || lineCount > 40) {
+        return [
+          {
+            text: "head: line count must be between 1 and 40.",
+            tone: "error",
+          },
+        ];
+      }
+    }
+    const file = readVirtualFile(fileArg);
+    if (!file) {
+      return [
+        { text: `head: ${fileArg}: No such file`, tone: "error" },
+        { text: "Try 'ls' to list virtual files.", tone: "muted" },
+      ];
+    }
+    const lines = headVirtualFile(file, lineCount);
+    const hiddenCount = file.lines.length - lines.length;
+    return [
+      { text: `==> ${file.path} <==`, tone: "cyan" },
+      ...lines.map((line) => ({
+        text: line.text,
+        tone: line.tone ?? "default",
+      })),
+      ...(hiddenCount > 0
+        ? [
+            {
+              text: `... ${hiddenCount} more line${hiddenCount === 1 ? "" : "s"} (use cat to read all)`,
+              tone: "muted" as const,
+            },
+          ]
+        : []),
+    ];
+  }
+
+  if (cmd === "wc") {
+    if (!arg) {
+      return [{ text: "usage: wc <file>", tone: "muted" }];
+    }
+    const file = readVirtualFile(arg);
+    if (!file) {
+      return [
+        { text: `wc: ${arg}: No such file`, tone: "error" },
+        { text: "Try 'ls' to list virtual files.", tone: "muted" },
+      ];
+    }
+    const counts = countVirtualFile(file);
+    return [
+      {
+        text: `${String(counts.lines).padStart(6, " ")} ${String(counts.words).padStart(6, " ")} ${String(counts.characters).padStart(7, " ")} ${file.path}`,
+        tone: "default",
+      },
+    ];
+  }
+
   if (cmd === "sudo") {
     return [
       {
@@ -285,6 +393,9 @@ async function executeCommand(
         { text: "  ls             — List virtual portfolio files", tone: "default" },
         { text: "  cat <file>     — Print a virtual portfolio file", tone: "default" },
         { text: "  tree           — Show the virtual workspace tree", tone: "default" },
+        { text: "  grep <pattern> <file> — Search a virtual file (case-insensitive)", tone: "default" },
+        { text: "  head <file> [lines] — Show the first lines (default 10, max 40)", tone: "default" },
+        { text: "  wc <file>      — Count lines, words, and characters", tone: "default" },
         { text: "  skills         — Categorized technical skills", tone: "default" },
         { text: "  projects       — Current and draft projects", tone: "default" },
         { text: "  experience     — Organizational & engineering roles", tone: "default" },

@@ -137,6 +137,56 @@ export const VIRTUAL_TREE_LINES = [
   ),
 ];
 
+export interface VirtualFileCounts {
+  lines: number;
+  words: number;
+  characters: number;
+}
+
+export interface VirtualFileMatch {
+  lineNumber: number;
+  line: VirtualFileLine;
+}
+
+export function countVirtualFile(file: VirtualFile): VirtualFileCounts {
+  const text = file.lines.map((line) => line.text).join("\n");
+  const trimmed = text.trim();
+  return {
+    lines: file.lines.length,
+    words: trimmed ? trimmed.split(/\s+/).length : 0,
+    characters: text.length,
+  };
+}
+
+export function searchVirtualLines(
+  file: VirtualFile,
+  pattern: string,
+  options: { caseSensitive?: boolean } = {}
+): VirtualFileMatch[] {
+  const needle = pattern.trim();
+  if (!needle) return [];
+
+  const caseSensitive = options.caseSensitive ?? false;
+  const haystackNeedle = caseSensitive ? needle : needle.toLowerCase();
+
+  return file.lines.flatMap((line, index) => {
+    const haystack = caseSensitive ? line.text : line.text.toLowerCase();
+    return haystack.includes(haystackNeedle)
+      ? [{ lineNumber: index + 1, line }]
+      : [];
+  });
+}
+
+export function headVirtualFile(
+  file: VirtualFile,
+  lineCount = 10
+): VirtualFileLine[] {
+  if (!Number.isInteger(lineCount) || lineCount <= 0) {
+    throw new RangeError("Line count must be a positive integer.");
+  }
+  return file.lines.slice(0, lineCount);
+}
+
 /**
  * Resolves a flat virtual file path. Rejects traversal, directories, and
  * unknown names so the simulated shell cannot read outside its fixture set.
