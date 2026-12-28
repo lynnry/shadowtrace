@@ -32,6 +32,7 @@ import {
   type DecodedJwt,
   type JwtExpiryStatus,
 } from "@/lib/jwt";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import {
   inspectUrl,
   type UrlInspection,
@@ -141,7 +142,6 @@ export function CyberToolkit() {
   const [hashInput, setHashInput] = useState("shadowtrace");
   const [hashDigest, setHashDigest] = useState("");
   const [hashError, setHashError] = useState<string | null>(null);
-  const [copiedHash, setCopiedHash] = useState(false);
 
   // 2. Base64 / URL Codec
   const [codecMode, setCodecMode] = useState<CodecMode>("base64");
@@ -159,9 +159,6 @@ export function CyberToolkit() {
   const [tokenValue, setTokenValue] = useState("");
   const [tokenError, setTokenError] = useState<string | null>(null);
   const [regenerateNonce, setRegenerateNonce] = useState(0);
-  const [copiedField, setCopiedField] = useState<
-    "uuid" | "token" | "hmac" | "url" | null
-  >(null);
 
   // 5. HMAC Signer
   const [hmacSecret, setHmacSecret] = useState("local-demo-secret");
@@ -350,17 +347,7 @@ export function CyberToolkit() {
     : null;
 
   const entropy = useMemo(() => estimateEntropy(pwInput), [pwInput]);
-
-  const copyDigest = async () => {
-    if (!hashDigest) return;
-    try {
-      await navigator.clipboard.writeText(hashDigest);
-      setCopiedHash(true);
-      setTimeout(() => setCopiedHash(false), 1800);
-    } catch {
-      setCopiedHash(false);
-    }
-  };
+  const { copiedKey, copy } = useCopyToClipboard();
 
   const handleGeneratePassword = () => {
     try {
@@ -368,22 +355,6 @@ export function CyberToolkit() {
       setShowPw(true);
     } catch {
       // Secure randomness unavailable; leave the current input untouched.
-    }
-  };
-
-  const copyField = async (
-    value: string,
-    field: "uuid" | "token" | "hmac" | "url"
-  ) => {
-    if (!value) return;
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopiedField(field);
-      setTimeout(() => {
-        setCopiedField((current) => (current === field ? null : current));
-      }, 1800);
-    } catch {
-      setCopiedField(null);
     }
   };
 
@@ -410,11 +381,11 @@ export function CyberToolkit() {
             </h3>
             <button
               type="button"
-              onClick={copyDigest}
+              onClick={() => copy(hashDigest, "hash")}
               disabled={!hashDigest}
               className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#080C16] px-2 py-1 font-mono text-[10px] text-slate-300 hover:border-white/25 hover:text-white disabled:opacity-40 transition-colors"
             >
-              {copiedHash ? (
+              {copiedKey === "hash" ? (
                 <>
                   <Check className="h-3 w-3 text-emerald-300" aria-hidden="true" />
                   <span>Copied</span>
@@ -528,12 +499,12 @@ export function CyberToolkit() {
               <button
                 type="button"
                 onClick={() =>
-                  copyField(urlResult.inspection?.normalizedUrl ?? "", "url")
+                  copy(urlResult.inspection?.normalizedUrl ?? "", "url")
                 }
                 disabled={!urlResult.inspection}
                 className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#080C16] px-2 py-1 font-mono text-[10px] text-slate-300 hover:border-white/25 hover:text-white disabled:opacity-40 transition-colors"
               >
-                {copiedField === "url" ? (
+                {copiedKey === "url" ? (
                   <>
                     <Check className="h-3 w-3 text-emerald-300" aria-hidden="true" />
                     <span>Copied</span>
@@ -722,17 +693,17 @@ export function CyberToolkit() {
                   </span>
                   <button
                     type="button"
-                    onClick={() => copyField(uuidValue, "uuid")}
+                    onClick={() => copy(uuidValue, "uuid")}
                     disabled={!uuidValue}
                     aria-label="Copy generated UUID v4"
                     className="inline-flex items-center gap-1 rounded border border-white/10 px-1.5 py-0.5 font-mono text-[10px] text-slate-400 hover:border-white/25 hover:text-white disabled:opacity-40 transition-colors"
                   >
-                    {copiedField === "uuid" ? (
+                    {copiedKey === "uuid" ? (
                       <Check className="h-3 w-3 text-emerald-300" aria-hidden="true" />
                     ) : (
                       <Copy className="h-3 w-3" aria-hidden="true" />
                     )}
-                    <span>{copiedField === "uuid" ? "Copied" : "Copy"}</span>
+                    <span>{copiedKey === "uuid" ? "Copied" : "Copy"}</span>
                   </button>
                 </div>
                 <p className="font-mono text-[11px] break-all text-cyan-200">
@@ -747,17 +718,17 @@ export function CyberToolkit() {
                   </span>
                   <button
                     type="button"
-                    onClick={() => copyField(tokenValue, "token")}
+                    onClick={() => copy(tokenValue, "token")}
                     disabled={!tokenValue}
                     aria-label="Copy generated hex token"
                     className="inline-flex items-center gap-1 rounded border border-white/10 px-1.5 py-0.5 font-mono text-[10px] text-slate-400 hover:border-white/25 hover:text-white disabled:opacity-40 transition-colors"
                   >
-                    {copiedField === "token" ? (
+                    {copiedKey === "token" ? (
                       <Check className="h-3 w-3 text-emerald-300" aria-hidden="true" />
                     ) : (
                       <Copy className="h-3 w-3" aria-hidden="true" />
                     )}
-                    <span>{copiedField === "token" ? "Copied" : "Copy"}</span>
+                    <span>{copiedKey === "token" ? "Copied" : "Copy"}</span>
                   </button>
                 </div>
                 <p className="font-mono text-[11px] break-all text-slate-200">
@@ -834,11 +805,11 @@ export function CyberToolkit() {
             </div>
             <button
               type="button"
-              onClick={() => copyField(hmacDigest, "hmac")}
+              onClick={() => copy(hmacDigest, "hmac")}
               disabled={!hmacDigest}
               className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#080C16] px-2 py-1 font-mono text-[10px] text-slate-300 hover:border-white/25 hover:text-white disabled:opacity-40 transition-colors"
             >
-              {copiedField === "hmac" ? (
+              {copiedKey === "hmac" ? (
                 <>
                   <Check className="h-3 w-3 text-emerald-300" aria-hidden="true" />
                   <span>Copied</span>

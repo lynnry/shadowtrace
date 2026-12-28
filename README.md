@@ -83,7 +83,7 @@ shadowtrace/
 │   │   ├── terminal/              # InteractiveTerminal, CyberToolkit, TerminalWorkspace
 │   │   └── ui/                    # SectionHeading, SpotlightCard, BrandIcons, CommandPalette, ShortcutsModal, ScrollProgressBar, BackToTopButton
 │   ├── data/                      # Centralized portfolio content (profile, experience, projects, skills, achievements, contact)
-│   ├── hooks/                     # useReducedMotion, useKonamiCode, useActiveSection, useModalA11y
+│   ├── hooks/                     # useReducedMotion, useKonamiCode, useActiveSection, useModalA11y, useCopyToClipboard
 │   ├── lib/                       # cn, security, Web Crypto, HMAC, JWT, URL heuristics, virtual FS & site URL helpers
 │   └── types/                     # Shared TypeScript interfaces
 ├── tests/                         # Node test runner suites for lib helpers

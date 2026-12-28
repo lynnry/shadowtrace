@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { Check, Copy, ExternalLink, Globe, Mail } from "lucide-react";
 import { CONTACT_EMAIL, CONTACT_LINKS } from "@/data/contact";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { GitHubIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
@@ -11,17 +11,8 @@ import { cn } from "@/lib/cn";
 import { sanitizeExternalUrl } from "@/lib/security";
 
 export function ContactSection() {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(CONTACT_EMAIL.address);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
-    } catch {
-      setCopied(false);
-    }
-  };
+  const { copiedKey, copy } = useCopyToClipboard(2200);
+  const copied = copiedKey === "email";
 
   const renderPlatformIcon = (platform: (typeof CONTACT_LINKS)[number]["platform"]) => {
     switch (platform) {
@@ -72,7 +63,7 @@ export function ContactSection() {
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={handleCopyEmail}
+                  onClick={() => copy(CONTACT_EMAIL.address, "email")}
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 font-mono text-xs font-medium transition-colors",
                     copied
