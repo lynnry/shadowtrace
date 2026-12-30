@@ -6,7 +6,10 @@ import { EXPERIENCES } from "../src/data/experience";
 import { PROFILE } from "../src/data/profile";
 import { PROJECTS } from "../src/data/projects";
 import { SKILL_CATEGORIES } from "../src/data/skills";
-import { buildResumePlainText } from "../src/lib/resumeText";
+import {
+  buildResumePlainText,
+  buildResumeTextFilename,
+} from "../src/lib/resumeText";
 
 describe("buildResumePlainText", () => {
   test("includes verified identity, sections, and all entries", () => {
@@ -68,5 +71,17 @@ describe("buildResumePlainText", () => {
     assert.equal(first.endsWith("\n"), true);
     assert.equal(first.endsWith("\n\n"), false);
     assert.doesNotMatch(first, /\n{3,}/);
+  });
+
+  test("builds safe plain-text resume filenames", () => {
+    assert.equal(
+      buildResumeTextFilename(PROFILE.name),
+      "aulia-rahmania-falah-resume.txt"
+    );
+    assert.equal(
+      buildResumeTextFilename("  Élodie  O'Connor / Dev  "),
+      "elodie-o-connor-dev-resume.txt"
+    );
+    assert.equal(buildResumeTextFilename("***"), "shadowtrace-resume.txt");
   });
 });

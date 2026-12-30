@@ -30,15 +30,16 @@
 | :--- | :--- |
 | **Lightning Introduction** | Once-per-session GSAP terminal boot sequence & forked electric-blue/white SVG lightning reveal with a Skip control, on-demand `replay` support, and `prefers-reduced-motion` bypass. |
 | **Spider-Man Cursor Transformation** | Pixel-aligned 800x1000 gallery-framed portrait pair with a detective magnifying glass cursor lens, direct-composited `requestAnimationFrame` radial masking (zero `pointermove` React re-renders), touch-drag support, and an accessible `Inspect` toggle. |
-| **Command Palette (`Ctrl+K`) & Shortcuts (`?`)** | Keyboard-first obsidian search modal with grouped Navigate / Workspace / Actions results, multi-token keyword matching (for example `aes`, `jwt`, `print`, or `cv`), deep actions to open the Security Lab tab, interactive shell, and resume outline/print view, intro replay, validated external profile links, two-key `g`-chord section jumps (`h a e p s v r t c`), and a `?` keybindings cheat-sheet modal. |
+| **Command Palette (`Ctrl+K`) & Shortcuts (`?`)** | Keyboard-first obsidian search modal with grouped Navigate / Workspace / Actions results, multi-token keyword matching (for example `aes`, `jwt`, `print`, or `cv`), relevance-ranked labels with recently used action memory (localStorage, subtle recent marker), deep actions to open the Security Lab tab, interactive shell, security posture route, and resume outline/print view, intro replay, validated external profile links, two-key `g`-chord section jumps (`h a e p s v r t c`), and a `?` keybindings cheat-sheet modal. |
 | **Quiet-Luxury Architectural UI** | Subtle 72px hairline grid + tactile film grain (zero ambient blur blobs, glowing orbs, or HUD corner-bracket clutter), flat `#080C16` obsidian cards, `CipherText` hex decode, numbered editorial indices (`01 /`–`08 /`), and a desktop `SectionRail`. |
 | **About (`$ whoami`)** | Open-canvas editorial bio (ITERA Informatics Engineering), core focus tags, and philosophy paired asymmetrically with a monochrome Kali identity card. |
-| **Experience Ledger** | Open hairline-ruled ledger with underline category tabs, editorial index column (`01`–`05`), and smooth expansion driven by structured TypeScript data. |
+| **Experience Ledger** | Open hairline-ruled ledger with underline category tabs (with live per-category counts), multi-token keyword search across roles/responsibilities/skills, editorial index column, empty-state reset, and smooth expansion driven by structured TypeScript data. |
 | **Project Showcase** | Underline-tabbed gallery cards (*VibesExplain*, *PocketLedger*, and archival slots) with monochrome obsidian preview plates, keyword search, status chips, a reset empty state, an inspection modal, and verified-only repository/demo links. |
-| **Qualitative Skills Matrix** | Open borderless 2x2 architectural matrix (*Programming*, *Frontend*, *Cybersecurity*, *Tools & Databases*) with underline readiness tabs and 3-bar signal indicators (`Comfortable`, `Familiar`, `Learning`). |
-| **Credential Vault** | Digital archive with archival obsidian plates supporting image and sandboxed PDF certificate previews. |
-| **Resume / CV Strip** | Open hairline CV strip with clean structured preview modal, guarded PDF download, and a print-ready `/resume` route (print stylesheet, `Print / Save PDF`, and ATS-friendly `Copy plain text`) generated from verified portfolio data. |
-| **Interactive Kali Shell & Crypto Lab** | Single-line `zsh` prompt (`whoami`, `neofetch`, `help`, `about`, `ls`, `cat <file>`, `tree`, `grep <pattern> <file>`, `head <file> [lines]`, `wc <file>`, `skills`, `projects`, `experience`, `certs`, `security`, `sha256`, `sha512`, `base64 [-d]`, `uuid`, `token [bytes]`, `hmac <secret> <message>`, `date`, `echo`, `history`, `replay`, `contact`, `clear`) with a read-only virtual workspace, downloadable `.txt` session transcript export, cycling `Tab` completion, and sandboxed `sudo`/`rm` guards, paired with a 100% client-side Web Crypto Lab (SHA-256 hasher, Base64/URL codec, offline URL heuristic inspector, UUID/hex token forge, HMAC-SHA256/512 signer, AES-256-GCM passphrase vault, decode-only JWT inspector, passphrase entropy estimator with secure local password generator). |
+| **Qualitative Skills Matrix** | Open borderless 2x2 architectural matrix (*Programming*, *Frontend*, *Cybersecurity*, *Tools & Databases*) with underline readiness tabs, live skill keyword search, visible-skill summary counter, empty-state reset, and 3-bar signal indicators (`Comfortable`, `Familiar`, `Learning`). |
+| **Credential Vault** | Digital archive with underline category tabs and counts, keyword search across titles/issuers/state, archival obsidian plates, and image plus sandboxed PDF certificate previews. |
+| **Resume / CV Strip** | Open hairline CV strip with clean structured preview modal, guarded PDF download, and a print-ready `/resume` route (print stylesheet, `Print / Save PDF`, ATS-friendly `Copy plain text`, and `.txt` download) generated from verified portfolio data. |
+| **Security Posture Route** | Dedicated `/security` page summarizing transport, application, privacy, and responsible-disclosure controls, with safe links to the RFC 9116 manifest, security policy, and private advisory channel. |
+| **Interactive Kali Shell & Crypto Lab** | Single-line `zsh` prompt (`whoami`, `neofetch`, `help`, `about`, `ls`, `cat <file>`, `tree`, `grep <pattern> <file>`, `head <file> [lines]`, `tail <file> [lines]`, `wc <file>`, `stat <file>`, `skills`, `projects`, `experience`, `certs`, `security`, `sha256`, `sha512`, `base64 [-d]`, `uuid`, `token [bytes]`, `hmac <secret> <message>`, `date`, `echo`, `history`, `replay`, `contact`, `clear`) with a read-only virtual workspace, downloadable `.txt` session transcript export, cycling `Tab` completion, and sandboxed `sudo`/`rm` guards, paired with a 100% client-side Web Crypto Lab (SHA-256 hasher, Base64/URL codec, offline URL heuristic inspector, UUID/hex token forge, HMAC-SHA256/512 signer, AES-256-GCM passphrase vault, decode-only JWT inspector, passphrase entropy estimator with secure local password generator, and local-only SHA-256 file checksum verifier with paste-to-compare). |
 | **Telemetry, SEO & Easter Egg** | GPU-accelerated scroll progress bar, floating back-to-top button, dynamic `1200×630` OpenGraph social card (`next/og`), `sitemap.xml` + `robots.txt` with host/sitemap references, Schema.org `Person` + `WebSite` JSON-LD graph, canonical/metadataBase resolution, and a Konami-code Spider-Sense toast. |
 | **Installable PWA Metadata** | Web app manifest (`/manifest.webmanifest`) with standalone display, `#05070D` theme/background colors, local SVG/ICO icons, and iOS `appleWebApp` metadata. |
 | **Minimal Contact Hub** | One-click email copy interaction and centralized external platform slots. |
@@ -74,17 +75,17 @@ shadowtrace/
 │   ├── documents/                 # Owner CV PDF directory
 │   └── images/                    # EXIF-stripped portrait pair & project previews
 ├── src/
-│   ├── app/                       # App Router entry, metadata, manifest, sitemap, robots, OG image, error/404, resume route & loading
+│   ├── app/                       # App Router entry, metadata, manifest, sitemap, robots, OG image, error/404, resume/security routes & loading
 │   ├── components/
 │   │   ├── animations/            # LightningIntro, AmbientParticles, Reveal, CipherText, SpiderPortraitTransform, SpiderSenseToast
 │   │   ├── layout/                # PortfolioShell, Navbar, SectionRail, SectionChords, Footer, KaliLogo
-│   │   ├── resume/                # Print and copy-text toolbar for the /resume route
+│   │   ├── resume/                # Print, copy-text, and .txt download toolbar for the /resume route
 │   │   ├── sections/              # Hero, About, Experience, Projects, Skills, Achievements, Resume, Terminal, Contact
 │   │   ├── terminal/              # InteractiveTerminal, CyberToolkit, TerminalWorkspace
 │   │   └── ui/                    # SectionHeading, SpotlightCard, BrandIcons, CommandPalette, ShortcutsModal, ScrollProgressBar, BackToTopButton
 │   ├── data/                      # Centralized portfolio content (profile, experience, projects, skills, achievements, contact)
 │   ├── hooks/                     # useReducedMotion, useKonamiCode, useActiveSection, useModalA11y, useCopyToClipboard
-│   ├── lib/                       # cn, security, Web Crypto/HMAC/vault, JWT, URL, virtual FS, project & palette filters, transcripts, resume text, site URL
+│   ├── lib/                       # cn, security, Web Crypto/HMAC/vault/checksum, JWT, URL, virtual FS, project/experience/skill/achievement filters, palette search/ranking, transcripts, resume text, site URL, security posture
 │   └── types/                     # Shared TypeScript interfaces
 ├── tests/                         # Node test runner suites for lib helpers
 ├── next.config.ts                 # Security headers, CSP & Turbopack configuration
@@ -123,7 +124,7 @@ npm run dev
 # Verification checks before every commit
 npm run lint         # ESLint (zero errors & warnings)
 npx tsc --noEmit     # Strict TypeScript type-checking
-npm test             # Unit tests for sanitizers, crypto/HMAC/vault, JWT, URL, virtual FS, project/palette search, transcripts, resume text & site URL helpers
+npm test             # Unit tests for sanitizers, crypto/HMAC/vault/checksum, JWT, URL, virtual FS (head/tail/stat), ledger/skill/vault filters, palette search/ranking/recents, transcripts, resume text, security posture & site URL helpers
 npm run build        # Next.js production build & static prerendering
 npm run start        # Serve production build locally
 ```
