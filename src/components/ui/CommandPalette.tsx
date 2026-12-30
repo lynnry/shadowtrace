@@ -59,9 +59,22 @@ export function CommandPalette() {
   useModalA11y(open, panelRef, closePalette);
 
   useEffect(() => {
+    const syncRecents = () => {
+      try {
+        setRecentIds(
+          parseRecentPaletteIds(
+            window.localStorage.getItem(PALETTE_RECENTS_STORAGE_KEY)
+          )
+        );
+      } catch {
+        // Storage may be blocked; recents simply stay in-memory.
+      }
+    };
+
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        syncRecents();
         setOpen((prev) => {
           if (prev) {
             setQuery("");
@@ -73,20 +86,11 @@ export function CommandPalette() {
     };
 
     const onOpenEvent = () => {
+      syncRecents();
       setQuery("");
       setActiveIndex(0);
       setOpen(true);
     };
-
-    try {
-      setRecentIds(
-        parseRecentPaletteIds(
-          window.localStorage.getItem(PALETTE_RECENTS_STORAGE_KEY)
-        )
-      );
-    } catch {
-      // Storage may be blocked; recents simply stay in-memory.
-    }
 
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("shadowtrace:open-palette", onOpenEvent);
@@ -183,6 +187,25 @@ export function CommandPalette() {
         icon: "file" as const,
         run: () => {
           window.open("/resume", "_blank", "noopener,noreferrer");
+        },
+      },
+      {
+        id: "ws-security-posture",
+        group: "Workspace" as const,
+        label: "Open Security Posture",
+        hint: "/security",
+        keywords: [
+          "headers",
+          "csp",
+          "hsts",
+          "disclosure",
+          "rfc 9116",
+          "privacy",
+          "hardening",
+        ],
+        icon: "shield" as const,
+        run: () => {
+          window.open("/security", "_blank", "noopener,noreferrer");
         },
       },
     ];
