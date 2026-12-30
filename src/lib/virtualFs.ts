@@ -187,6 +187,36 @@ export function headVirtualFile(
   return file.lines.slice(0, lineCount);
 }
 
+export function tailVirtualFile(
+  file: VirtualFile,
+  lineCount = 10
+): VirtualFileLine[] {
+  if (!Number.isInteger(lineCount) || lineCount <= 0) {
+    throw new RangeError("Line count must be a positive integer.");
+  }
+  return file.lines.slice(-lineCount);
+}
+
+export interface VirtualFileStats extends VirtualFileCounts {
+  path: string;
+  summary: string;
+  bytes: number;
+}
+
+/**
+ * Returns shell `stat` metadata for a virtual file, including UTF-8 byte size.
+ */
+export function statVirtualFile(file: VirtualFile): VirtualFileStats {
+  const counts = countVirtualFile(file);
+  const text = file.lines.map((line) => line.text).join("\n");
+  return {
+    path: file.path,
+    summary: file.summary,
+    ...counts,
+    bytes: new TextEncoder().encode(text).length,
+  };
+}
+
 /**
  * Resolves a flat virtual file path. Rejects traversal, directories, and
  * unknown names so the simulated shell cannot read outside its fixture set.
