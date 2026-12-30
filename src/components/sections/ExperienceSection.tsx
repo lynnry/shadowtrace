@@ -1,35 +1,54 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ChevronDown, Search, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { EXPERIENCES } from "@/data/experience";
-import type { ExperienceItem } from "@/types/portfolio";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/animations/Reveal";
 import { cn } from "@/lib/cn";
+import {
+  filterExperiences,
+  getExperienceCategoryCounts,
+  type ExperienceCategoryFilter,
+} from "@/lib/experienceFilter";
 
 const AVAILABLE_CATEGORIES = Array.from(
   new Set(EXPERIENCES.map((item) => item.category))
 );
 
-const CATEGORIES: ReadonlyArray<"All" | ExperienceItem["category"]> = [
+const CATEGORIES: ReadonlyArray<ExperienceCategoryFilter> = [
   "All",
   ...AVAILABLE_CATEGORIES,
 ];
 
-type CategoryFilter = (typeof CATEGORIES)[number];
-
 export function ExperienceSection() {
-  const [filter, setFilter] = useState<CategoryFilter>("All");
+  const [filter, setFilter] = useState<ExperienceCategoryFilter>("All");
+  const [searchQuery, setSearchQuery] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(
     EXPERIENCES[0]?.id ?? null
   );
 
-  const filtered =
-    filter === "All"
-      ? EXPERIENCES
-      : EXPERIENCES.filter((item) => item.category === filter);
+  const counts = useMemo(
+    () => getExperienceCategoryCounts(EXPERIENCES),
+    []
+  );
+
+  const filtered = useMemo(
+    () =>
+      filterExperiences(EXPERIENCES, {
+        category: filter,
+        query: searchQuery,
+      }),
+    [filter, searchQuery]
+  );
+
+  const hasActiveFilters = filter !== "All" || searchQuery.trim().length > 0;
+
+  const resetFilters = () => {
+    setFilter("All");
+    setSearchQuery("");
+  };
 
   return (
     <section
@@ -66,14 +85,63 @@ export function ExperienceSection() {
                     : "border-transparent text-slate-500 hover:text-slate-200"
                 )}
               >
-                {category}
+                <span>{category}</span>
+                <span className="ml-1.5 text-[10px] text-slate-600">
+                  {counts[category]}
+                </span>
               </button>
             );
           })}
         </Reveal>
 
+        {/* Ledger Search */}
+        <Reveal delay={0.05} className="mb-8">
+          <label className="relative block w-full sm:max-w-xs">
+            <span className="sr-only">Search experience ledger</span>
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500"
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              maxLength={80}
+              placeholder="grep experience..."
+              className="w-full rounded-lg border border-white/[0.08] bg-[#080C16] py-2 pl-9 pr-9 font-mono text-xs text-slate-100 placeholder:text-slate-600 transition-colors focus:border-[#367BF0]/60 focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear experience search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-500 transition-colors hover:text-slate-200"
+              >
+                <X className="h-3 w-3" aria-hidden="true" />
+              </button>
+            )}
+          </label>
+        </Reveal>
+
         {/* Open Architectural Ledger */}
         <Reveal delay={0.06}>
+          {filtered.length === 0 ? (
+            <div className="border-y border-white/[0.08] px-4 py-10 text-center font-mono text-xs text-slate-500">
+              <p>
+                No experience entries match the current filter
+                {searchQuery.trim() ? ` for \u201c${searchQuery.trim()}\u201d` : ""}.
+              </p>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="mt-3 text-slate-300 underline decoration-white/20 underline-offset-4 transition-colors hover:text-white"
+                >
+                  Reset filter
+                </button>
+              )}
+            </div>
+          ) : (
           <div className="divide-y divide-white/[0.06] border-b border-white/[0.08]">
             {filtered.map((item, idx) => {
               const isOpen = expandedId === item.id;
@@ -164,6 +232,7 @@ export function ExperienceSection() {
               );
             })}
           </div>
+          )}
         </Reveal>
       </div>
     </section>

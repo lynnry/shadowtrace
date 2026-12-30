@@ -7,6 +7,20 @@ import { SKILL_CATEGORIES } from "../data/skills";
 import { sanitizeExternalUrl } from "./security";
 
 /**
+ * Builds a safe, filesystem-friendly plain-text resume filename from an owner
+ * name. Diacritics are stripped and non-alphanumeric runs collapse to dashes.
+ */
+export function buildResumeTextFilename(ownerName: string): string {
+  const slug = ownerName
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return `${slug || "shadowtrace"}-resume.txt`;
+}
+
+/**
  * Builds an ATS-friendly plain-text resume from the same verified data modules
  * that render the visual resume route. Placeholder contact data is omitted.
  */

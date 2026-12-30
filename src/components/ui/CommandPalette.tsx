@@ -24,7 +24,12 @@ import { AnimatePresence, motion } from "motion/react";
 import { NAV_ITEMS, PROFILE } from "@/data/profile";
 import { CONTACT_LINKS } from "@/data/contact";
 import { useModalA11y } from "@/hooks/useModalA11y";
-import { filterPaletteItems } from "@/lib/paletteSearch";
+import {
+  PALETTE_RECENTS_STORAGE_KEY,
+  addRecentPaletteId,
+  parseRecentPaletteIds,
+  rankPaletteItems,
+} from "@/lib/paletteRanking";
 import { sanitizeExternalUrl } from "@/lib/security";
 import { cn } from "@/lib/cn";
 
@@ -42,6 +47,7 @@ export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [recentIds, setRecentIds] = useState<string[]>([]);
   const panelRef = useRef<HTMLDivElement>(null);
 
   const closePalette = useCallback(() => {
@@ -53,9 +59,22 @@ export function CommandPalette() {
   useModalA11y(open, panelRef, closePalette);
 
   useEffect(() => {
+    const syncRecents = () => {
+      try {
+        setRecentIds(
+          parseRecentPaletteIds(
+            window.localStorage.getItem(PALETTE_RECENTS_STORAGE_KEY)
+          )
+        );
+      } catch {
+        // Storage may be blocked; recents simply stay in-memory.
+      }
+    };
+
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        syncRecents();
         setOpen((prev) => {
           if (prev) {
             setQuery("");
@@ -67,6 +86,7 @@ export function CommandPalette() {
     };
 
     const onOpenEvent = () => {
+      syncRecents();
       setQuery("");
       setActiveIndex(0);
       setOpen(true);
@@ -169,6 +189,25 @@ export function CommandPalette() {
           window.open("/resume", "_blank", "noopener,noreferrer");
         },
       },
+      {
+        id: "ws-security-posture",
+        group: "Workspace" as const,
+        label: "Open Security Posture",
+        hint: "/security",
+        keywords: [
+          "headers",
+          "csp",
+          "hsts",
+          "disclosure",
+          "rfc 9116",
+          "privacy",
+          "hardening",
+        ],
+        icon: "shield" as const,
+        run: () => {
+          window.open("/security", "_blank", "noopener,noreferrer");
+        },
+      },
     ];
 
     const externalActions: PaletteItem[] = CONTACT_LINKS.flatMap((link) => {
@@ -219,12 +258,24 @@ export function CommandPalette() {
   }, []);
 
   const filtered = useMemo(
-    () => filterPaletteItems(items, query),
-    [items, query]
+    () => rankPaletteItems(items, query, recentIds),
+    [items, query, recentIds]
   );
+
+  const recentSet = useMemo(() => new Set(recentIds), [recentIds]);
 
   const executeItem = (item: PaletteItem | undefined) => {
     if (!item) return;
+    const nextRecents = addRecentPaletteId(recentIds, item.id);
+    setRecentIds(nextRecents);
+    try {
+      window.localStorage.setItem(
+        PALETTE_RECENTS_STORAGE_KEY,
+        JSON.stringify(nextRecents)
+      );
+    } catch {
+      // Ignore storage failures; in-memory recents still work.
+    }
     closePalette();
     item.run();
   };
@@ -350,6 +401,13 @@ export function CommandPalette() {
                           <span className="truncate text-sm font-medium">
                             {item.label}
                           </span>
+                          {recentSet.has(item.id) && (
+                            <span
+                              title="Recently used"
+                              aria-label="Recently used"
+                              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#367BF0]"
+                            />
+                          )}
                         </span>
                         <span className="shrink-0 font-mono text-[11px] text-slate-500">
                           {item.hint}

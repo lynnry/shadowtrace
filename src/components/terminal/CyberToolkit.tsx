@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Braces,
   Check,
@@ -8,6 +8,7 @@ import {
   Dices,
   Eye,
   EyeOff,
+  FileText,
   Fingerprint,
   KeyRound,
   Link2,
@@ -16,6 +17,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import {
+  computeBufferDigestHex,
   computeDigestHex,
   computeHmacHex,
   decryptTextWithPassphrase,
@@ -38,6 +40,11 @@ import {
 } from "@/lib/jwt";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import {
+  compareChecksum,
+  formatFileSize,
+  type ChecksumComparisonStatus,
+} from "@/lib/checksum";
+import {
   inspectUrl,
   type UrlInspection,
   type UrlWarningSeverity,
@@ -52,6 +59,28 @@ const URL_WARNING_CLASS: Record<UrlWarningSeverity, string> = {
   medium: "border-amber-400/25 bg-amber-500/[0.06] text-amber-200",
   low: "border-white/10 bg-white/[0.03] text-slate-300",
   info: "border-cyan-400/20 bg-cyan-400/[0.05] text-cyan-200",
+};
+
+const CHECKSUM_STATUS_TEXT: Record<
+  ChecksumComparisonStatus,
+  { label: string; className: string }
+> = {
+  empty: {
+    label: "Paste an expected SHA-256 digest to compare.",
+    className: "text-slate-500",
+  },
+  match: {
+    label: "Checksum verified — digests match.",
+    className: "text-emerald-300",
+  },
+  mismatch: {
+    label: "Checksum mismatch — digests differ.",
+    className: "text-rose-300",
+  },
+  invalid: {
+    label: "Expected digest must be 64 hexadecimal characters.",
+    className: "text-amber-300",
+  },
 };
 
 // Demo-only token: header+payload encode a sample identity; signature is a placeholder.
@@ -188,6 +217,15 @@ export function CyberToolkit() {
   // 8. Password Entropy Estimator
   const [pwInput, setPwInput] = useState("");
   const [showPw, setShowPw] = useState(false);
+
+  // 9. Local File Checksum Verifier
+  const [checksumFileName, setChecksumFileName] = useState<string | null>(null);
+  const [checksumFileSize, setChecksumFileSize] = useState(0);
+  const [checksumDigest, setChecksumDigest] = useState("");
+  const [checksumExpected, setChecksumExpected] = useState("");
+  const [checksumError, setChecksumError] = useState<string | null>(null);
+  const [checksumBusy, setChecksumBusy] = useState(false);
+  const checksumRequestRef = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -361,7 +399,47 @@ export function CyberToolkit() {
     : null;
 
   const entropy = useMemo(() => estimateEntropy(pwInput), [pwInput]);
+
+  const checksumComparison = useMemo(() => {
+    if (!checksumDigest) return null;
+    return compareChecksum(checksumExpected, checksumDigest);
+  }, [checksumDigest, checksumExpected]);
+
   const { copiedKey, copy } = useCopyToClipboard();
+
+  const handleChecksumFile = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const requestId = checksumRequestRef.current + 1;
+    checksumRequestRef.current = requestId;
+    setChecksumFileName(file.name);
+    setChecksumFileSize(file.size);
+    setChecksumDigest("");
+    setChecksumError(null);
+
+    if (!hasWebCrypto()) {
+      setChecksumError("Web Crypto API requires HTTPS or localhost.");
+      return;
+    }
+
+    setChecksumBusy(true);
+    try {
+      const buffer = await file.arrayBuffer();
+      const digest = await computeBufferDigestHex(buffer, "SHA-256");
+      if (checksumRequestRef.current !== requestId) return;
+      setChecksumDigest(digest);
+    } catch {
+      if (checksumRequestRef.current !== requestId) return;
+      setChecksumError("Unable to read or hash this local file.");
+    } finally {
+      if (checksumRequestRef.current === requestId) {
+        setChecksumBusy(false);
+      }
+    }
+  };
 
   const handleGeneratePassword = () => {
     try {
@@ -1189,6 +1267,113 @@ export function CyberToolkit() {
               >
                 {entropy.tier}
               </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Tool 9: Local File Checksum Verifier */}
+        <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3 lg:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="inline-flex items-center gap-2 font-mono text-xs font-medium text-slate-200">
+              <FileText className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
+              <span>File Checksum Verifier</span>
+            </h3>
+            <span className="font-mono text-[10px] text-slate-500">
+              SHA-256 · hashed locally, never uploaded
+            </span>
+          </div>
+
+          <div className="grid gap-3 lg:grid-cols-2">
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <label
+                  className={cn(
+                    "inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-white/10 bg-[#080C16] px-3 py-2 font-mono text-[11px] text-slate-300 transition-colors hover:border-[#367BF0]/60 hover:text-white",
+                    checksumBusy && "pointer-events-none opacity-60"
+                  )}
+                >
+                  <FileText className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
+                  <span>{checksumBusy ? "Hashing locally..." : "Choose local file"}</span>
+                  <input
+                    type="file"
+                    onChange={handleChecksumFile}
+                    className="sr-only"
+                    aria-label="Choose a local file to hash with SHA-256"
+                  />
+                </label>
+                {checksumFileName && (
+                  <span className="min-w-0 truncate font-mono text-[10px] text-slate-500">
+                    {checksumFileName} · {formatFileSize(checksumFileSize)}
+                  </span>
+                )}
+              </div>
+
+              <div className="rounded-md border border-white/[0.06] bg-[#080C16] p-2.5 font-mono text-[11px] break-all min-h-[48px]">
+                {checksumError ? (
+                  <span className="text-rose-300">{checksumError}</span>
+                ) : checksumDigest ? (
+                  <span className="text-slate-200">{checksumDigest}</span>
+                ) : (
+                  <span className="text-slate-600">
+                    {checksumBusy
+                      ? "Reading file bytes and computing SHA-256..."
+                      : "File digest will appear here..."}
+                  </span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => copy(checksumDigest, "file-hash")}
+                disabled={!checksumDigest}
+                className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#080C16] px-2 py-1 font-mono text-[10px] text-slate-300 transition-colors hover:border-white/25 hover:text-white disabled:opacity-40"
+              >
+                {copiedKey === "file-hash" ? (
+                  <>
+                    <Check className="h-3 w-3 text-emerald-300" aria-hidden="true" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3 w-3" aria-hidden="true" />
+                    <span>Copy file digest</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              <label className="block">
+                <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                  Expected SHA-256 digest
+                </span>
+                <input
+                  type="text"
+                  value={checksumExpected}
+                  onChange={(e) => setChecksumExpected(e.target.value)}
+                  maxLength={160}
+                  spellCheck={false}
+                  autoComplete="off"
+                  placeholder="Paste a published checksum to verify..."
+                  className="w-full rounded-md border border-white/10 bg-[#080C16] px-3 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#367BF0] focus:outline-none"
+                />
+              </label>
+
+              {checksumComparison ? (
+                <p
+                  aria-live="polite"
+                  className={cn(
+                    "rounded-md border border-white/[0.06] bg-[#080C16] px-2.5 py-2 font-mono text-[11px]",
+                    CHECKSUM_STATUS_TEXT[checksumComparison.status].className
+                  )}
+                >
+                  {CHECKSUM_STATUS_TEXT[checksumComparison.status].label}
+                </p>
+              ) : (
+                <p className="rounded-md border border-white/[0.06] bg-[#080C16] px-2.5 py-2 font-mono text-[11px] text-slate-600">
+                  Select a file above, then compare it against an expected hash.
+                </p>
+              )}
             </div>
           </div>
         </div>

@@ -8,6 +8,8 @@ import {
   headVirtualFile,
   readVirtualFile,
   searchVirtualLines,
+  statVirtualFile,
+  tailVirtualFile,
 } from "../src/lib/virtualFs";
 
 describe("virtual portfolio filesystem", () => {
@@ -111,5 +113,33 @@ describe("virtual portfolio filesystem", () => {
     assert.equal(headVirtualFile(about, 999).length, about.lines.length);
     assert.throws(() => headVirtualFile(about, 0), RangeError);
     assert.throws(() => headVirtualFile(about, 1.5), RangeError);
+  });
+
+  test("tails a bounded number of lines and validates the count", () => {
+    const about = readVirtualFile("about.md");
+    assert.ok(about);
+
+    assert.deepEqual(tailVirtualFile(about, 2), about.lines.slice(-2));
+    assert.equal(tailVirtualFile(about, 999).length, about.lines.length);
+    assert.notDeepEqual(
+      tailVirtualFile(about, 3),
+      headVirtualFile(about, 3)
+    );
+    assert.throws(() => tailVirtualFile(about, 0), RangeError);
+    assert.throws(() => tailVirtualFile(about, 2.5), RangeError);
+  });
+
+  test("stats virtual files with UTF-8 byte size and counts", () => {
+    const about = readVirtualFile("about.md");
+    assert.ok(about);
+
+    const stats = statVirtualFile(about);
+    const counts = countVirtualFile(about);
+    assert.equal(stats.path, "about.md");
+    assert.equal(stats.summary, about.summary);
+    assert.equal(stats.lines, counts.lines);
+    assert.equal(stats.words, counts.words);
+    assert.equal(stats.characters, counts.characters);
+    assert.equal(stats.bytes >= stats.characters, true);
   });
 });

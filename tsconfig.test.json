@@ -20,6 +20,12 @@
     "src/lib/projects.ts",
     "src/lib/paletteSearch.ts",
     "src/lib/terminalTranscript.ts",
-    "src/lib/resumeText.ts"
+    "src/lib/resumeText.ts",
+    "src/lib/experienceFilter.ts",
+    "src/lib/skillsFilter.ts",
+    "src/lib/achievementsFilter.ts",
+    "src/lib/paletteRanking.ts",
+    "src/lib/checksum.ts",
+    "src/lib/securityPosture.ts"
   ]
 }

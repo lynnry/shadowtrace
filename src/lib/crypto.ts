@@ -137,6 +137,22 @@ export async function computeDigestHex(
 }
 
 /**
+ * Computes a lowercase hexadecimal digest over raw binary data (for example
+ * an ArrayBuffer read from a local File) using the Web Crypto API.
+ */
+export async function computeBufferDigestHex(
+  buffer: ArrayBuffer,
+  algorithm: DigestAlgorithm = "SHA-256"
+): Promise<string> {
+  if (!hasWebCrypto()) {
+    throw new Error("Web Crypto API requires HTTPS or localhost.");
+  }
+
+  const digest = await globalThis.crypto.subtle.digest(algorithm, buffer);
+  return bytesToHex(new Uint8Array(digest));
+}
+
+/**
  * Computes a lowercase hexadecimal HMAC signature using Web Crypto.
  * The secret is imported as a non-extractable raw HMAC key.
  */

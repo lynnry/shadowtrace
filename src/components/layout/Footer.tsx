@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { NAV_ITEMS, PROFILE } from "@/data/profile";
 import { KaliLogo } from "./KaliLogo";
 
@@ -25,6 +26,12 @@ export function Footer() {
                 {item.label}
               </a>
             ))}
+            <Link
+              href="/security"
+              className="font-mono text-[11px] text-slate-500 transition-colors hover:text-slate-100"
+            >
+              security
+            </Link>
             <span className="hidden md:inline font-mono text-[11px] text-slate-600">
               press ?
             </span>

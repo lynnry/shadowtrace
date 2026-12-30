@@ -29,6 +29,8 @@ import {
   headVirtualFile,
   readVirtualFile,
   searchVirtualLines,
+  statVirtualFile,
+  tailVirtualFile,
 } from "@/lib/virtualFs";
 
 interface TerminalEntry {
@@ -59,7 +61,9 @@ const KNOWN_COMMANDS = [
   "tree",
   "grep",
   "head",
+  "tail",
   "wc",
+  "stat",
   "skills",
   "projects",
   "experience",
@@ -345,6 +349,54 @@ async function executeCommand(
     ];
   }
 
+  if (cmd === "tail") {
+    const [fileArg = "", linesArg, ...extra] = arg
+      .split(/\s+/)
+      .filter(Boolean);
+    if (!fileArg || extra.length > 0) {
+      return [{ text: "usage: tail <file> [lines] (1-40)", tone: "muted" }];
+    }
+    let lineCount = 10;
+    if (linesArg !== undefined) {
+      if (!/^\d+$/.test(linesArg)) {
+        return [{ text: "usage: tail <file> [lines] (1-40)", tone: "muted" }];
+      }
+      lineCount = Number.parseInt(linesArg, 10);
+      if (lineCount < 1 || lineCount > 40) {
+        return [
+          {
+            text: "tail: line count must be between 1 and 40.",
+            tone: "error",
+          },
+        ];
+      }
+    }
+    const file = readVirtualFile(fileArg);
+    if (!file) {
+      return [
+        { text: `tail: ${fileArg}: No such file`, tone: "error" },
+        { text: "Try 'ls' to list virtual files.", tone: "muted" },
+      ];
+    }
+    const lines = tailVirtualFile(file, lineCount);
+    const hiddenCount = file.lines.length - lines.length;
+    return [
+      { text: `==> ${file.path} (tail) <==`, tone: "cyan" },
+      ...lines.map((line) => ({
+        text: line.text,
+        tone: line.tone ?? "default",
+      })),
+      ...(hiddenCount > 0
+        ? [
+            {
+              text: `... ${hiddenCount} earlier line${hiddenCount === 1 ? "" : "s"} (use cat to read all)`,
+              tone: "muted" as const,
+            },
+          ]
+        : []),
+    ];
+  }
+
   if (cmd === "wc") {
     if (!arg) {
       return [{ text: "usage: wc <file>", tone: "muted" }];
@@ -362,6 +414,26 @@ async function executeCommand(
         text: `${String(counts.lines).padStart(6, " ")} ${String(counts.words).padStart(6, " ")} ${String(counts.characters).padStart(7, " ")} ${file.path}`,
         tone: "default",
       },
+    ];
+  }
+
+  if (cmd === "stat") {
+    if (!arg) {
+      return [{ text: "usage: stat <file>", tone: "muted" }];
+    }
+    const file = readVirtualFile(arg);
+    if (!file) {
+      return [
+        { text: `stat: ${arg}: No such file`, tone: "error" },
+        { text: "Try 'ls' to list virtual files.", tone: "muted" },
+      ];
+    }
+    const stats = statVirtualFile(file);
+    return [
+      { text: `  File: ${stats.path}`, tone: "cyan" },
+      { text: `  Summary: ${stats.summary}`, tone: "default" },
+      { text: `  Size: ${stats.bytes} bytes · ${stats.characters} chars`, tone: "default" },
+      { text: `  Lines: ${stats.lines} · Words: ${stats.words}`, tone: "default" },
     ];
   }
 
@@ -399,7 +471,9 @@ async function executeCommand(
         { text: "  tree           — Show the virtual workspace tree", tone: "default" },
         { text: "  grep <pattern> <file> — Search a virtual file (case-insensitive)", tone: "default" },
         { text: "  head <file> [lines] — Show the first lines (default 10, max 40)", tone: "default" },
+        { text: "  tail <file> [lines] — Show the last lines (default 10, max 40)", tone: "default" },
         { text: "  wc <file>      — Count lines, words, and characters", tone: "default" },
+        { text: "  stat <file>    — Show virtual file size and metadata", tone: "default" },
         { text: "  skills         — Categorized technical skills", tone: "default" },
         { text: "  projects       — Current and draft projects", tone: "default" },
         { text: "  experience     — Organizational & engineering roles", tone: "default" },

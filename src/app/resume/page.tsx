@@ -8,8 +8,12 @@ import { PROFILE } from "@/data/profile";
 import { PROJECTS } from "@/data/projects";
 import { SKILL_CATEGORIES } from "@/data/skills";
 import { CopyResumeButton } from "@/components/resume/CopyResumeButton";
+import { DownloadResumeButton } from "@/components/resume/DownloadResumeButton";
 import { PrintButton } from "@/components/resume/PrintButton";
-import { buildResumePlainText } from "@/lib/resumeText";
+import {
+  buildResumePlainText,
+  buildResumeTextFilename,
+} from "@/lib/resumeText";
 import { sanitizeExternalUrl } from "@/lib/security";
 
 export const metadata: Metadata = {
@@ -24,6 +28,7 @@ const VERIFIED_LINKS = CONTACT_LINKS.flatMap((link) => {
 });
 
 const RESUME_PLAIN_TEXT = buildResumePlainText();
+const RESUME_TEXT_FILENAME = buildResumeTextFilename(PROFILE.name);
 
 export default function ResumePage() {
   return (
@@ -47,6 +52,10 @@ export default function ResumePage() {
               /resume · print-ready
             </span>
             <CopyResumeButton text={RESUME_PLAIN_TEXT} />
+            <DownloadResumeButton
+              text={RESUME_PLAIN_TEXT}
+              filename={RESUME_TEXT_FILENAME}
+            />
             <PrintButton />
           </div>
         </div>
