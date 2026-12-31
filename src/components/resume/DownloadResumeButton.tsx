@@ -7,11 +7,17 @@ import { cn } from "@/lib/cn";
 interface DownloadResumeButtonProps {
   text: string;
   filename: string;
+  mimeType?: string;
+  label?: string;
+  downloadedLabel?: string;
 }
 
 export function DownloadResumeButton({
   text,
   filename,
+  mimeType = "text/plain;charset=utf-8",
+  label = "Download .txt",
+  downloadedLabel = "Downloaded .txt",
 }: DownloadResumeButtonProps) {
   const [downloaded, setDownloaded] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -23,7 +29,7 @@ export function DownloadResumeButton({
   }, []);
 
   const handleDownload = () => {
-    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const blob = new Blob([text], { type: mimeType });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
@@ -55,7 +61,7 @@ export function DownloadResumeButton({
       ) : (
         <Download className="h-4 w-4 text-[#367BF0]" aria-hidden="true" />
       )}
-      <span>{downloaded ? "Downloaded .txt" : "Download .txt"}</span>
+      <span>{downloaded ? downloadedLabel : label}</span>
     </button>
   );
 }

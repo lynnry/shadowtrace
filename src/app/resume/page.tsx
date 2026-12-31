@@ -11,6 +11,10 @@ import { CopyResumeButton } from "@/components/resume/CopyResumeButton";
 import { DownloadResumeButton } from "@/components/resume/DownloadResumeButton";
 import { PrintButton } from "@/components/resume/PrintButton";
 import {
+  buildResumeJsonFilename,
+  serializeResumeJson,
+} from "@/lib/resumeJson";
+import {
   buildResumePlainText,
   buildResumeTextFilename,
 } from "@/lib/resumeText";
@@ -29,6 +33,8 @@ const VERIFIED_LINKS = CONTACT_LINKS.flatMap((link) => {
 
 const RESUME_PLAIN_TEXT = buildResumePlainText();
 const RESUME_TEXT_FILENAME = buildResumeTextFilename(PROFILE.name);
+const RESUME_JSON_TEXT = serializeResumeJson();
+const RESUME_JSON_FILENAME = buildResumeJsonFilename(PROFILE.name);
 
 export default function ResumePage() {
   return (
@@ -55,6 +61,13 @@ export default function ResumePage() {
             <DownloadResumeButton
               text={RESUME_PLAIN_TEXT}
               filename={RESUME_TEXT_FILENAME}
+            />
+            <DownloadResumeButton
+              text={RESUME_JSON_TEXT}
+              filename={RESUME_JSON_FILENAME}
+              mimeType="application/json;charset=utf-8"
+              label="Download JSON"
+              downloadedLabel="Downloaded JSON"
             />
             <PrintButton />
           </div>

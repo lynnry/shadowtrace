@@ -5,6 +5,7 @@ import {
   VIRTUAL_FILES,
   VIRTUAL_TREE_LINES,
   countVirtualFile,
+  findVirtualFiles,
   headVirtualFile,
   readVirtualFile,
   searchVirtualLines,
@@ -141,5 +142,43 @@ describe("virtual portfolio filesystem", () => {
     assert.equal(stats.words, counts.words);
     assert.equal(stats.characters, counts.characters);
     assert.equal(stats.bytes >= stats.characters, true);
+  });
+
+  test("searches every virtual file by content, path, and summary", () => {
+    const matches = findVirtualFiles("security");
+    assert.ok(matches.length > 0);
+    for (const match of matches) {
+      const file = readVirtualFile(match.path);
+      assert.ok(file);
+      assert.equal(file?.path, match.path);
+    }
+
+    const filenameMatch = findVirtualFiles("SKILLS.TXT");
+    assert.equal(filenameMatch.length, 1);
+    assert.equal(filenameMatch[0]?.path, "skills.txt");
+    assert.deepEqual(
+      filenameMatch[0]?.matches,
+      searchVirtualLines(readVirtualFile("skills.txt")!, "SKILLS.TXT")
+    );
+
+    const custom = findVirtualFiles("needle", [
+      {
+        path: "notes.txt",
+        summary: "Synthetic notes",
+        lines: [{ text: "first" }, { text: "Needle in a haystack" }],
+      },
+      {
+        path: "other.txt",
+        summary: "Needle summary",
+        lines: [{ text: "unrelated" }],
+      },
+    ]);
+    assert.equal(custom.length, 2);
+    assert.equal(custom[0]?.matches.length, 1);
+    assert.equal(custom[0]?.matches[0]?.lineNumber, 2);
+    assert.equal(custom[1]?.matches.length, 0);
+
+    assert.deepEqual(findVirtualFiles(""), []);
+    assert.deepEqual(findVirtualFiles("   "), []);
   });
 });

@@ -33,6 +33,10 @@ import {
   type DigestAlgorithm,
 } from "@/lib/crypto";
 import {
+  decodeBase32Utf8,
+  encodeBase32Utf8,
+} from "@/lib/base32";
+import {
   decodeJwt,
   getJwtExpiryStatus,
   type DecodedJwt,
@@ -45,13 +49,26 @@ import {
   type ChecksumComparisonStatus,
 } from "@/lib/checksum";
 import {
+  generateTotp,
+  getTotpRemainingSeconds,
+  TOTP_DEFAULT_PERIOD,
+  type TotpAlgorithm,
+  type TotpResult,
+} from "@/lib/totp";
+import {
   inspectUrl,
   type UrlInspection,
   type UrlWarningSeverity,
 } from "@/lib/url";
 import { cn } from "@/lib/cn";
 
-type CodecMode = "base64" | "url";
+type CodecMode = "base64" | "base32" | "url";
+
+const CODEC_LABEL: Record<CodecMode, string> = {
+  base64: "Base64",
+  base32: "Base32",
+  url: "URL-encoded",
+};
 type VaultMode = "encrypt" | "decrypt";
 
 const URL_WARNING_CLASS: Record<UrlWarningSeverity, string> = {
@@ -177,7 +194,7 @@ export function CyberToolkit() {
   const [hashDigest, setHashDigest] = useState("");
   const [hashError, setHashError] = useState<string | null>(null);
 
-  // 2. Base64 / URL Codec
+  // 2. Base64 / Base32 / URL Codec
   const [codecMode, setCodecMode] = useState<CodecMode>("base64");
   const [codecInput, setCodecInput] = useState("aulia@kali:~/shadowtrace");
   const [codecDirection, setCodecDirection] = useState<"encode" | "decode">("encode");
@@ -227,6 +244,14 @@ export function CyberToolkit() {
   const [checksumBusy, setChecksumBusy] = useState(false);
   const checksumRequestRef = useRef(0);
 
+  // 10. TOTP Preview (RFC 6238)
+  const [totpSecret, setTotpSecret] = useState("JBSWY3DPEHPK3PXP");
+  const [totpDigits, setTotpDigits] = useState<6 | 8>(6);
+  const [totpAlgorithm, setTotpAlgorithm] = useState<TotpAlgorithm>("SHA-1");
+  const [totpResult, setTotpResult] = useState<TotpResult | null>(null);
+  const [totpError, setTotpError] = useState<string | null>(null);
+  const [totpNow, setTotpNow] = useState(0);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -275,6 +300,15 @@ export function CyberToolkit() {
           error: null,
         };
       }
+      if (codecMode === "base32") {
+        return {
+          output:
+            codecDirection === "encode"
+              ? encodeBase32Utf8(codecInput)
+              : decodeBase32Utf8(codecInput),
+          error: null,
+        };
+      }
       return {
         output:
           codecDirection === "encode"
@@ -285,7 +319,7 @@ export function CyberToolkit() {
     } catch {
       return {
         output: "",
-        error: `Invalid ${codecMode === "base64" ? "Base64" : "URL-encoded"} input.`,
+        error: `Invalid ${CODEC_LABEL[codecMode]} input.`,
       };
     }
   }, [codecInput, codecMode, codecDirection]);
@@ -404,6 +438,78 @@ export function CyberToolkit() {
     if (!checksumDigest) return null;
     return compareChecksum(checksumExpected, checksumDigest);
   }, [checksumDigest, checksumExpected]);
+
+  const totpBucket =
+    totpNow > 0
+      ? Math.floor(totpNow / 1000 / TOTP_DEFAULT_PERIOD) *
+        TOTP_DEFAULT_PERIOD *
+        1000
+      : 0;
+
+  useEffect(() => {
+    const tick = () => setTotpNow(Date.now());
+    const initialId = setTimeout(tick, 0);
+    const intervalId = setInterval(tick, 1000);
+    return () => {
+      clearTimeout(initialId);
+      clearInterval(intervalId);
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function computeTotpCode() {
+      if (totpBucket <= 0) return;
+      if (!totpSecret.trim()) {
+        setTotpResult(null);
+        setTotpError("Enter a Base32 secret to preview a TOTP code.");
+        return;
+      }
+      if (!hasWebCrypto()) {
+        setTotpResult(null);
+        setTotpError("Web Crypto API requires HTTPS or localhost.");
+        return;
+      }
+
+      try {
+        const result = await generateTotp(totpSecret, {
+          digits: totpDigits,
+          algorithm: totpAlgorithm,
+          timestamp: totpBucket,
+        });
+        if (!cancelled) {
+          setTotpResult(result);
+          setTotpError(null);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setTotpResult(null);
+          setTotpError(
+            error instanceof Error
+              ? error.message
+              : "Unable to generate TOTP code locally."
+          );
+        }
+      }
+    }
+
+    computeTotpCode();
+    return () => {
+      cancelled = true;
+    };
+  }, [totpSecret, totpDigits, totpAlgorithm, totpBucket]);
+
+  const totpRemaining =
+    totpNow > 0
+      ? getTotpRemainingSeconds(totpNow, TOTP_DEFAULT_PERIOD)
+      : TOTP_DEFAULT_PERIOD;
+
+  const formattedTotpCode = totpResult
+    ? totpResult.code.length === 6
+      ? `${totpResult.code.slice(0, 3)} ${totpResult.code.slice(3)}`
+      : `${totpResult.code.slice(0, 4)} ${totpResult.code.slice(4)}`
+    : "";
 
   const { copiedKey, copy } = useCopyToClipboard();
 
@@ -558,14 +664,14 @@ export function CyberToolkit() {
           </div>
         </div>
 
-        {/* Tool 2: Base64 / URL Codec */}
+        {/* Tool 2: Base64 / Base32 / URL Codec */}
         <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-mono text-xs font-medium text-slate-200">
               Encoding Codec
             </h3>
             <div className="flex items-center gap-1 font-mono text-[10px]">
-              {(["base64", "url"] as const).map((mode) => (
+              {(["base64", "base32", "url"] as const).map((mode) => (
                 <button
                   key={mode}
                   type="button"
@@ -1374,6 +1480,150 @@ export function CyberToolkit() {
                   Select a file above, then compare it against an expected hash.
                 </p>
               )}
+            </div>
+          </div>
+        </div>
+
+        {/* Tool 10: TOTP Preview */}
+        <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3 lg:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="inline-flex items-center gap-2 font-mono text-xs font-medium text-slate-200">
+              <Lock className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
+              <span>TOTP Preview</span>
+            </h3>
+            <span className="font-mono text-[10px] text-slate-500">
+              RFC 6238 · 30s period · local only
+            </span>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+            <div className="space-y-3">
+              <label className="block">
+                <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                  Base32 secret
+                </span>
+                <input
+                  type="text"
+                  value={totpSecret}
+                  onChange={(e) => setTotpSecret(e.target.value)}
+                  maxLength={256}
+                  spellCheck={false}
+                  autoComplete="off"
+                  placeholder="JBSWY3DPEHPK3PXP"
+                  className="w-full rounded-md border border-white/10 bg-[#080C16] px-3 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#367BF0] focus:outline-none"
+                />
+              </label>
+
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[10px]">
+                <div className="flex items-center gap-1.5">
+                  <span className="uppercase tracking-wider text-slate-500">
+                    digits
+                  </span>
+                  {([6, 8] as const).map((digits) => (
+                    <button
+                      key={digits}
+                      type="button"
+                      aria-pressed={totpDigits === digits}
+                      onClick={() => setTotpDigits(digits)}
+                      className={cn(
+                        "rounded border px-2 py-0.5 transition-colors",
+                        totpDigits === digits
+                          ? "border-[#367BF0]/60 bg-[#367BF0]/15 text-slate-50"
+                          : "border-white/[0.06] bg-transparent text-slate-500 hover:text-slate-300"
+                      )}
+                    >
+                      {digits}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="uppercase tracking-wider text-slate-500">
+                    algo
+                  </span>
+                  {(["SHA-1", "SHA-256", "SHA-512"] as const).map((algorithm) => (
+                    <button
+                      key={algorithm}
+                      type="button"
+                      aria-pressed={totpAlgorithm === algorithm}
+                      onClick={() => setTotpAlgorithm(algorithm)}
+                      className={cn(
+                        "rounded border px-2 py-0.5 transition-colors",
+                        totpAlgorithm === algorithm
+                          ? "border-[#367BF0]/60 bg-[#367BF0]/15 text-slate-50"
+                          : "border-white/[0.06] bg-transparent text-slate-500 hover:text-slate-300"
+                      )}
+                    >
+                      {algorithm}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <p className="font-mono text-[10px] leading-relaxed text-slate-600">
+                Demo secret only. Paste any Base32 authenticator secret to
+                preview its current code locally; nothing is transmitted.
+              </p>
+            </div>
+
+            <div className="flex flex-col rounded-md border border-white/[0.06] bg-[#080C16] p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                  Current code
+                </p>
+                <button
+                  type="button"
+                  onClick={() => copy(totpResult?.code ?? "", "totp")}
+                  disabled={!totpResult}
+                  className="inline-flex items-center gap-1 rounded border border-white/10 px-1.5 py-0.5 font-mono text-[10px] text-slate-300 transition-colors hover:border-white/25 hover:text-white disabled:opacity-40"
+                >
+                  {copiedKey === "totp" ? (
+                    <>
+                      <Check className="h-3 w-3 text-emerald-300" aria-hidden="true" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" aria-hidden="true" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="flex flex-1 flex-col justify-center py-3">
+                {totpError ? (
+                  <p className="font-mono text-[11px] text-rose-300">
+                    {totpError}
+                  </p>
+                ) : totpResult ? (
+                  <>
+                    <p
+                      aria-live="polite"
+                      className="font-mono text-2xl font-medium tracking-[0.22em] text-slate-50 sm:text-3xl"
+                    >
+                      {formattedTotpCode}
+                    </p>
+                    <div className="mt-3 h-px w-full overflow-hidden bg-white/10">
+                      <div
+                        className="h-full bg-[#367BF0] transition-[width] duration-1000 ease-linear"
+                        style={{
+                          width: `${(totpRemaining / TOTP_DEFAULT_PERIOD) * 100}%`,
+                        }}
+                      />
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-slate-500">
+                      <span>
+                        {totpResult.algorithm} · {totpResult.digits} digits
+                      </span>
+                      <span>resets in {totpRemaining}s</span>
+                    </div>
+                  </>
+                ) : (
+                  <p className="font-mono text-[11px] text-slate-600">
+                    Waiting for local clock...
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </div>

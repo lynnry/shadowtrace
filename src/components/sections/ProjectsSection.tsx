@@ -13,7 +13,10 @@ import { Reveal } from "@/components/animations/Reveal";
 import { cn } from "@/lib/cn";
 import {
   filterProjects,
+  PROJECT_SORT_OPTIONS,
   PROJECT_STATUS_FILTERS,
+  sortProjects,
+  type ProjectSortOption,
   type ProjectStatusFilter,
 } from "@/lib/projects";
 import { sanitizeExternalUrl } from "@/lib/security";
@@ -39,6 +42,13 @@ const STATUS_STYLES: Record<ProjectStatus, string> = {
   Completed: "border-emerald-400/30 bg-emerald-500/8 text-emerald-200",
 };
 
+const SORT_LABELS: Record<ProjectSortOption, string> = {
+  default: "Default",
+  name: "Name",
+  status: "Status",
+  stack: "Stack",
+};
+
 export function ProjectsSection() {
   const [selected, setSelected] = useState<ProjectItem | null>(null);
   const [activeCategory, setActiveCategory] = useState<
@@ -46,6 +56,7 @@ export function ProjectsSection() {
   >("All");
   const [activeStatus, setActiveStatus] = useState<ProjectStatusFilter>("All");
   const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState<ProjectSortOption>("default");
   const modalRef = useRef<HTMLDivElement>(null);
   const closeModal = useCallback(() => setSelected(null), []);
 
@@ -53,12 +64,15 @@ export function ProjectsSection() {
 
   const visibleProjects = useMemo(
     () =>
-      filterProjects(PROJECTS, {
-        category: activeCategory,
-        status: activeStatus,
-        query: searchQuery,
-      }),
-    [activeCategory, activeStatus, searchQuery]
+      sortProjects(
+        filterProjects(PROJECTS, {
+          category: activeCategory,
+          status: activeStatus,
+          query: searchQuery,
+        }),
+        sortBy
+      ),
+    [activeCategory, activeStatus, searchQuery, sortBy]
   );
 
   const hasActiveFilters =
@@ -147,33 +161,64 @@ export function ProjectsSection() {
               )}
             </label>
 
-            <div
-              role="group"
-              aria-label="Filter projects by status"
-              className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]"
-            >
-              <span className="mr-1 uppercase tracking-wider text-slate-600">
-                status
-              </span>
-              {PROJECT_STATUS_FILTERS.map((status) => {
-                const active = activeStatus === status;
-                return (
-                  <button
-                    key={status}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setActiveStatus(status)}
-                    className={cn(
-                      "rounded border px-2 py-1 transition-colors",
-                      active
-                        ? "border-white/25 bg-white/[0.07] text-slate-50"
-                        : "border-white/[0.06] bg-transparent text-slate-500 hover:text-slate-300"
-                    )}
-                  >
-                    {status}
-                  </button>
-                );
-              })}
+            <div className="flex flex-col gap-2 sm:items-end">
+              <div
+                role="group"
+                aria-label="Filter projects by status"
+                className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]"
+              >
+                <span className="mr-1 uppercase tracking-wider text-slate-600">
+                  status
+                </span>
+                {PROJECT_STATUS_FILTERS.map((status) => {
+                  const active = activeStatus === status;
+                  return (
+                    <button
+                      key={status}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setActiveStatus(status)}
+                      className={cn(
+                        "rounded border px-2 py-1 transition-colors",
+                        active
+                          ? "border-white/25 bg-white/[0.07] text-slate-50"
+                          : "border-white/[0.06] bg-transparent text-slate-500 hover:text-slate-300"
+                      )}
+                    >
+                      {status}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                role="group"
+                aria-label="Sort projects"
+                className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]"
+              >
+                <span className="mr-1 uppercase tracking-wider text-slate-600">
+                  sort
+                </span>
+                {PROJECT_SORT_OPTIONS.map((option) => {
+                  const active = sortBy === option;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setSortBy(option)}
+                      className={cn(
+                        "rounded border px-2 py-1 transition-colors",
+                        active
+                          ? "border-[#367BF0]/60 bg-[#367BF0]/15 text-slate-50"
+                          : "border-white/[0.06] bg-transparent text-slate-500 hover:text-slate-300"
+                      )}
+                    >
+                      {SORT_LABELS[option]}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 

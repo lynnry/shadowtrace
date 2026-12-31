@@ -17,6 +17,12 @@ import {
   generateUuidV4,
   hasWebCrypto,
 } from "@/lib/crypto";
+import {
+  decodeBase32Utf8,
+  encodeBase32Utf8,
+} from "@/lib/base32";
+import { describeJsonResult, formatJson } from "@/lib/jsonFormat";
+import { generateTotp } from "@/lib/totp";
 import { sanitizeTerminalInput } from "@/lib/security";
 import {
   buildTranscriptFilename,
@@ -26,6 +32,7 @@ import {
   VIRTUAL_FILES,
   VIRTUAL_TREE_LINES,
   countVirtualFile,
+  findVirtualFiles,
   headVirtualFile,
   readVirtualFile,
   searchVirtualLines,
@@ -60,6 +67,7 @@ const KNOWN_COMMANDS = [
   "cat",
   "tree",
   "grep",
+  "find",
   "head",
   "tail",
   "wc",
@@ -72,9 +80,12 @@ const KNOWN_COMMANDS = [
   "sha256",
   "sha512",
   "base64",
+  "base32",
+  "json",
   "uuid",
   "token",
   "hmac",
+  "totp",
   "date",
   "echo",
   "history",
@@ -172,6 +183,72 @@ async function executeCommand(
     ];
   }
 
+  if (cmd === "base32") {
+    if (!arg) {
+      return [{ text: "usage: base32 [-d] <text>", tone: "muted" }];
+    }
+
+    const decodeRequested = /^(?:-d|--decode)(?:\s|$)/i.test(arg);
+    const payload = decodeRequested
+      ? arg.replace(/^(?:-d|--decode)\s*/i, "")
+      : arg;
+
+    if (!payload) {
+      return [{ text: "usage: base32 [-d] <text>", tone: "muted" }];
+    }
+
+    if (decodeRequested) {
+      try {
+        return [
+          { text: `Base32-decode("${payload}"):`, tone: "cyan" },
+          { text: `  ${decodeBase32Utf8(payload)}`, tone: "default" },
+        ];
+      } catch {
+        return [{ text: "Invalid Base32 input.", tone: "error" }];
+      }
+    }
+
+    return [
+      { text: `Base32("${payload}"):`, tone: "cyan" },
+      { text: `  ${encodeBase32Utf8(payload)}`, tone: "default" },
+    ];
+  }
+
+  if (cmd === "json") {
+    if (!arg) {
+      return [{ text: "usage: json [--min] <json>", tone: "muted" }];
+    }
+
+    const minifyRequested = /^(?:--min|-m)(?:\s|$)/i.test(arg);
+    const payload = minifyRequested
+      ? arg.replace(/^(?:--min|-m)\s*/i, "")
+      : arg;
+
+    if (!payload) {
+      return [{ text: "usage: json [--min] <json>", tone: "muted" }];
+    }
+
+    try {
+      const result = formatJson(payload, minifyRequested ? "minify" : "pretty");
+      return [
+        {
+          text: `JSON (${describeJsonResult(result)} · ${result.mode}):`,
+          tone: "cyan",
+        },
+        ...result.output
+          .split("\n")
+          .map((line) => ({ text: `  ${line}`, tone: "default" as const })),
+      ];
+    } catch (error) {
+      return [
+        {
+          text: `json: ${error instanceof Error ? error.message : "Invalid JSON input."}`,
+          tone: "error",
+        },
+      ];
+    }
+  }
+
   if (cmd === "uuid") {
     try {
       return [{ text: generateUuidV4(), tone: "default" }];
@@ -253,6 +330,52 @@ async function executeCommand(
     }
   }
 
+  if (cmd === "totp") {
+    const [secret = "", digitsArg, ...extra] = arg
+      .split(/\s+/)
+      .filter(Boolean);
+    if (!secret || extra.length > 0) {
+      return [{ text: "usage: totp <base32-secret> [6|8]", tone: "muted" }];
+    }
+    if (digitsArg !== undefined && digitsArg !== "6" && digitsArg !== "8") {
+      return [
+        { text: "totp: digits must be 6 or 8.", tone: "error" },
+      ];
+    }
+    if (!hasWebCrypto()) {
+      return [
+        { text: "Web Crypto API requires HTTPS or localhost.", tone: "error" },
+      ];
+    }
+    try {
+      const result = await generateTotp(secret, {
+        digits: digitsArg === "8" ? 8 : 6,
+      });
+      const grouped =
+        result.code.length === 6
+          ? `${result.code.slice(0, 3)} ${result.code.slice(3)}`
+          : `${result.code.slice(0, 4)} ${result.code.slice(4)}`;
+      return [
+        {
+          text: `TOTP (${result.algorithm} · ${result.digits} digits · ${result.period}s):`,
+          tone: "cyan",
+        },
+        { text: `  ${grouped}`, tone: "default" },
+        {
+          text: `  resets in ${result.remainingSeconds}s · computed locally`,
+          tone: "muted",
+        },
+      ];
+    } catch (error) {
+      return [
+        {
+          text: `totp: ${error instanceof Error ? error.message : "Unable to generate TOTP code."}`,
+          tone: "error",
+        },
+      ];
+    }
+  }
+
   if (cmd === "cat") {
     if (!arg) {
       return [{ text: "usage: cat <file>", tone: "muted" }];
@@ -298,6 +421,45 @@ async function executeCommand(
         text: `${String(match.lineNumber).padStart(3, " ")}: ${match.line.text}`,
         tone: match.line.tone ?? "default",
       })),
+    ];
+  }
+
+  if (cmd === "find") {
+    if (!arg) {
+      return [{ text: "usage: find <pattern>", tone: "muted" }];
+    }
+    const results = findVirtualFiles(arg);
+    if (results.length === 0) {
+      return [
+        {
+          text: `find: no matches for "${arg}" in virtual workspace`,
+          tone: "muted",
+        },
+      ];
+    }
+    return [
+      {
+        text: `find "${arg}" (${results.length} file${results.length === 1 ? "" : "s"}):`,
+        tone: "cyan",
+      },
+      ...results.flatMap((result) => [
+        {
+          text: `  ${result.path} (${result.matches.length === 0 ? "filename match" : `${result.matches.length} line${result.matches.length === 1 ? "" : "s"}`})`,
+          tone: "accent" as const,
+        },
+        ...result.matches.slice(0, 3).map((match) => ({
+          text: `    ${String(match.lineNumber).padStart(3, " ")}: ${match.line.text}`,
+          tone: match.line.tone ?? ("default" as const),
+        })),
+        ...(result.matches.length > 3
+          ? [
+              {
+                text: `    ... ${result.matches.length - 3} more line${result.matches.length - 3 === 1 ? "" : "s"}`,
+                tone: "muted" as const,
+              },
+            ]
+          : []),
+      ]),
     ];
   }
 
@@ -470,6 +632,7 @@ async function executeCommand(
         { text: "  cat <file>     — Print a virtual portfolio file", tone: "default" },
         { text: "  tree           — Show the virtual workspace tree", tone: "default" },
         { text: "  grep <pattern> <file> — Search a virtual file (case-insensitive)", tone: "default" },
+        { text: "  find <pattern> — Search all virtual files and filenames", tone: "default" },
         { text: "  head <file> [lines] — Show the first lines (default 10, max 40)", tone: "default" },
         { text: "  tail <file> [lines] — Show the last lines (default 10, max 40)", tone: "default" },
         { text: "  wc <file>      — Count lines, words, and characters", tone: "default" },
@@ -482,9 +645,12 @@ async function executeCommand(
         { text: "  sha256 <text>  — Compute SHA-256 hash via Web Crypto", tone: "default" },
         { text: "  sha512 <text>  — Compute SHA-512 hash via Web Crypto", tone: "default" },
         { text: "  base64 [-d] <text> — Encode or decode UTF-8/Base64", tone: "default" },
+        { text: "  base32 [-d] <text> — Encode or decode UTF-8/Base32", tone: "default" },
+        { text: "  json [--min] <json> — Validate and pretty-print or minify JSON", tone: "default" },
         { text: "  uuid           — Generate a random RFC 9562 UUID v4", tone: "default" },
         { text: "  token [bytes]  — Generate a random hex token (8-64 bytes)", tone: "default" },
         { text: "  hmac <secret> <message> — Compute demo HMAC-SHA256", tone: "default" },
+        { text: "  totp <secret> [6|8] — Generate a local RFC 6238 TOTP code", tone: "default" },
         { text: "  date           — Show the current local date and time", tone: "default" },
         { text: "  echo <text>    — Print text back to stdout", tone: "default" },
         { text: "  history        — Show recent command history", tone: "default" },
