@@ -29,6 +29,7 @@
     "src/lib/securityPosture.ts",
     "src/lib/base32.ts",
     "src/lib/totp.ts",
-    "src/lib/resumeJson.ts"
+    "src/lib/resumeJson.ts",
+    "src/lib/jsonFormat.ts"
   ]
 }
