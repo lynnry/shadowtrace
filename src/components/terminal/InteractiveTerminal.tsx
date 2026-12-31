@@ -21,6 +21,7 @@ import {
   decodeBase32Utf8,
   encodeBase32Utf8,
 } from "@/lib/base32";
+import { describeJsonResult, formatJson } from "@/lib/jsonFormat";
 import { sanitizeTerminalInput } from "@/lib/security";
 import {
   buildTranscriptFilename,
@@ -79,6 +80,7 @@ const KNOWN_COMMANDS = [
   "sha512",
   "base64",
   "base32",
+  "json",
   "uuid",
   "token",
   "hmac",
@@ -208,6 +210,41 @@ async function executeCommand(
       { text: `Base32("${payload}"):`, tone: "cyan" },
       { text: `  ${encodeBase32Utf8(payload)}`, tone: "default" },
     ];
+  }
+
+  if (cmd === "json") {
+    if (!arg) {
+      return [{ text: "usage: json [--min] <json>", tone: "muted" }];
+    }
+
+    const minifyRequested = /^(?:--min|-m)(?:\s|$)/i.test(arg);
+    const payload = minifyRequested
+      ? arg.replace(/^(?:--min|-m)\s*/i, "")
+      : arg;
+
+    if (!payload) {
+      return [{ text: "usage: json [--min] <json>", tone: "muted" }];
+    }
+
+    try {
+      const result = formatJson(payload, minifyRequested ? "minify" : "pretty");
+      return [
+        {
+          text: `JSON (${describeJsonResult(result)} · ${result.mode}):`,
+          tone: "cyan",
+        },
+        ...result.output
+          .split("\n")
+          .map((line) => ({ text: `  ${line}`, tone: "default" as const })),
+      ];
+    } catch (error) {
+      return [
+        {
+          text: `json: ${error instanceof Error ? error.message : "Invalid JSON input."}`,
+          tone: "error",
+        },
+      ];
+    }
   }
 
   if (cmd === "uuid") {
@@ -561,6 +598,7 @@ async function executeCommand(
         { text: "  sha512 <text>  — Compute SHA-512 hash via Web Crypto", tone: "default" },
         { text: "  base64 [-d] <text> — Encode or decode UTF-8/Base64", tone: "default" },
         { text: "  base32 [-d] <text> — Encode or decode UTF-8/Base32", tone: "default" },
+        { text: "  json [--min] <json> — Validate and pretty-print or minify JSON", tone: "default" },
         { text: "  uuid           — Generate a random RFC 9562 UUID v4", tone: "default" },
         { text: "  token [bytes]  — Generate a random hex token (8-64 bytes)", tone: "default" },
         { text: "  hmac <secret> <message> — Compute demo HMAC-SHA256", tone: "default" },
