@@ -17,6 +17,10 @@ import {
   generateUuidV4,
   hasWebCrypto,
 } from "@/lib/crypto";
+import {
+  decodeBase32Utf8,
+  encodeBase32Utf8,
+} from "@/lib/base32";
 import { sanitizeTerminalInput } from "@/lib/security";
 import {
   buildTranscriptFilename,
@@ -74,6 +78,7 @@ const KNOWN_COMMANDS = [
   "sha256",
   "sha512",
   "base64",
+  "base32",
   "uuid",
   "token",
   "hmac",
@@ -171,6 +176,37 @@ async function executeCommand(
     return [
       { text: `Base64("${payload}"):`, tone: "cyan" },
       { text: `  ${encodeBase64Utf8(payload)}`, tone: "default" },
+    ];
+  }
+
+  if (cmd === "base32") {
+    if (!arg) {
+      return [{ text: "usage: base32 [-d] <text>", tone: "muted" }];
+    }
+
+    const decodeRequested = /^(?:-d|--decode)(?:\s|$)/i.test(arg);
+    const payload = decodeRequested
+      ? arg.replace(/^(?:-d|--decode)\s*/i, "")
+      : arg;
+
+    if (!payload) {
+      return [{ text: "usage: base32 [-d] <text>", tone: "muted" }];
+    }
+
+    if (decodeRequested) {
+      try {
+        return [
+          { text: `Base32-decode("${payload}"):`, tone: "cyan" },
+          { text: `  ${decodeBase32Utf8(payload)}`, tone: "default" },
+        ];
+      } catch {
+        return [{ text: "Invalid Base32 input.", tone: "error" }];
+      }
+    }
+
+    return [
+      { text: `Base32("${payload}"):`, tone: "cyan" },
+      { text: `  ${encodeBase32Utf8(payload)}`, tone: "default" },
     ];
   }
 
@@ -524,6 +560,7 @@ async function executeCommand(
         { text: "  sha256 <text>  — Compute SHA-256 hash via Web Crypto", tone: "default" },
         { text: "  sha512 <text>  — Compute SHA-512 hash via Web Crypto", tone: "default" },
         { text: "  base64 [-d] <text> — Encode or decode UTF-8/Base64", tone: "default" },
+        { text: "  base32 [-d] <text> — Encode or decode UTF-8/Base32", tone: "default" },
         { text: "  uuid           — Generate a random RFC 9562 UUID v4", tone: "default" },
         { text: "  token [bytes]  — Generate a random hex token (8-64 bytes)", tone: "default" },
         { text: "  hmac <secret> <message> — Compute demo HMAC-SHA256", tone: "default" },
