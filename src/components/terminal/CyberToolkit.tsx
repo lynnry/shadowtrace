@@ -33,6 +33,10 @@ import {
   type DigestAlgorithm,
 } from "@/lib/crypto";
 import {
+  decodeBase32Utf8,
+  encodeBase32Utf8,
+} from "@/lib/base32";
+import {
   decodeJwt,
   getJwtExpiryStatus,
   type DecodedJwt,
@@ -58,7 +62,13 @@ import {
 } from "@/lib/url";
 import { cn } from "@/lib/cn";
 
-type CodecMode = "base64" | "url";
+type CodecMode = "base64" | "base32" | "url";
+
+const CODEC_LABEL: Record<CodecMode, string> = {
+  base64: "Base64",
+  base32: "Base32",
+  url: "URL-encoded",
+};
 type VaultMode = "encrypt" | "decrypt";
 
 const URL_WARNING_CLASS: Record<UrlWarningSeverity, string> = {
@@ -184,7 +194,7 @@ export function CyberToolkit() {
   const [hashDigest, setHashDigest] = useState("");
   const [hashError, setHashError] = useState<string | null>(null);
 
-  // 2. Base64 / URL Codec
+  // 2. Base64 / Base32 / URL Codec
   const [codecMode, setCodecMode] = useState<CodecMode>("base64");
   const [codecInput, setCodecInput] = useState("aulia@kali:~/shadowtrace");
   const [codecDirection, setCodecDirection] = useState<"encode" | "decode">("encode");
@@ -290,6 +300,15 @@ export function CyberToolkit() {
           error: null,
         };
       }
+      if (codecMode === "base32") {
+        return {
+          output:
+            codecDirection === "encode"
+              ? encodeBase32Utf8(codecInput)
+              : decodeBase32Utf8(codecInput),
+          error: null,
+        };
+      }
       return {
         output:
           codecDirection === "encode"
@@ -300,7 +319,7 @@ export function CyberToolkit() {
     } catch {
       return {
         output: "",
-        error: `Invalid ${codecMode === "base64" ? "Base64" : "URL-encoded"} input.`,
+        error: `Invalid ${CODEC_LABEL[codecMode]} input.`,
       };
     }
   }, [codecInput, codecMode, codecDirection]);
@@ -645,14 +664,14 @@ export function CyberToolkit() {
           </div>
         </div>
 
-        {/* Tool 2: Base64 / URL Codec */}
+        {/* Tool 2: Base64 / Base32 / URL Codec */}
         <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-mono text-xs font-medium text-slate-200">
               Encoding Codec
             </h3>
             <div className="flex items-center gap-1 font-mono text-[10px]">
-              {(["base64", "url"] as const).map((mode) => (
+              {(["base64", "base32", "url"] as const).map((mode) => (
                 <button
                   key={mode}
                   type="button"
