@@ -26,6 +26,9 @@
     "src/lib/achievementsFilter.ts",
     "src/lib/paletteRanking.ts",
     "src/lib/checksum.ts",
-    "src/lib/securityPosture.ts"
+    "src/lib/securityPosture.ts",
+    "src/lib/base32.ts",
+    "src/lib/totp.ts",
+    "src/lib/resumeJson.ts"
   ]
 }

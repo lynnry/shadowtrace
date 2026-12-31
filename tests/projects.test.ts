@@ -3,7 +3,9 @@ import { describe, test } from "node:test";
 import type { ProjectItem } from "../src/types/portfolio";
 import {
   filterProjects,
+  PROJECT_SORT_OPTIONS,
   PROJECT_STATUS_FILTERS,
+  sortProjects,
 } from "../src/lib/projects";
 
 function makeProject(
@@ -123,6 +125,76 @@ describe("filterProjects", () => {
     assert.deepEqual(
       filterProjects(FIXTURES, { query: "does-not-exist" }),
       []
+    );
+  });
+});
+
+describe("sortProjects", () => {
+  test("exposes a stable sort option list", () => {
+    assert.deepEqual(PROJECT_SORT_OPTIONS, [
+      "default",
+      "name",
+      "status",
+      "stack",
+    ]);
+  });
+
+  test("preserves order for the default sort without mutating input", () => {
+    const snapshot = [...FIXTURES];
+    const result = sortProjects(FIXTURES);
+    assert.deepEqual(
+      result.map((project) => project.id),
+      ["vibes", "pocket", "ctf"]
+    );
+    assert.notStrictEqual(result, FIXTURES);
+    assert.deepEqual(FIXTURES, snapshot);
+  });
+
+  test("sorts by name case-insensitively", () => {
+    assert.deepEqual(
+      sortProjects(FIXTURES, "name").map((project) => project.id),
+      ["ctf", "pocket", "vibes"]
+    );
+  });
+
+  test("sorts by status priority with name tie-breaker", () => {
+    assert.deepEqual(
+      sortProjects(FIXTURES, "status").map((project) => project.id),
+      ["pocket", "vibes", "ctf"]
+    );
+
+    const tied = [
+      makeProject({ id: "b", name: "Zeta", status: "Completed" }),
+      makeProject({ id: "a", name: "Alpha", status: "Completed" }),
+    ];
+    assert.deepEqual(
+      sortProjects(tied, "status").map((project) => project.id),
+      ["a", "b"]
+    );
+  });
+
+  test("sorts by primary stack with name tie-breaker", () => {
+    assert.deepEqual(
+      sortProjects(FIXTURES, "stack").map((project) => project.id),
+      ["ctf", "vibes", "pocket"]
+    );
+
+    const tied = [
+      makeProject({
+        id: "b",
+        name: "Beta",
+        techStack: ["TypeScript"],
+      }),
+      makeProject({
+        id: "a",
+        name: "Alpha",
+        techStack: ["TypeScript"],
+      }),
+      makeProject({ id: "c", name: "Gamma", techStack: [] }),
+    ];
+    assert.deepEqual(
+      sortProjects(tied, "stack").map((project) => project.id),
+      ["c", "a", "b"]
     );
   });
 });
