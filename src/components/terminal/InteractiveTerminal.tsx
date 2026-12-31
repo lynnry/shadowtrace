@@ -22,6 +22,7 @@ import {
   encodeBase32Utf8,
 } from "@/lib/base32";
 import { describeJsonResult, formatJson } from "@/lib/jsonFormat";
+import { generateTotp } from "@/lib/totp";
 import { sanitizeTerminalInput } from "@/lib/security";
 import {
   buildTranscriptFilename,
@@ -84,6 +85,7 @@ const KNOWN_COMMANDS = [
   "uuid",
   "token",
   "hmac",
+  "totp",
   "date",
   "echo",
   "history",
@@ -322,6 +324,52 @@ async function executeCommand(
       return [
         {
           text: "Unable to compute HMAC-SHA256 in this browser context.",
+          tone: "error",
+        },
+      ];
+    }
+  }
+
+  if (cmd === "totp") {
+    const [secret = "", digitsArg, ...extra] = arg
+      .split(/\s+/)
+      .filter(Boolean);
+    if (!secret || extra.length > 0) {
+      return [{ text: "usage: totp <base32-secret> [6|8]", tone: "muted" }];
+    }
+    if (digitsArg !== undefined && digitsArg !== "6" && digitsArg !== "8") {
+      return [
+        { text: "totp: digits must be 6 or 8.", tone: "error" },
+      ];
+    }
+    if (!hasWebCrypto()) {
+      return [
+        { text: "Web Crypto API requires HTTPS or localhost.", tone: "error" },
+      ];
+    }
+    try {
+      const result = await generateTotp(secret, {
+        digits: digitsArg === "8" ? 8 : 6,
+      });
+      const grouped =
+        result.code.length === 6
+          ? `${result.code.slice(0, 3)} ${result.code.slice(3)}`
+          : `${result.code.slice(0, 4)} ${result.code.slice(4)}`;
+      return [
+        {
+          text: `TOTP (${result.algorithm} · ${result.digits} digits · ${result.period}s):`,
+          tone: "cyan",
+        },
+        { text: `  ${grouped}`, tone: "default" },
+        {
+          text: `  resets in ${result.remainingSeconds}s · computed locally`,
+          tone: "muted",
+        },
+      ];
+    } catch (error) {
+      return [
+        {
+          text: `totp: ${error instanceof Error ? error.message : "Unable to generate TOTP code."}`,
           tone: "error",
         },
       ];
@@ -602,6 +650,7 @@ async function executeCommand(
         { text: "  uuid           — Generate a random RFC 9562 UUID v4", tone: "default" },
         { text: "  token [bytes]  — Generate a random hex token (8-64 bytes)", tone: "default" },
         { text: "  hmac <secret> <message> — Compute demo HMAC-SHA256", tone: "default" },
+        { text: "  totp <secret> [6|8] — Generate a local RFC 6238 TOTP code", tone: "default" },
         { text: "  date           — Show the current local date and time", tone: "default" },
         { text: "  echo <text>    — Print text back to stdout", tone: "default" },
         { text: "  history        — Show recent command history", tone: "default" },
