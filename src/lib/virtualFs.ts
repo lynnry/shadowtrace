@@ -137,6 +137,39 @@ export const VIRTUAL_TREE_LINES = [
   ),
 ];
 
+export interface VirtualWorkspaceMatch {
+  path: string;
+  summary: string;
+  matches: VirtualFileMatch[];
+}
+
+/**
+ * Searches every virtual file's content, path, and summary for a pattern.
+ * Returns one entry per matching file with its line-level matches.
+ */
+export function findVirtualFiles(
+  pattern: string,
+  files: readonly VirtualFile[] = VIRTUAL_FILES
+): VirtualWorkspaceMatch[] {
+  const needle = pattern.trim().toLowerCase();
+  if (!needle) return [];
+
+  return files.flatMap((file) => {
+    const pathOrSummaryMatch =
+      file.path.toLowerCase().includes(needle) ||
+      file.summary.toLowerCase().includes(needle);
+    const matches = searchVirtualLines(file, pattern);
+    if (!pathOrSummaryMatch && matches.length === 0) return [];
+    return [
+      {
+        path: file.path,
+        summary: file.summary,
+        matches,
+      },
+    ];
+  });
+}
+
 export interface VirtualFileCounts {
   lines: number;
   words: number;

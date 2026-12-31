@@ -26,6 +26,7 @@ import {
   VIRTUAL_FILES,
   VIRTUAL_TREE_LINES,
   countVirtualFile,
+  findVirtualFiles,
   headVirtualFile,
   readVirtualFile,
   searchVirtualLines,
@@ -60,6 +61,7 @@ const KNOWN_COMMANDS = [
   "cat",
   "tree",
   "grep",
+  "find",
   "head",
   "tail",
   "wc",
@@ -301,6 +303,45 @@ async function executeCommand(
     ];
   }
 
+  if (cmd === "find") {
+    if (!arg) {
+      return [{ text: "usage: find <pattern>", tone: "muted" }];
+    }
+    const results = findVirtualFiles(arg);
+    if (results.length === 0) {
+      return [
+        {
+          text: `find: no matches for "${arg}" in virtual workspace`,
+          tone: "muted",
+        },
+      ];
+    }
+    return [
+      {
+        text: `find "${arg}" (${results.length} file${results.length === 1 ? "" : "s"}):`,
+        tone: "cyan",
+      },
+      ...results.flatMap((result) => [
+        {
+          text: `  ${result.path} (${result.matches.length === 0 ? "filename match" : `${result.matches.length} line${result.matches.length === 1 ? "" : "s"}`})`,
+          tone: "accent" as const,
+        },
+        ...result.matches.slice(0, 3).map((match) => ({
+          text: `    ${String(match.lineNumber).padStart(3, " ")}: ${match.line.text}`,
+          tone: match.line.tone ?? ("default" as const),
+        })),
+        ...(result.matches.length > 3
+          ? [
+              {
+                text: `    ... ${result.matches.length - 3} more line${result.matches.length - 3 === 1 ? "" : "s"}`,
+                tone: "muted" as const,
+              },
+            ]
+          : []),
+      ]),
+    ];
+  }
+
   if (cmd === "head") {
     const [fileArg = "", linesArg, ...extra] = arg
       .split(/\s+/)
@@ -470,6 +511,7 @@ async function executeCommand(
         { text: "  cat <file>     — Print a virtual portfolio file", tone: "default" },
         { text: "  tree           — Show the virtual workspace tree", tone: "default" },
         { text: "  grep <pattern> <file> — Search a virtual file (case-insensitive)", tone: "default" },
+        { text: "  find <pattern> — Search all virtual files and filenames", tone: "default" },
         { text: "  head <file> [lines] — Show the first lines (default 10, max 40)", tone: "default" },
         { text: "  tail <file> [lines] — Show the last lines (default 10, max 40)", tone: "default" },
         { text: "  wc <file>      — Count lines, words, and characters", tone: "default" },
