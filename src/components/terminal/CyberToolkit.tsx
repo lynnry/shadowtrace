@@ -36,6 +36,7 @@ import {
   decodeBase32Utf8,
   encodeBase32Utf8,
 } from "@/lib/base32";
+import { decodeHexUtf8, encodeHexUtf8 } from "@/lib/hex";
 import {
   decodeJwt,
   getJwtExpiryStatus,
@@ -70,11 +71,12 @@ import {
 } from "@/lib/url";
 import { cn } from "@/lib/cn";
 
-type CodecMode = "base64" | "base32" | "url";
+type CodecMode = "base64" | "base32" | "hex" | "url";
 
 const CODEC_LABEL: Record<CodecMode, string> = {
   base64: "Base64",
   base32: "Base32",
+  hex: "Hex",
   url: "URL-encoded",
 };
 type VaultMode = "encrypt" | "decrypt";
@@ -323,6 +325,15 @@ export function CyberToolkit() {
             codecDirection === "encode"
               ? encodeBase32Utf8(codecInput)
               : decodeBase32Utf8(codecInput),
+          error: null,
+        };
+      }
+      if (codecMode === "hex") {
+        return {
+          output:
+            codecDirection === "encode"
+              ? encodeHexUtf8(codecInput)
+              : decodeHexUtf8(codecInput),
           error: null,
         };
       }
@@ -750,7 +761,7 @@ export function CyberToolkit() {
               Encoding Codec
             </h3>
             <div className="flex items-center gap-1 font-mono text-[10px]">
-              {(["base64", "base32", "url"] as const).map((mode) => (
+              {(["base64", "base32", "hex", "url"] as const).map((mode) => (
                 <button
                   key={mode}
                   type="button"

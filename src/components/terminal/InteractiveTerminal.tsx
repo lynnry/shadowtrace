@@ -21,6 +21,7 @@ import {
   decodeBase32Utf8,
   encodeBase32Utf8,
 } from "@/lib/base32";
+import { decodeHexUtf8, encodeHexUtf8 } from "@/lib/hex";
 import { describeJsonResult, formatJson } from "@/lib/jsonFormat";
 import { generateTotp } from "@/lib/totp";
 import { sanitizeTerminalInput } from "@/lib/security";
@@ -81,6 +82,7 @@ const KNOWN_COMMANDS = [
   "sha512",
   "base64",
   "base32",
+  "hex",
   "json",
   "uuid",
   "token",
@@ -211,6 +213,37 @@ async function executeCommand(
     return [
       { text: `Base32("${payload}"):`, tone: "cyan" },
       { text: `  ${encodeBase32Utf8(payload)}`, tone: "default" },
+    ];
+  }
+
+  if (cmd === "hex") {
+    if (!arg) {
+      return [{ text: "usage: hex [-d] <text>", tone: "muted" }];
+    }
+
+    const decodeRequested = /^(?:-d|--decode)(?:\s|$)/i.test(arg);
+    const payload = decodeRequested
+      ? arg.replace(/^(?:-d|--decode)\s*/i, "")
+      : arg;
+
+    if (!payload) {
+      return [{ text: "usage: hex [-d] <text>", tone: "muted" }];
+    }
+
+    if (decodeRequested) {
+      try {
+        return [
+          { text: `Hex-decode("${payload}"):`, tone: "cyan" },
+          { text: `  ${decodeHexUtf8(payload)}`, tone: "default" },
+        ];
+      } catch {
+        return [{ text: "Invalid hex input.", tone: "error" }];
+      }
+    }
+
+    return [
+      { text: `Hex("${payload}"):`, tone: "cyan" },
+      { text: `  ${encodeHexUtf8(payload)}`, tone: "default" },
     ];
   }
 
@@ -646,6 +679,7 @@ async function executeCommand(
         { text: "  sha512 <text>  — Compute SHA-512 hash via Web Crypto", tone: "default" },
         { text: "  base64 [-d] <text> — Encode or decode UTF-8/Base64", tone: "default" },
         { text: "  base32 [-d] <text> — Encode or decode UTF-8/Base32", tone: "default" },
+        { text: "  hex [-d] <text> — Encode or decode UTF-8/hex bytes", tone: "default" },
         { text: "  json [--min] <json> — Validate and pretty-print or minify JSON", tone: "default" },
         { text: "  uuid           — Generate a random RFC 9562 UUID v4", tone: "default" },
         { text: "  token [bytes]  — Generate a random hex token (8-64 bytes)", tone: "default" },
