@@ -33,6 +33,7 @@
     "src/lib/jsonFormat.ts",
     "src/lib/kdf.ts",
     "src/lib/vcard.ts",
-    "src/lib/hex.ts"
+    "src/lib/hex.ts",
+    "src/lib/projectSummary.ts"
   ]
 }

@@ -32,8 +32,10 @@ export function buildProjectMarkdown(project: ProjectItem): string {
     );
   }
 
-  const repoUrl = sanitizeExternalUrl(project.repoUrl);
-  const demoUrl = sanitizeExternalUrl(project.demoUrl);
+  const safeRepo = sanitizeExternalUrl(project.repoUrl);
+  const safeDemo = sanitizeExternalUrl(project.demoUrl);
+  const repoUrl = safeRepo?.startsWith("https://") ? safeRepo : null;
+  const demoUrl = safeDemo?.startsWith("https://") ? safeDemo : null;
   if (repoUrl || demoUrl) {
     lines.push("", "### Links");
     if (repoUrl) lines.push(`- Repository: ${repoUrl}`);
