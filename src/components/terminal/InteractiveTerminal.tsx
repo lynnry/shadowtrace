@@ -33,7 +33,9 @@ import {
   VIRTUAL_FILES,
   VIRTUAL_TREE_LINES,
   countVirtualFile,
+  detectVirtualFileType,
   findVirtualFiles,
+  getVirtualWorkspaceTotals,
   headVirtualFile,
   readVirtualFile,
   searchVirtualLines,
@@ -73,6 +75,8 @@ const KNOWN_COMMANDS = [
   "tail",
   "wc",
   "stat",
+  "file",
+  "du",
   "skills",
   "projects",
   "experience",
@@ -632,6 +636,57 @@ async function executeCommand(
     ];
   }
 
+  if (cmd === "file") {
+    if (!arg) {
+      return [{ text: "usage: file <file>", tone: "muted" }];
+    }
+    const file = readVirtualFile(arg);
+    if (!file) {
+      return [
+        { text: `file: ${arg}: No such file`, tone: "error" },
+        { text: "Try 'ls' to list virtual files.", tone: "muted" },
+      ];
+    }
+    const info = detectVirtualFileType(file.path);
+    return [
+      {
+        text: `${file.path}: ${info.label} (${info.mimeType})`,
+        tone: "default",
+      },
+      { text: `  ${file.summary}`, tone: "muted" },
+    ];
+  }
+
+  if (cmd === "du") {
+    if (arg) {
+      const file = readVirtualFile(arg);
+      if (!file) {
+        return [
+          { text: `du: ${arg}: No such file`, tone: "error" },
+          { text: "Try 'ls' to list virtual files.", tone: "muted" },
+        ];
+      }
+      const stats = statVirtualFile(file);
+      return [
+        {
+          text: `${String(stats.bytes).padStart(6, " ")}  ${stats.path}`,
+          tone: "default",
+        },
+      ];
+    }
+    const totals = getVirtualWorkspaceTotals();
+    return [
+      {
+        text: `${String(totals.bytes).padStart(6, " ")}  total (${totals.files} files)`,
+        tone: "cyan",
+      },
+      {
+        text: `  ${totals.lines} lines · ${totals.words} words across virtual workspace`,
+        tone: "muted",
+      },
+    ];
+  }
+
   if (cmd === "sudo") {
     return [
       {
@@ -670,6 +725,8 @@ async function executeCommand(
         { text: "  tail <file> [lines] — Show the last lines (default 10, max 40)", tone: "default" },
         { text: "  wc <file>      — Count lines, words, and characters", tone: "default" },
         { text: "  stat <file>    — Show virtual file size and metadata", tone: "default" },
+        { text: "  file <file>    — Identify a virtual file's text/MIME type", tone: "default" },
+        { text: "  du [file]      — Show disk usage for a file or the workspace", tone: "default" },
         { text: "  skills         — Categorized technical skills", tone: "default" },
         { text: "  projects       — Current and draft projects", tone: "default" },
         { text: "  experience     — Organizational & engineering roles", tone: "default" },
