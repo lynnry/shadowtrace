@@ -36,6 +36,7 @@ import {
   decodeBase32Utf8,
   encodeBase32Utf8,
 } from "@/lib/base32";
+import { decodeHexUtf8, encodeHexUtf8 } from "@/lib/hex";
 import {
   decodeJwt,
   getJwtExpiryStatus,
@@ -56,17 +57,26 @@ import {
   type TotpResult,
 } from "@/lib/totp";
 import {
+  derivePbkdf2,
+  PBKDF2_DEFAULT_ITERATIONS,
+  PBKDF2_MAX_ITERATIONS,
+  PBKDF2_MIN_ITERATIONS,
+  type KdfHash,
+  type Pbkdf2Result,
+} from "@/lib/kdf";
+import {
   inspectUrl,
   type UrlInspection,
   type UrlWarningSeverity,
 } from "@/lib/url";
 import { cn } from "@/lib/cn";
 
-type CodecMode = "base64" | "base32" | "url";
+type CodecMode = "base64" | "base32" | "hex" | "url";
 
 const CODEC_LABEL: Record<CodecMode, string> = {
   base64: "Base64",
   base32: "Base32",
+  hex: "Hex",
   url: "URL-encoded",
 };
 type VaultMode = "encrypt" | "decrypt";
@@ -252,6 +262,15 @@ export function CyberToolkit() {
   const [totpError, setTotpError] = useState<string | null>(null);
   const [totpNow, setTotpNow] = useState(0);
 
+  // 11. PBKDF2 Key Derivation
+  const [kdfPassphrase, setKdfPassphrase] = useState("demo-passphrase");
+  const [kdfSalt, setKdfSalt] = useState("shadowtrace-salt");
+  const [kdfIterations, setKdfIterations] = useState("100000");
+  const [kdfHash, setKdfHash] = useState<KdfHash>("SHA-256");
+  const [kdfResult, setKdfResult] = useState<Pbkdf2Result | null>(null);
+  const [kdfError, setKdfError] = useState<string | null>(null);
+  const [kdfBusy, setKdfBusy] = useState(false);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -306,6 +325,15 @@ export function CyberToolkit() {
             codecDirection === "encode"
               ? encodeBase32Utf8(codecInput)
               : decodeBase32Utf8(codecInput),
+          error: null,
+        };
+      }
+      if (codecMode === "hex") {
+        return {
+          output:
+            codecDirection === "encode"
+              ? encodeHexUtf8(codecInput)
+              : decodeHexUtf8(codecInput),
           error: null,
         };
       }
@@ -511,6 +539,68 @@ export function CyberToolkit() {
       : `${totpResult.code.slice(0, 4)} ${totpResult.code.slice(4)}`
     : "";
 
+  useEffect(() => {
+    let cancelled = false;
+
+    async function computeDerivedKey() {
+      const iterations = Number(kdfIterations);
+      if (!kdfPassphrase || !kdfSalt) {
+        setKdfResult(null);
+        setKdfError("Enter both a passphrase and a salt.");
+        setKdfBusy(false);
+        return;
+      }
+      if (
+        !/^\d+$/.test(kdfIterations) ||
+        !Number.isInteger(iterations) ||
+        iterations < PBKDF2_MIN_ITERATIONS ||
+        iterations > PBKDF2_MAX_ITERATIONS
+      ) {
+        setKdfResult(null);
+        setKdfError(
+          `Iterations must be between ${PBKDF2_MIN_ITERATIONS.toLocaleString("en-US")} and ${PBKDF2_MAX_ITERATIONS.toLocaleString("en-US")}.`
+        );
+        setKdfBusy(false);
+        return;
+      }
+      if (!hasWebCrypto()) {
+        setKdfResult(null);
+        setKdfError("Web Crypto API requires HTTPS or localhost.");
+        setKdfBusy(false);
+        return;
+      }
+
+      setKdfBusy(true);
+      try {
+        const result = await derivePbkdf2(kdfPassphrase, kdfSalt, {
+          iterations,
+          hash: kdfHash,
+          length: 32,
+        });
+        if (!cancelled) {
+          setKdfResult(result);
+          setKdfError(null);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setKdfResult(null);
+          setKdfError(
+            error instanceof Error
+              ? error.message
+              : "Unable to derive key locally."
+          );
+        }
+      } finally {
+        if (!cancelled) setKdfBusy(false);
+      }
+    }
+
+    computeDerivedKey();
+    return () => {
+      cancelled = true;
+    };
+  }, [kdfPassphrase, kdfSalt, kdfIterations, kdfHash]);
+
   const { copiedKey, copy } = useCopyToClipboard();
 
   const handleChecksumFile = async (
@@ -671,7 +761,7 @@ export function CyberToolkit() {
               Encoding Codec
             </h3>
             <div className="flex items-center gap-1 font-mono text-[10px]">
-              {(["base64", "base32", "url"] as const).map((mode) => (
+              {(["base64", "base32", "hex", "url"] as const).map((mode) => (
                 <button
                   key={mode}
                   type="button"
@@ -1624,6 +1714,193 @@ export function CyberToolkit() {
                   </p>
                 )}
               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Tool 11: PBKDF2 Key Derivation */}
+        <div className="rounded-lg border border-white/[0.07] bg-[#05070D] p-4 space-y-3 lg:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="inline-flex items-center gap-2 font-mono text-xs font-medium text-slate-200">
+              <KeyRound className="h-3.5 w-3.5 text-[#367BF0]" aria-hidden="true" />
+              <span>PBKDF2 Key Derivation</span>
+            </h3>
+            <span className="font-mono text-[10px] text-slate-500">
+              Web Crypto · 32 bytes · local only
+            </span>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+            <div className="space-y-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block">
+                  <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                    Passphrase
+                  </span>
+                  <input
+                    type="text"
+                    value={kdfPassphrase}
+                    onChange={(e) => setKdfPassphrase(e.target.value)}
+                    maxLength={128}
+                    spellCheck={false}
+                    autoComplete="off"
+                    className="w-full rounded-md border border-white/10 bg-[#080C16] px-3 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#367BF0] focus:outline-none"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                    Salt
+                  </span>
+                  <input
+                    type="text"
+                    value={kdfSalt}
+                    onChange={(e) => setKdfSalt(e.target.value)}
+                    maxLength={128}
+                    spellCheck={false}
+                    autoComplete="off"
+                    className="w-full rounded-md border border-white/10 bg-[#080C16] px-3 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#367BF0] focus:outline-none"
+                  />
+                </label>
+              </div>
+
+              <div className="flex flex-wrap items-end gap-4">
+                <label className="block">
+                  <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                    Iterations
+                  </span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={kdfIterations}
+                    onChange={(e) => setKdfIterations(e.target.value)}
+                    maxLength={9}
+                    spellCheck={false}
+                    autoComplete="off"
+                    className="w-32 rounded-md border border-white/10 bg-[#080C16] px-3 py-2 font-mono text-xs text-slate-100 focus:border-[#367BF0] focus:outline-none"
+                  />
+                </label>
+                <div className="flex items-center gap-1.5 font-mono text-[10px]">
+                  <span className="uppercase tracking-wider text-slate-500">
+                    hash
+                  </span>
+                  {(["SHA-256", "SHA-512"] as const).map((hash) => (
+                    <button
+                      key={hash}
+                      type="button"
+                      aria-pressed={kdfHash === hash}
+                      onClick={() => setKdfHash(hash)}
+                      className={cn(
+                        "rounded border px-2 py-1 transition-colors",
+                        kdfHash === hash
+                          ? "border-[#367BF0]/60 bg-[#367BF0]/15 text-slate-50"
+                          : "border-white/[0.06] bg-transparent text-slate-500 hover:text-slate-300"
+                      )}
+                    >
+                      {hash}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex items-center gap-1.5 font-mono text-[10px]">
+                  {[10_000, PBKDF2_DEFAULT_ITERATIONS].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setKdfIterations(String(preset))}
+                      className="rounded border border-white/[0.06] px-2 py-1 text-slate-500 transition-colors hover:text-slate-300"
+                    >
+                      {preset.toLocaleString("en-US")}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <p className="font-mono text-[10px] leading-relaxed text-slate-600">
+                Demonstration inputs only. Key material is derived in memory
+                with PBKDF2 and never leaves this browser tab.
+              </p>
+            </div>
+
+            <div className="flex flex-col rounded-md border border-white/[0.06] bg-[#080C16] p-3.5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                  Derived key
+                </p>
+                <span className="font-mono text-[10px] text-slate-500">
+                  {kdfBusy
+                    ? "deriving..."
+                    : kdfResult
+                      ? `${kdfResult.hash} · ${kdfResult.length} bytes`
+                      : "—"}
+                </span>
+              </div>
+
+              {kdfError ? (
+                <p className="font-mono text-[11px] text-rose-300">{kdfError}</p>
+              ) : kdfResult ? (
+                <>
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                        hex
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => copy(kdfResult.hex, "kdf-hex")}
+                        className="inline-flex items-center gap-1 rounded border border-white/10 px-1.5 py-0.5 font-mono text-[10px] text-slate-300 transition-colors hover:border-white/25 hover:text-white"
+                      >
+                        {copiedKey === "kdf-hex" ? (
+                          <>
+                            <Check className="h-3 w-3 text-emerald-300" aria-hidden="true" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" aria-hidden="true" />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <p className="break-all rounded border border-white/[0.06] bg-[#05070D] px-2.5 py-2 font-mono text-[11px] text-slate-200">
+                      {kdfResult.hex}
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                        base64
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => copy(kdfResult.base64, "kdf-b64")}
+                        className="inline-flex items-center gap-1 rounded border border-white/10 px-1.5 py-0.5 font-mono text-[10px] text-slate-300 transition-colors hover:border-white/25 hover:text-white"
+                      >
+                        {copiedKey === "kdf-b64" ? (
+                          <>
+                            <Check className="h-3 w-3 text-emerald-300" aria-hidden="true" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" aria-hidden="true" />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <p className="break-all rounded border border-white/[0.06] bg-[#05070D] px-2.5 py-2 font-mono text-[11px] text-slate-200">
+                      {kdfResult.base64}
+                    </p>
+                  </div>
+                  <p className="font-mono text-[10px] text-slate-600">
+                    {kdfResult.iterations.toLocaleString("en-US")} iterations
+                  </p>
+                </>
+              ) : (
+                <p className="font-mono text-[11px] text-slate-600">
+                  {kdfBusy ? "Deriving key..." : "Derived key will appear here."}
+                </p>
+              )}
             </div>
           </div>
         </div>

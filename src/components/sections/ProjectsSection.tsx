@@ -1,11 +1,20 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, ExternalLink, Layers, Search, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  Copy,
+  ExternalLink,
+  Layers,
+  Search,
+  X,
+} from "lucide-react";
 import { GitHubIcon } from "@/components/ui/BrandIcons";
 import { AnimatePresence, motion } from "motion/react";
 import { PROJECTS } from "@/data/projects";
 import type { ProjectItem, ProjectStatus } from "@/types/portfolio";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { useModalA11y } from "@/hooks/useModalA11y";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
@@ -19,6 +28,7 @@ import {
   type ProjectSortOption,
   type ProjectStatusFilter,
 } from "@/lib/projects";
+import { buildProjectMarkdown } from "@/lib/projectSummary";
 import { sanitizeExternalUrl } from "@/lib/security";
 
 const PROJECT_CATEGORIES = Array.from(
@@ -58,6 +68,7 @@ export function ProjectsSection() {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<ProjectSortOption>("default");
   const modalRef = useRef<HTMLDivElement>(null);
+  const { copiedKey, copy } = useCopyToClipboard(1800);
   const closeModal = useCallback(() => setSelected(null), []);
 
   useModalA11y(Boolean(selected), modalRef, closeModal);
@@ -405,14 +416,35 @@ export function ProjectsSection() {
                   <Layers className="h-4 w-4 text-[#367BF0]" aria-hidden="true" />
                   <span>project://{selected.id}</span>
                 </div>
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  aria-label="Close project details"
-                  className="rounded-md p-1.5 text-slate-400 hover:bg-white/[0.06] hover:text-slate-100 transition-colors"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      copy(buildProjectMarkdown(selected), "project-summary")
+                    }
+                    className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#080C16] px-2 py-1 font-mono text-[10px] text-slate-300 transition-colors hover:border-white/25 hover:text-white"
+                  >
+                    {copiedKey === "project-summary" ? (
+                      <>
+                        <Check className="h-3 w-3 text-emerald-300" aria-hidden="true" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3 w-3" aria-hidden="true" />
+                        <span>Copy summary</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={closeModal}
+                    aria-label="Close project details"
+                    className="rounded-md p-1.5 text-slate-400 hover:bg-white/[0.06] hover:text-slate-100 transition-colors"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
 
               <div className="max-h-[80vh] overflow-y-auto p-6 space-y-5">

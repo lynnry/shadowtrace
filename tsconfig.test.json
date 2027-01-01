@@ -30,6 +30,10 @@
     "src/lib/base32.ts",
     "src/lib/totp.ts",
     "src/lib/resumeJson.ts",
-    "src/lib/jsonFormat.ts"
+    "src/lib/jsonFormat.ts",
+    "src/lib/kdf.ts",
+    "src/lib/vcard.ts",
+    "src/lib/hex.ts",
+    "src/lib/projectSummary.ts"
   ]
 }

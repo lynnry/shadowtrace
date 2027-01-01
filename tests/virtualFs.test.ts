@@ -5,7 +5,9 @@ import {
   VIRTUAL_FILES,
   VIRTUAL_TREE_LINES,
   countVirtualFile,
+  detectVirtualFileType,
   findVirtualFiles,
+  getVirtualWorkspaceTotals,
   headVirtualFile,
   readVirtualFile,
   searchVirtualLines,
@@ -180,5 +182,62 @@ describe("virtual portfolio filesystem", () => {
 
     assert.deepEqual(findVirtualFiles(""), []);
     assert.deepEqual(findVirtualFiles("   "), []);
+  });
+
+  test("detects text file types by extension", () => {
+    assert.deepEqual(detectVirtualFileType("about.md"), {
+      extension: "md",
+      label: "Markdown document",
+      mimeType: "text/markdown",
+    });
+    assert.deepEqual(detectVirtualFileType("certs.txt"), {
+      extension: "txt",
+      label: "Plain text file",
+      mimeType: "text/plain",
+    });
+    assert.equal(detectVirtualFileType("experience.log").label, "Log file");
+    assert.equal(
+      detectVirtualFileType("nested/config.JSON").mimeType,
+      "application/json"
+    );
+    assert.equal(detectVirtualFileType("table.csv").label, "CSV table");
+    assert.deepEqual(detectVirtualFileType("README"), {
+      extension: "",
+      label: "Text document",
+      mimeType: "text/plain",
+    });
+    assert.equal(detectVirtualFileType("dir.with.dot/file").extension, "");
+  });
+
+  test("totals bytes, lines, words, and files across the workspace", () => {
+    const totals = getVirtualWorkspaceTotals();
+    const perFile = VIRTUAL_FILES.map(statVirtualFile);
+
+    assert.equal(totals.files, VIRTUAL_FILES.length);
+    assert.equal(
+      totals.bytes,
+      perFile.reduce((sum, stat) => sum + stat.bytes, 0)
+    );
+    assert.equal(
+      totals.lines,
+      perFile.reduce((sum, stat) => sum + stat.lines, 0)
+    );
+    assert.equal(
+      totals.words,
+      perFile.reduce((sum, stat) => sum + stat.words, 0)
+    );
+
+    assert.deepEqual(getVirtualWorkspaceTotals([]), {
+      files: 0,
+      bytes: 0,
+      lines: 0,
+      words: 0,
+    });
+    assert.deepEqual(
+      getVirtualWorkspaceTotals([
+        { path: "a.txt", summary: "A", lines: [{ text: "one two" }] },
+      ]),
+      { files: 1, bytes: 7, lines: 1, words: 2 }
+    );
   });
 });

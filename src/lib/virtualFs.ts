@@ -250,6 +250,68 @@ export function statVirtualFile(file: VirtualFile): VirtualFileStats {
   };
 }
 
+export interface VirtualFileTypeInfo {
+  extension: string;
+  label: string;
+  mimeType: string;
+}
+
+const VIRTUAL_FILE_TYPES: Record<
+  string,
+  { label: string; mimeType: string }
+> = {
+  md: { label: "Markdown document", mimeType: "text/markdown" },
+  txt: { label: "Plain text file", mimeType: "text/plain" },
+  log: { label: "Log file", mimeType: "text/plain" },
+  json: { label: "JSON document", mimeType: "application/json" },
+  csv: { label: "CSV table", mimeType: "text/csv" },
+};
+
+/**
+ * Resolves a lightweight text-file type by extension for the `file` command.
+ */
+export function detectVirtualFileType(path: string): VirtualFileTypeInfo {
+  const basename = path.trim().toLowerCase().split("/").pop() ?? "";
+  const dotIndex = basename.lastIndexOf(".");
+  const extension =
+    dotIndex > 0 && dotIndex < basename.length - 1
+      ? basename.slice(dotIndex + 1)
+      : "";
+  const known = VIRTUAL_FILE_TYPES[extension];
+  return {
+    extension,
+    label: known?.label ?? "Text document",
+    mimeType: known?.mimeType ?? "text/plain",
+  };
+}
+
+export interface VirtualWorkspaceTotals {
+  files: number;
+  bytes: number;
+  lines: number;
+  words: number;
+}
+
+/**
+ * Aggregates UTF-8 byte, line, and word counts across a virtual file set.
+ */
+export function getVirtualWorkspaceTotals(
+  files: readonly VirtualFile[] = VIRTUAL_FILES
+): VirtualWorkspaceTotals {
+  return files.reduce<VirtualWorkspaceTotals>(
+    (totals, file) => {
+      const stats = statVirtualFile(file);
+      return {
+        files: totals.files + 1,
+        bytes: totals.bytes + stats.bytes,
+        lines: totals.lines + stats.lines,
+        words: totals.words + stats.words,
+      };
+    },
+    { files: 0, bytes: 0, lines: 0, words: 0 }
+  );
+}
+
 /**
  * Resolves a flat virtual file path. Rejects traversal, directories, and
  * unknown names so the simulated shell cannot read outside its fixture set.

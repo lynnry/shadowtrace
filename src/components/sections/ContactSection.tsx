@@ -1,7 +1,9 @@
 "use client";
 
-import { Check, Copy, ExternalLink, Globe, Mail } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, Globe, Mail } from "lucide-react";
 import { CONTACT_EMAIL, CONTACT_LINKS } from "@/data/contact";
+import { PROFILE } from "@/data/profile";
+import { buildVcard, buildVcardFilename } from "@/lib/vcard";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { GitHubIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -10,9 +12,26 @@ import { Reveal } from "@/components/animations/Reveal";
 import { cn } from "@/lib/cn";
 import { sanitizeExternalUrl } from "@/lib/security";
 
+const VCARD_TEXT = buildVcard();
+const VCARD_FILENAME = buildVcardFilename(PROFILE.name);
+
 export function ContactSection() {
   const { copiedKey, copy } = useCopyToClipboard(2200);
   const copied = copiedKey === "email";
+
+  const handleDownloadVcard = () => {
+    const blob = new Blob([VCARD_TEXT], {
+      type: "text/vcard;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = VCARD_FILENAME;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  };
 
   const renderPlatformIcon = (platform: (typeof CONTACT_LINKS)[number]["platform"]) => {
     switch (platform) {
@@ -146,6 +165,21 @@ export function ContactSection() {
                   </div>
                 );
               })}
+            </div>
+
+            {/* Offline vCard Footer */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] px-6 py-4 sm:px-7">
+              <p className="font-mono text-[10px] leading-relaxed text-slate-500">
+                Offline .vcf contact card · verified channels only
+              </p>
+              <button
+                type="button"
+                onClick={handleDownloadVcard}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-transparent px-3.5 py-2 font-mono text-xs font-medium text-slate-200 transition-colors hover:border-white/25 hover:text-white"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Save .vcf</span>
+              </button>
             </div>
           </SpotlightCard>
         </Reveal>

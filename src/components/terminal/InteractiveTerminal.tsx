@@ -21,6 +21,7 @@ import {
   decodeBase32Utf8,
   encodeBase32Utf8,
 } from "@/lib/base32";
+import { decodeHexUtf8, encodeHexUtf8 } from "@/lib/hex";
 import { describeJsonResult, formatJson } from "@/lib/jsonFormat";
 import { generateTotp } from "@/lib/totp";
 import { sanitizeTerminalInput } from "@/lib/security";
@@ -32,7 +33,9 @@ import {
   VIRTUAL_FILES,
   VIRTUAL_TREE_LINES,
   countVirtualFile,
+  detectVirtualFileType,
   findVirtualFiles,
+  getVirtualWorkspaceTotals,
   headVirtualFile,
   readVirtualFile,
   searchVirtualLines,
@@ -72,6 +75,8 @@ const KNOWN_COMMANDS = [
   "tail",
   "wc",
   "stat",
+  "file",
+  "du",
   "skills",
   "projects",
   "experience",
@@ -81,6 +86,7 @@ const KNOWN_COMMANDS = [
   "sha512",
   "base64",
   "base32",
+  "hex",
   "json",
   "uuid",
   "token",
@@ -211,6 +217,37 @@ async function executeCommand(
     return [
       { text: `Base32("${payload}"):`, tone: "cyan" },
       { text: `  ${encodeBase32Utf8(payload)}`, tone: "default" },
+    ];
+  }
+
+  if (cmd === "hex") {
+    if (!arg) {
+      return [{ text: "usage: hex [-d] <text>", tone: "muted" }];
+    }
+
+    const decodeRequested = /^(?:-d|--decode)(?:\s|$)/i.test(arg);
+    const payload = decodeRequested
+      ? arg.replace(/^(?:-d|--decode)\s*/i, "")
+      : arg;
+
+    if (!payload) {
+      return [{ text: "usage: hex [-d] <text>", tone: "muted" }];
+    }
+
+    if (decodeRequested) {
+      try {
+        return [
+          { text: `Hex-decode("${payload}"):`, tone: "cyan" },
+          { text: `  ${decodeHexUtf8(payload)}`, tone: "default" },
+        ];
+      } catch {
+        return [{ text: "Invalid hex input.", tone: "error" }];
+      }
+    }
+
+    return [
+      { text: `Hex("${payload}"):`, tone: "cyan" },
+      { text: `  ${encodeHexUtf8(payload)}`, tone: "default" },
     ];
   }
 
@@ -599,6 +636,57 @@ async function executeCommand(
     ];
   }
 
+  if (cmd === "file") {
+    if (!arg) {
+      return [{ text: "usage: file <file>", tone: "muted" }];
+    }
+    const file = readVirtualFile(arg);
+    if (!file) {
+      return [
+        { text: `file: ${arg}: No such file`, tone: "error" },
+        { text: "Try 'ls' to list virtual files.", tone: "muted" },
+      ];
+    }
+    const info = detectVirtualFileType(file.path);
+    return [
+      {
+        text: `${file.path}: ${info.label} (${info.mimeType})`,
+        tone: "default",
+      },
+      { text: `  ${file.summary}`, tone: "muted" },
+    ];
+  }
+
+  if (cmd === "du") {
+    if (arg) {
+      const file = readVirtualFile(arg);
+      if (!file) {
+        return [
+          { text: `du: ${arg}: No such file`, tone: "error" },
+          { text: "Try 'ls' to list virtual files.", tone: "muted" },
+        ];
+      }
+      const stats = statVirtualFile(file);
+      return [
+        {
+          text: `${String(stats.bytes).padStart(6, " ")}  ${stats.path}`,
+          tone: "default",
+        },
+      ];
+    }
+    const totals = getVirtualWorkspaceTotals();
+    return [
+      {
+        text: `${String(totals.bytes).padStart(6, " ")}  total (${totals.files} files)`,
+        tone: "cyan",
+      },
+      {
+        text: `  ${totals.lines} lines · ${totals.words} words across virtual workspace`,
+        tone: "muted",
+      },
+    ];
+  }
+
   if (cmd === "sudo") {
     return [
       {
@@ -637,6 +725,8 @@ async function executeCommand(
         { text: "  tail <file> [lines] — Show the last lines (default 10, max 40)", tone: "default" },
         { text: "  wc <file>      — Count lines, words, and characters", tone: "default" },
         { text: "  stat <file>    — Show virtual file size and metadata", tone: "default" },
+        { text: "  file <file>    — Identify a virtual file's text/MIME type", tone: "default" },
+        { text: "  du [file]      — Show disk usage for a file or the workspace", tone: "default" },
         { text: "  skills         — Categorized technical skills", tone: "default" },
         { text: "  projects       — Current and draft projects", tone: "default" },
         { text: "  experience     — Organizational & engineering roles", tone: "default" },
@@ -646,6 +736,7 @@ async function executeCommand(
         { text: "  sha512 <text>  — Compute SHA-512 hash via Web Crypto", tone: "default" },
         { text: "  base64 [-d] <text> — Encode or decode UTF-8/Base64", tone: "default" },
         { text: "  base32 [-d] <text> — Encode or decode UTF-8/Base32", tone: "default" },
+        { text: "  hex [-d] <text> — Encode or decode UTF-8/hex bytes", tone: "default" },
         { text: "  json [--min] <json> — Validate and pretty-print or minify JSON", tone: "default" },
         { text: "  uuid           — Generate a random RFC 9562 UUID v4", tone: "default" },
         { text: "  token [bytes]  — Generate a random hex token (8-64 bytes)", tone: "default" },
