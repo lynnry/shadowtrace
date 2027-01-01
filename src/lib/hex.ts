@@ -15,13 +15,11 @@ export function encodeHexUtf8(value: string): string {
  * leading `0x` prefix are ignored; odd lengths and invalid hex throw.
  */
 export function decodeHexUtf8(encoded: string): string {
-  const normalized = encoded
-    .trim()
-    .replace(/^0x/i, "")
-    .replace(/\s+/g, "");
+  const compact = encoded.trim().replace(/\s+/g, "");
+  if (!compact) return "";
 
-  if (!normalized) return "";
-  if (normalized.length % 2 !== 0) {
+  const normalized = compact.replace(/^0x/i, "");
+  if (!normalized || normalized.length % 2 !== 0) {
     throw new Error("Invalid hex input.");
   }
   if (!/^[0-9a-fA-F]+$/.test(normalized)) {
